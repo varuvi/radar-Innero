@@ -17,6 +17,7 @@ Pensado para cualquier persona que tenga su informe de Innero Impacto, y para fu
 | `pipeline/` | Scripts (carruseles, panel, Metricool), tareas programadas y ejemplos |
 | `.claude-plugin/plugin.json` | Manifiesto del plugin para Claude (nombre, versión y nombre de pila que se pide al activarlo) |
 | `panel-radar.html` | Tu sitio local: tu RADAR, el pipeline, tu voz y Ajustes (nombre editable) |
+| `sitio/configuracion.html` | Web de configuración del plugin (sitio en ChatGPT, artifact en Claude): sencilla, visual y dinámica |
 | `panel-linkedin.html` | Pool de noticias, Calendario de 7 días y borradores con aprobación |
 | `datos/` | Tus ficheros md, la única fuente de verdad |
 | `diseno/` | Sistema de diseño en carpeta aparte; cambiable con una URL |
