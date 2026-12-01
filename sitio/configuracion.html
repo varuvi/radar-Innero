@@ -113,10 +113,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .priv{background:#eef7f1;border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:.84rem;margin-top:12px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .pill-s{display:inline-block;font-size:.7rem;padding:1px 8px;border-radius:99px;background:#d7f0df;color:#17642c;font-weight:700}
+#main h2[tabindex="-1"]{outline:none}
+@media (max-width:640px){
+  #nav{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}
+  #nav button{min-width:0;max-width:none;padding:9px 4px;font-size:.8rem}
+  #nav button .n{font-size:1.05rem}
+  .site{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
-<nav class="site" aria-label="Sitio del plugin"><b>Radar <span class="nm">Valen</span></b><a href="index.html" data-p="index">Inicio</a><a href="configuracion.html" data-p="configuracion" class="on" aria-current="page">Configuración</a><a href="noticias.html" data-p="noticias">Noticias</a><a href="pipeline.html" data-p="pipeline">Pipeline</a><span class="modo" id="modo">versión 1.0.7</span></nav>
+<nav class="site" aria-label="Sitio del plugin"><b>Radar <span class="nm">Valen</span></b><a href="index.html" data-p="index">Inicio</a><a href="configuracion.html" data-p="configuracion" class="on" aria-current="page">Configuración</a><a href="noticias.html" data-p="noticias">Noticias</a><a href="pipeline.html" data-p="pipeline">Pipeline</a><span class="modo" id="modo">versión 1.0.8</span></nav>
 
 <header>
   <svg class="radar" viewBox="0 0 150 150" aria-hidden="true">
@@ -133,18 +140,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   <div class="hd">
     <h1>Configura tu <b id="hn">Radar Valen</b></h1>
     <p>Seis pasos. Todo lo que dejes en blanco queda «[por completar]»: nada se inventa.</p>
-    <span class="pill">radar-Innero · versión 1.0.7</span>
+    <span class="pill">radar-Innero · versión 1.0.8</span>
   </div>
 </header>
 <div class="pb" role="progressbar" aria-label="Progreso" aria-valuemin="0" aria-valuemax="100" id="pbar"><i id="bar"></i></div>
 <nav id="nav" aria-label="Pasos"></nav>
 <main id="main"></main>
-<div class="foot">radar-Innero 1.0.7 · Autor: Valentin Ruiz · Método RADAR: Arancha Ruiz Bachs / Innero Impacto</div>
+<div class="foot">radar-Innero 1.0.8 · Autor: Valentin Ruiz · Método RADAR: Arancha Ruiz Bachs / Innero Impacto</div>
 
 <script>
 (function(){
 "use strict";
-var VERSION="1.0.7";
+var VERSION="1.0.8";
 var $=function(i){return document.getElementById(i)};
 var tokenMeta=document.querySelector('meta[name="radar-token"]');
 var TOKEN=tokenMeta?tokenMeta.getAttribute("content"):"";
@@ -152,7 +159,7 @@ var SERVIDOR=!!TOKEN;
 /* ---------- utilidades DOM (nunca innerHTML con datos de la persona) ---------- */
 function el(tag,at,kids){var e=document.createElement(tag);at=at||{};for(var k in at){if(k==="text")e.textContent=at[k];else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),at[k]);else if(at[k]!==false&&at[k]!==null&&at[k]!==undefined)e.setAttribute(k,at[k]===true?"":at[k])}(kids||[]).forEach(function(c){if(c!=null)e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
 function clear(n){while(n.firstChild)n.removeChild(n.firstChild)}
-var uid=0;function nid(p){return p+(++uid)}
+var sucio=false;var uid=0;function nid(p){return p+(++uid)}
 /* ---------- estado ---------- */
 var DEF={fondo_profundo:"#07170b",fondo:"#0e2b15",acento:"#46c368",claro:"#a1dfb3",aviso:"#ffab30"};
 var NAMES={fondo_profundo:"Fondo profundo",fondo:"Fondo",acento:"Acento",claro:"Claro",aviso:"Aviso"};
@@ -204,6 +211,14 @@ function lista(arr,max,pintar,vacioTxt,nuevoFn,addTxt){
 function p0(m){
   m.appendChild(tarjeta("👋 1 · ¿Cómo te llamas?","Tu asistente se llamará Radar seguido de tu nombre de pila.",[
     campo("Nombre de pila",S.nombre,function(v){S.nombre=limpia(v,40);cabecera()},{max:40,ac:"given-name",ph:"Tu nombre"}),
+    el("div",{class:"tip",style:"margin-top:14px"},[el("b",{text:"¿Ya tienes un ajustes.md? "}),"Cárgalo y seguirás donde lo dejaste. ",
+      (function(){var f=el("input",{type:"file",accept:".md,text/markdown,text/plain",id:"imp",style:"display:none","aria-label":"Elegir ajustes.md"});
+        f.addEventListener("change",function(){var fi=f.files&&f.files[0],st=$("impm");if(!fi)return;if(fi.size>600000){st.className="err";st.textContent="El fichero es demasiado grande.";return}
+          var r=new FileReader();r.onload=function(){var m=/```json radar-ajustes\n([\s\S]*?)\n```/.exec(String(r.result));
+            try{if(!m)throw 0;S=fusiona(nuevo(),JSON.parse(m[1]));cabecera();pintar();sucio=false;var s2=$("impm");if(s2){s2.className="ok";s2.textContent="✔ Ajustes cargados."}}catch(e){st.className="err";st.textContent="No encuentro los datos en ese fichero. Usa un ajustes.md descargado de esta página."}};
+          r.onerror=function(){st.className="err";st.textContent="No se pudo leer el fichero."};r.readAsText(fi)});
+        return el("span",{},[f,boton("📂 Cargar ajustes.md",function(){f.click()},true,"impb")])})(),
+      el("p",{id:"impm",role:"status","aria-live":"polite",class:"hint"})]),
     el("div",{class:"big",style:"margin-top:16px"},["Radar ",el("b",{id:"bn",text:nombre()})]),
     el("div",{class:"grid",style:"margin-top:6px"},[
       selector("Idioma de trabajo",[["es","Español"],["en","English"],["ca","Català"]],S.idioma,function(v){S.idioma=v}),
@@ -308,7 +323,7 @@ function md(){
   var ss=L.sectores.map(function(s){return h(s.label)+" ("+s.noticias+")"}).join(", ");
   var t=["# Ajustes de radar-Innero","","Versión del plugin: "+VERSION,"","## Asistente","- Nombre de pila: "+o.nombre,"- Título del sitio: Radar "+o.nombre,"- Idioma: "+o.idioma,"- Tono: "+o.tono,"","## Informe","- Origen: "+o.informe,"","## Voz","- Completado: "+voz()+"%","- Nombre completo: "+h(v.nombre_completo),"- Titular: "+h(v.titular),"- Prioridades: "+v.prio.map(h).join(" | "),"- Rechazos: "+v.rechazos.length,"- Logros: "+v.logros.length,"- Pendientes: "+v.pendientes.length,"","## LinkedIn","- Sectores ("+L.sectores.length+"): "+ss,"- Carrusel de 9 slides: "+(L.carrusel?"sí":"no"),"- Metricool: "+(L.metricool?"sí":"no"),"- Elegir noticias: obligatorio","- Aprobar borrador: obligatorio","","## Diseño","- Desde dirección web: "+(o.diseno.url||"no"),"- Colores: "+Object.keys(DEF).map(function(k){return k+" "+o.diseno.colores[k]}).join(", "),"","## Datos completos (los lee el asistente; no lo edites a mano)","","```json radar-ajustes",JSON.stringify(o,null,1).replace(/`/g,"\\u0060").replace(/</g,"\\u003c"),"```",""];
   return t.join("\n")}
-function salida(){ring();MD=md();var o=$("out");if(o)o.textContent=MD;guarda();var m=$("mini");if(m)m.textContent=resumen()}
+function salida(){sucio=true;ring();MD=md();var o=$("out");if(o)o.textContent=MD;guarda();var m=$("mini");if(m)m.textContent=resumen()}
 function resumen(){return "Voz "+voz()+"% · "+S.linkedin.sectores.length+" sectores · "+S.voz.rechazos.length+" rechazos · "+S.voz.logros.length+" logros"}
 /* ---------- red (solo en el sitio local) ---------- */
 function post(ruta,obj){return fetch(ruta,{method:"POST",headers:{"Content-Type":"application/json","X-Radar-Token":TOKEN},body:JSON.stringify(obj),credentials:"same-origin",cache:"no-store"}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"Error");return j})})}
@@ -339,7 +354,7 @@ function p5(m){
   var res=el("div",{class:"ok",id:"gm",role:"status","aria-live":"polite"});
   var out=el("pre",{id:"out",tabindex:0,"aria-label":"Contenido de ajustes.md"});out.textContent=MD;
   var bt=[];
-  if(SERVIDOR)bt.push(boton("💾 Guardar en mi carpeta del plugin",function(){res.className="ok";res.textContent="Guardando…";post("/api/ajustes",{ajustes:limpiaEstado()}).then(function(x){res.className="ok";res.textContent=x.mensaje||"Guardado."}).catch(function(e){res.className="err";res.textContent=String(e.message||e)})},false,"gd"));
+  if(SERVIDOR)bt.push(boton("💾 Guardar en mi carpeta del plugin",function(){res.className="ok";res.textContent="Guardando…";post("/api/ajustes",{ajustes:limpiaEstado()}).then(function(x){res.className="ok";sucio=false;res.textContent=x.mensaje||"Guardado."}).catch(function(e){res.className="err";res.textContent=String(e.message||e)})},false,"gd"));
   bt.push(boton("📋 Copiar",function(){var t=MD;function ok(){res.className="ok";res.textContent="✔ Copiado. Pégalo en el chat con «aplica estos ajustes»."}function fb(){var r=document.createRange();r.selectNodeContents(out);var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand("copy");ok()}catch(e){res.className="err";res.textContent="Selecciona el texto y cópialo a mano."}}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb()},!SERVIDOR));
   bt.push(boton("⬇️ Descargar ajustes.md",function(){var a=document.createElement("a");var u=URL.createObjectURL(new Blob([MD],{type:"text/markdown"}));a.href=u;a.download="ajustes.md";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000)},true));
   var rem=el("input",{type:"checkbox",id:"rem"});var a=almacen();rem.checked=!!a&&a.getItem(KEY+"-on")==="1";rem.disabled=!a;
@@ -352,7 +367,7 @@ function p5(m){
 /* ---------- shell ---------- */
 function nombre(){return S.nombre.trim()||"Valen"}
 function cabecera(){$("hn").textContent="Radar "+nombre();[].forEach.call(document.querySelectorAll(".nm,.pn"),function(n){n.textContent=nombre()});var b=$("bn");if(b)b.textContent=nombre();salida()}
-function go(i){cur=i;pintar();window.scrollTo(0,0)}
+function go(i){cur=i;pintar();window.scrollTo(0,0);var h=document.querySelector("#main h2");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}}
 function pintar(){var m=$("main");clear(m);[p0,p1,p2,p3,p4,p5][cur](m);
   if(cur!==2||sub===SUBV.length-1){m.appendChild(el("div",{class:"nxt"},[cur>0?boton("← "+TABS[cur-1][1],function(){go(cur-1)},true):el("span"),cur<TABS.length-1?boton(TABS[cur+1][1]+" →",function(){go(cur+1)}):el("span")]))}
   [].forEach.call($("nav").children,function(b,k){b.classList.toggle("on",k===cur);b.setAttribute("aria-current",k===cur?"step":"false")});
@@ -364,7 +379,8 @@ function arranque(){
   if(SERVIDOR){var m=$("modo");if(m)m.textContent="Sitio local · versión "+VERSION;
     fetch("/api/ajustes",{headers:{"X-Radar-Token":TOKEN},cache:"no-store",credentials:"same-origin"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.ajustes){S=fusiona(nuevo(),j.ajustes)}}).catch(function(){}).then(function(){cabecera();go(parseInt(location.hash.slice(1),10)||0)});return}
   cabecera();go(Math.min(5,Math.max(0,parseInt(location.hash.slice(1),10)||0)))}
-arranque();
+window.addEventListener("beforeunload",function(e){if(sucio&&cur>0){e.preventDefault();e.returnValue=""}});
+arranque();sucio=false;
 })();
 </script>
 </body>

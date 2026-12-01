@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.0.8 · 2026-12-01 (experiencia de uso)
+- **Cargar un ajustes.md** desde el primer paso: sigues donde lo dejaste, también sin servidor local. Se lee como dato no fiable (solo el bloque `json radar-ajustes`, validado) y el texto se muestra siempre como texto.
+- **Aviso al salir** si hay cambios sin guardar o descargar.
+- **Móvil:** los seis pasos caben en una cuadrícula de 3x2 (antes había que desplazar) y la cabecera se ajusta.
+- **Teclado y lector de pantalla:** al cambiar de paso el foco pasa al título del paso y se anuncia el estado de la carga.
+- Revisado en móvil (390 px) y escritorio; el aspecto de iconos vacíos en las capturas es solo falta de fuentes emoji del equipo de pruebas.
+
 ## 1.0.7 · 2026-12-01 (protección de datos)
 - Nuevo `comprobar_privacidad.py`: revisa lo que Git vigila y avisa de carpetas personales (`datos/`, `sitio-local/`, copias, `.env`), tokens y claves, teléfonos y correos. `--hook` lo instala como pre-commit; `--staged` mira solo lo que vas a subir.
 - Las copias previas de `aplicar_ajustes.py` van a una carpeta con permisos solo para tu usuario.
