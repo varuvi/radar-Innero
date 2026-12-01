@@ -1,0 +1,64 @@
+{
+  "nombre": "Innero",
+  "origen_url": "https://innero.pro",
+  "fecha": "2026-12-01",
+  "aviso_derechos": "Logotipo, iconos e imagenes de Innero (innero.pro). Confirma con Innero que puedes redistribuirlos antes de publicar este plugin, o sustituyelos por los tuyos.",
+  "colores": {
+    "fondo_profundo": "#07170b",
+    "fondo": "#0e2b15",
+    "acento": "#46c368",
+    "claro": "#a1dfb3",
+    "pagina": "#eaf6ee",
+    "borde": "#cfe6d6",
+    "texto_suave": "#587a63",
+    "aviso": "#ffab30",
+    "tinta": "#101010"
+  },
+  "tipografias": {
+    "titulos": "Outfit",
+    "texto": "Manrope"
+  },
+  "fuentes": [
+    {
+      "familia": "Outfit",
+      "peso": 200,
+      "archivo": "Outfit-200.ttf"
+    },
+    {
+      "familia": "Outfit",
+      "peso": 300,
+      "archivo": "Outfit-300.ttf"
+    },
+    {
+      "familia": "Outfit",
+      "peso": 500,
+      "archivo": "Outfit-500.ttf"
+    },
+    {
+      "familia": "Manrope",
+      "peso": 400,
+      "archivo": "Manrope-400.ttf"
+    },
+    {
+      "familia": "Manrope",
+      "peso": 600,
+      "archivo": "Manrope-600.ttf"
+    },
+    {
+      "familia": "Manrope",
+      "peso": 800,
+      "archivo": "Manrope-800.ttf"
+    }
+  ],
+  "imagenes": {
+    "logo": "logo.png",
+    "hero": "hero.jpg",
+    "dial": "dial.jpg",
+    "hoja": "hoja.jpg",
+    "icono_radar": "icono_radar.png",
+    "icono_id": "icono_id.png",
+    "icono_cert": "icono_cert.png",
+    "icono_avatar": "icono_avatar.png",
+    "icono_grupo": "icono_grupo.png"
+  }
+}

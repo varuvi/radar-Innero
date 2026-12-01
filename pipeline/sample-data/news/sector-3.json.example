@@ -1,0 +1,25 @@
+{
+  "sectorId": "sector-3",
+  "label": "[Sector 3 de tu RADAR]",
+  "generatedAt": "2026-12-02T07:08:00Z",
+  "items": [
+    {
+      "id": "sector-3-0",
+      "title": "[EJEMPLO] Titular de noticia 1 del [Sector 3 de tu RADAR]",
+      "source": "Medio de ejemplo",
+      "date": "2026-12-01",
+      "summary": "Resumen de una línea de la noticia. En un batch real lo escribe el asistente a partir de la fuente.",
+      "url": "https://example.com/noticia-1",
+      "proposedAngle": "Ángulo propuesto con tu voz y su relación con tu RADAR. Si no hay dato, queda [verifica cifra]."
+    },
+    {
+      "id": "sector-3-1",
+      "title": "[EJEMPLO] Titular de noticia 2 del [Sector 3 de tu RADAR]",
+      "source": "Medio de ejemplo",
+      "date": "2026-12-01",
+      "summary": "Resumen de una línea de la noticia. En un batch real lo escribe el asistente a partir de la fuente.",
+      "url": "https://example.com/noticia-2",
+      "proposedAngle": "Ángulo propuesto con tu voz y su relación con tu RADAR. Si no hay dato, queda [verifica cifra]."
+    }
+  ]
+}

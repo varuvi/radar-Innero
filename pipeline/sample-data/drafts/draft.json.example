@@ -1,0 +1,49 @@
+{
+  "id": "d-2026-12-02-1",
+  "sourceItemId": "sector-1-0",
+  "title": "[EJEMPLO] Título de trabajo del post",
+  "hook": "Primera línea del post: un hecho concreto, no una tesis solemne.",
+  "day": "Jueves",
+  "time": "09:00",
+  "date": "2026-12-03",
+  "postText": "[EJEMPLO] Aquí va el texto completo del post, listo para copiar a LinkedIn.\n\nPárrafos cortos. Una idea por párrafo.\n\nSi hay una cifra que no está en tus ficheros, queda [verifica cifra].\n\n¿Y tú, cómo lo ves?",
+  "userTake": "Matiz",
+  "userAnclaje": "[por completar]",
+  "cta": "Comentar",
+  "slides": [
+    {
+      "type": "cover",
+      "title": "Título del carrusel en una frase",
+      "sub": "Subtítulo de 8 a 12 palabras"
+    },
+    {
+      "type": "body",
+      "title": "El dato",
+      "text": "Un hecho concreto con su contexto."
+    },
+    {
+      "type": "body",
+      "title": "Lo que pasa",
+      "text": "Qué cambia y por qué importa.\nDos líneas como máximo."
+    },
+    {
+      "type": "body",
+      "title": "Mi caso",
+      "text": "Una situación real de tus ficheros, sin inventar."
+    },
+    {
+      "type": "body",
+      "title": "Qué haría yo",
+      "text": "La regla práctica en una frase."
+    },
+    {
+      "type": "cta",
+      "title": "¿Cómo lo ves tú?",
+      "text": "Cuéntame tu experiencia en los comentarios."
+    }
+  ],
+  "createdAt": "2026-12-02T08:50:00Z",
+  "approved": false,
+  "published": false,
+  "slug": "ejemplo-borrador"
+}

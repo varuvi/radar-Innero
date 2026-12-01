@@ -1,0 +1,78 @@
+# Guía de instalación en Claude
+
+Cómo montar radar-Innero en Claude (claude.ai, Cowork y Claude Code): el plugin completo con sus seis skills, las tareas programadas y el sitio local. Escrita para quien tiene su informe de Innero Impacto.
+
+Pipeline de LinkedIn adaptado de **linkedin-pipeline**, de Alfonso Sainz de Baranda (Growth4U), licencia MIT. Ver `NOTICE.md`.
+
+## Cómo encaja cada pieza
+
+| Pieza | Dónde vive | Para qué |
+|---|---|---|
+| Plugin completo (este zip) | claude.ai (chat y Cowork) y Claude Code | El asistente "Radar <nombre>": identidad, voz, consejo, pipeline de LinkedIn |
+| Skills (`skills/`) | Dentro del plugin; también subibles sueltas | Se cargan cuando la tarea encaja con su descripción |
+| Tareas programadas (`pipeline/scheduled-tasks/`) | Tareas programadas de Cowork o rutinas de Claude Code | Batch diario (07:08) y publicador (08:00) |
+| Scripts (`pipeline/scripts/`) | Tu ordenador (o el sandbox de Claude) | Carruseles, paneles, informe y publicación en Metricool |
+| Sitio local (`panel-radar.html`) | Tu ordenador | Tu RADAR, el pipeline, Ajustes y créditos |
+| Panel de LinkedIn (`panel-linkedin.html`) | Tu ordenador | Elegir noticias, revisar y aprobar borradores, calendario |
+| `datos/` | Tu ordenador | La versión buena de tus ficheros |
+
+El plugin lleva el manifiesto `.claude-plugin/plugin.json` que pide Claude: el mismo zip sirve para claude.ai, Cowork y Claude Code. Las skills siguen la especificación abierta Agent Skills, así que el mismo `SKILL.md` funciona en Claude y en ChatGPT.
+
+## Requisitos
+
+- Plan Pro, Max, Ultra, Team o Enterprise: las skills no están en el plan gratuito.
+- En claude.ai, activa "Ejecución de código y creación de ficheros" (Settings > Capabilities; en Team/Enterprise lo activa un Owner en Organization settings > Capabilities). Las skills la necesitan.
+
+## Instalación en claude.ai y Cowork (recomendada)
+
+1. **Sube el plugin.** En claude.ai abre Customize > Plugins, selecciona Add > Upload plugin y elige el zip `radar-Innero-1.0.2.zip`. Vale tanto el zip con la carpeta `radar-Innero/` dentro como con el contenido en raíz; el manifiesto está en `.claude-plugin/plugin.json`. El plugin queda guardado en tu cuenta: sus skills están disponibles en el chat, en Cowork y (al iniciar la siguiente sesión) en Claude Code.
+2. **Revisa las skills.** Abre el plugin instalado y comprueba que aparecen las seis skills. Las skills que subes tú no las revisa Anthropic: léelas antes de activarlas.
+3. **Prepara `datos/` en tu ordenador.** Descomprime el zip en una carpeta tuya. Copia `plantilla/datos/` como tu `datos/` si empiezas de cero. Convierte tu informe de Innero Impacto a Markdown y cárgalo desde el panel (sección Informe) o con `python3 pipeline/scripts/configurar_informe.py tu-informe.md`; si no tienes uno, el plugin usa el informe por defecto de `defecto/` y te lo avisa.
+4. **Pon tu nombre.** En claude.ai el nombre no se pide al instalar: el asistente te lo pregunta en el primer arranque (el BOOTSTRAP_PROMPT lo cubre) y lo guarda en `datos/00-ajustes/ajustes.md`. También puedes escribirlo en Ajustes del sitio local. El valor que trae el zip por defecto es "Valen".
+5. **Configura tus sectores.** Edita `datos/06-linkedin/sectores.json`: cinco sectores (id, label, tag, color y descripción), `noticias_por_sector` y tu cadencia.
+6. **Prueba.** En un chat: `Preséntate según tu RADAR`. Después `qué tenemos hoy` (necesita un batch; para una prueba, usa los ejemplos de `pipeline/sample-data/`).
+
+## Instalación en Claude Code (terminal)
+
+Tres caminos documentados:
+
+- **Sesión de prueba:** `claude --plugin-dir ./radar-Innero` arranca una sesión con el plugin cargado desde tu copia de trabajo.
+- **Para siempre:** copia la carpeta (con su `.claude-plugin/plugin.json`) a `~/.claude/skills/`; Claude Code la carga al arrancar como plugin `@skills-dir`.
+- **Marketplace de equipo:** sube la carpeta a un repositorio Git y añádelo como marketplace (`/plugin` o Add marketplace con la URL del repo).
+
+Al activar el plugin, Claude Code te pide "Tu nombre de pila" (lo declara el manifiesto, con "Valen" por defecto): escribe tu nombre y después confírmalo en el primer arranque para que quede guardado en `datos/00-ajustes/ajustes.md`, que es lo que leen las skills y los paneles.
+
+Valida el manifiesto con `claude plugin validate ./radar-Innero` antes de distribuirlo.
+
+## Tareas programadas
+
+- **Cowork:** crea tareas programadas (Scheduled) con los prompts de `pipeline/scheduled-tasks/`; corren en la nube aunque tu equipo esté apagado.
+- **Claude Code:** las rutinas (scheduled tasks) permiten lo mismo desde la terminal.
+- Si tu plan no las ofrece, lanza los mismos prompts a mano cada mañana.
+
+## Dónde vive el estado (importante)
+
+- Lo que Claude escribe en su sandbox (nube) puede no llegar a tu carpeta local. **Tu carpeta local es la versión buena.** Si el asistente no puede guardar un fichero, te lo entrega completo en el chat o como archivo: colócalo en `datos/`.
+- Los `references/` de cada skill son copias de `datos/`. Cuando un fichero de `datos/` cambia, se copia encima y se resube (en claude.ai: vuelve a subir el zip del plugin desde Customize > Plugins).
+- Los paneles trabajan sobre tu carpeta: ábrelos en Chrome o Edge, pulsa "Abrir carpeta del plugin" una vez y concede el permiso del navegador. Escriben los ficheros solo tras pedirte confirmación. En otros navegadores se descarga el fichero para colocarlo a mano.
+
+## Flujo diario
+
+El mismo que en la guía de ChatGPT: batch 07:08, elección por número, cuatro preguntas del redactor, aprobación en `panel-linkedin.html`, publicador 08:00 (solo lo aprobado). Tu aprobación es siempre explícita: ni el asistente ni las tareas ponen `approved: true`.
+
+## Carruseles y Metricool
+
+Igual que en ChatGPT: `render_carousel.py` (Pillow) y, opcional, Metricool con credenciales en `pipeline/config/.env`, nunca en el chat. El sandbox de Claude puede no tener internet saliente ni tu `.env`: si es así, ejecuta el publicador en tu ordenador o publica a mano.
+
+## Qué cambia respecto al original (Cowork)
+
+El pipeline original de Alfonso Sainz de Baranda corría en Cowork con artifacts y montajes. Esta versión funciona en Claude y en ChatGPT por igual: carpeta del plugin en cualquier ruta (`RADAR_FOLDER` opcional), preguntas numeradas con opciones A a D y una E libre, carruseles con Pillow (sin navegador) y tu RADAR, tu voz y tus sectores desde tus ficheros.
+
+## Si algo no funciona
+
+- El asistente no encuentra ficheros: confirma que `datos/` y `pipeline/` están en el espacio de trabajo y, si hace falta, indícale la ruta.
+- Los scripts no encuentran la carpeta: define `RADAR_FOLDER` con la ruta del plugin.
+- El plugin no se instala: comprueba que el zip tiene `.claude-plugin/plugin.json` en la raíz o dentro de una única carpeta de primer nivel, y que no supera los límites (200 MB sin comprimir, 5.000 ficheros; este plugin ocupa unos 5 MB).
+- El panel no guarda: usa Chrome o Edge y vuelve a pulsar "Abrir carpeta del plugin".
+
+Fuentes oficiales consultadas (1 dic 2026): claude.com/docs/skills/overview y /skills/how-to, claude.com/docs/cowork/guide/plugins, claude.com/docs/plugins/build y /plugins/platform-support, code.claude.com/docs/en/plugins (overview, manifest-reference, loading, publish), support.claude.com (tareas programadas de Cowork).

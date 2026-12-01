@@ -1,0 +1,130 @@
+// ===== Panel de LinkedIn de Radar · lógica local (carpeta, nombre, selección, aprobación) =====
+// Adaptado del artifact de linkedin-pipeline (Alfonso Sainz de Baranda · Growth4U, MIT).
+var NOMBRE = "__NOMBRE__";
+var dirH = null;
+(function(){ try { var n = localStorage.getItem('radar-nombre'); if (n) NOMBRE = String(n).replace(/[^\w .'\-\u00C0-\u024F]/g, '').slice(0, 40) || NOMBRE; } catch (e) {} })();
+function nombrePila() { return NOMBRE; }
+function brandTitle() { return 'Radar ' + NOMBRE; }
+function toast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(function(){ t.style.display = 'none'; }, 3800); }
+function setInd(txt) { document.getElementById('saveInd').textContent = txt; }
+function applyBrand() { document.getElementById('brandTitle').textContent = brandTitle(); document.title = brandTitle() + ' · Pipeline de LinkedIn'; }
+
+function renderChips() {
+  var box = document.getElementById('chips');
+  var h = '<button class="fb-chip' + (activeFilter === 'all' ? ' active' : '') + '" data-sec="all">Todos</button>';
+  SECTORS.forEach(function(s){ h += ' <button class="fb-chip' + (activeFilter === s.id ? ' active' : '') + '" data-sec="' + _esc(s.id) + '">' + _esc(s.tag || s.label) + '</button>'; });
+  box.innerHTML = h;
+  box.querySelectorAll('.fb-chip').forEach(function(c){ c.addEventListener('click', function(){ activeFilter = c.dataset.sec; renderChips(); renderPool(); }); });
+}
+function renderCadencia() {
+  var c = (CONFIG && CONFIG.cadencia) || [];
+  document.getElementById('cadencia').innerHTML = c.length
+    ? c.map(function(x){ return _esc(x.dia) + ' <strong style="color:var(--navy)">' + _esc(x.hora) + '</strong>' + (x.formato ? ' · ' + _esc(x.formato) : ''); }).join('<br>')
+    : 'Sin cadencia definida. Se fija en <code>datos/06-linkedin/sectores.json</code>.';
+}
+function renderSel() {
+  var bar = document.getElementById('selbar'); var arr = Array.from(selected).sort(function(a, b){ return a - b; });
+  bar.style.display = arr.length ? 'flex' : 'none';
+  document.getElementById('selTxt').textContent = 'Selección: ' + arr.join(', ');
+}
+function renderAll() { applyBrand(); renderChips(); updateTabCounts(); renderPool(); renderHeader(); renderBacklog(); renderWeek(); renderStats(); renderCadencia(); renderSel(); }
+
+document.getElementById('sectorsGrid').addEventListener('change', function(e) {
+  var cb = e.target.closest('input[data-n]'); if (!cb) return;
+  var n = parseInt(cb.dataset.n, 10); if (cb.checked) selected.add(n); else selected.delete(n);
+  renderPool(); renderSel();
+});
+document.getElementById('btnLimpiarSel').addEventListener('click', function(){ selected.clear(); renderPool(); renderSel(); });
+document.getElementById('btnCopiarSel').addEventListener('click', function(){
+  var txt = Array.from(selected).sort(function(a, b){ return a - b; }).join(', ');
+  function ok() { toast('Copiado: ' + txt + '. Pégalo en el chat.'); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function(){ window.prompt('Copia tu selección:', txt); });
+  else window.prompt('Copia tu selección:', txt);
+});
+
+// ---- carpeta del plugin ----
+async function getDir(parts, create) { var h = dirH; for (var i = 0; i < parts.length; i++) h = await h.getDirectoryHandle(parts[i], { create: !!create }); return h; }
+async function writeFile(path, content) {
+  var parts = path.split('/'); var h = dirH;
+  for (var i = 0; i < parts.length - 1; i++) h = await h.getDirectoryHandle(parts[i], { create: true });
+  var fh = await h.getFileHandle(parts[parts.length - 1], { create: true });
+  var w = await fh.createWritable(); await w.write(content); await w.close();
+}
+async function readJsonDir(parts, filter) {
+  var out = {}; var d;
+  try { d = await getDir(parts, false); } catch (e) { return out; }
+  for await (var ent of d.values()) {
+    if (ent.kind !== 'file' || !/\.json$/.test(ent.name) || (filter && !filter.test(ent.name))) continue;
+    try { out[ent.name] = JSON.parse(await (await ent.getFile()).text()); } catch (e) { toast('JSON roto: ' + ent.name); }
+  }
+  return out;
+}
+function nombreDeAjustes(txt) { var m = /^\s*-?\s*\**Nombre de pila\**\s*:\s*(.+?)\s*$/mi.exec(txt || ''); return m && m[1] && m[1].indexOf('[por completar]') < 0 ? m[1].trim() : null; }
+async function loadFromDir() {
+  try { await getDir(['datos', '06-linkedin'], false); } catch (e) { dirH = null; toast('Elige la carpeta del plugin: la que contiene la carpeta datos.'); return; }
+  try {
+    var cfg = await readJsonDir(['datos', '06-linkedin'], /^sectores\.json$/);
+    if (cfg['sectores.json']) { CONFIG = cfg['sectores.json']; SECTORS = CONFIG.sectores || SECTORS; }
+    var nj = await readJsonDir(['datos', '06-linkedin', 'news']); NEWS = {};
+    Object.keys(nj).forEach(function(k){ NEWS[k.replace(/\.json$/, '')] = nj[k]; });
+    var dj = await readJsonDir(['datos', '06-linkedin', 'drafts'], /^d-.*\.json$/);
+    DRAFTS = Object.keys(dj).sort().map(function(k){ return dj[k]; });
+    DRAFTS.sort(function(a, b){ return String(a.date || '9999').localeCompare(String(b.date || '9999')) || String(a.time || '').localeCompare(String(b.time || '')); });
+    try { var ad = await getDir(['datos', '00-ajustes'], false); var fh = await ad.getFileHandle('ajustes.md'); var n = nombreDeAjustes(await (await fh.getFile()).text()); if (n) NOMBRE = n; } catch (e) {}
+    setInd('carpeta: ' + dirH.name); selected.clear(); renderAll();
+    toast('Cargado: ' + DRAFTS.length + ' borradores y ' + Object.keys(NEWS).filter(function(k){ return k !== '_meta'; }).length + ' sectores.');
+  } catch (e) { toast('No se pudo leer la carpeta: ' + e.message); }
+}
+document.getElementById('btnCarpeta').addEventListener('click', async function() {
+  if (window.showDirectoryPicker) {
+    try { dirH = await showDirectoryPicker({ mode: 'readwrite' }); await loadFromDir(); } catch (e) { if (e && e.name !== 'AbortError') toast('No se pudo abrir la carpeta: ' + e.message); }
+  } else {
+    var inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.setAttribute('webkitdirectory', '');
+    inp.onchange = async function() {
+      var files = Array.from(inp.files); var news = {}, drafts = [];
+      for (var i = 0; i < files.length; i++) {
+        var f = files[i]; var p = f.webkitRelativePath || f.name;
+        try {
+          if (/datos\/06-linkedin\/sectores\.json$/.test(p)) { CONFIG = JSON.parse(await f.text()); SECTORS = CONFIG.sectores || SECTORS; }
+          else if (/datos\/06-linkedin\/news\/[^/]+\.json$/.test(p)) news[f.name.replace(/\.json$/, '')] = JSON.parse(await f.text());
+          else if (/datos\/06-linkedin\/drafts\/d-[^/]+\.json$/.test(p)) drafts.push(JSON.parse(await f.text()));
+          else if (/datos\/00-ajustes\/ajustes\.md$/.test(p)) { var n = nombreDeAjustes(await f.text()); if (n) NOMBRE = n; }
+        } catch (e) {}
+      }
+      NEWS = news; DRAFTS = drafts.sort(function(a, b){ return String(a.date || '9999').localeCompare(String(b.date || '9999')); });
+      setInd('carpeta cargada (solo lectura)'); renderAll(); toast('Cargado en solo lectura. Este navegador no guarda en disco: usa Chrome o Edge para aprobar y guardar.');
+    };
+    inp.click();
+  }
+});
+
+// ---- guardar aprobaciones y fechas ----
+async function persistDraft(d, msg) {
+  if (!/^d-[A-Za-z0-9][A-Za-z0-9._-]{0,60}$/.test(String(d.id))) { toast('Id de borrador no válido: no se guarda.'); return; }
+  updatePublishBtn(); renderBacklog(); renderWeek(); renderStats();
+  var clean = Object.assign({}, d); delete clean._path; var text = JSON.stringify(clean, null, 2);
+  if (dirH) {
+    try { await writeFile('datos/06-linkedin/drafts/' + d.id + '.json', text); toast(msg + ' y guardado en tu carpeta.'); return; }
+    catch (e) { toast('No se pudo guardar en la carpeta: ' + e.message); }
+  }
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = d.id + '.json'; document.body.appendChild(a); a.click(); a.remove();
+  toast(msg + '. Guarda el fichero descargado en datos/06-linkedin/drafts/ (o abre la carpeta del plugin en Chrome/Edge para guardar solo).');
+}
+document.getElementById('edDate').addEventListener('change', function(){ var d = DRAFTS.find(function(x){ return x.id === currentDraftId; }); if (d) { d.date = this.value || null; if (d.date) d.day = new Date(d.date + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'long' }); persistDraft(d, 'Fecha actualizada'); } });
+document.getElementById('edTime').addEventListener('change', function(){ var d = DRAFTS.find(function(x){ return x.id === currentDraftId; }); if (d) { d.time = this.value || null; persistDraft(d, 'Hora actualizada'); } });
+
+// ---- nombre editable ("Radar <nombre de pila>") ----
+document.getElementById('btnNombre').addEventListener('click', async function() {
+  var n = window.prompt('Nombre de pila del profesional que aporta el informe de Innero. El sitio se llamará «Radar ' + NOMBRE + '».', NOMBRE);
+  if (n === null) return; n = n.replace(/[^\w .'\-\u00C0-\u024F]/g, '').trim().slice(0, 40); if (!n) return;
+  NOMBRE = n; try { localStorage.setItem('radar-nombre', n); } catch (e) {}
+  applyBrand(); renderAll();
+  if (dirH) {
+    try {
+      var cur = ''; try { var ad = await getDir(['datos', '00-ajustes'], false); cur = await (await (await ad.getFileHandle('ajustes.md')).getFile()).text(); } catch (e) {}
+      var line = '- Nombre de pila: ' + n;
+      var out = /^\s*-?\s*\**Nombre de pila\**\s*:/mi.test(cur) ? cur.replace(/^\s*-?\s*\**Nombre de pila\**\s*:.*$/mi, line) : (cur ? cur.replace(/\s*$/, '\n') : '# Ajustes de Radar\n\n') + line + '\n';
+      await writeFile('datos/00-ajustes/ajustes.md', out); toast('Nombre guardado: Radar ' + n);
+    } catch (e) { toast('Nombre cambiado, pero no se pudo guardar en disco: ' + e.message); }
+  } else toast('Nombre cambiado en este navegador. Abre la carpeta del plugin para guardarlo en datos/00-ajustes/ajustes.md.');
+});

@@ -1,0 +1,27 @@
+{
+  "name": "radar-innero",
+  "displayName": "Radar Innero",
+  "version": "1.0.2",
+  "description": "Identidad profesional sintética a partir de tu informe de Innero Impacto (método RADAR): escribe con tu voz, te aconseja, mantiene tus ficheros al día y mueve tu pipeline de LinkedIn de la noticia al post, siempre con tu aprobación.",
+  "author": {
+    "name": "Valentin Ruiz"
+  },
+  "license": "MIT",
+  "keywords": [
+    "identidad",
+    "voz",
+    "linkedin",
+    "innero",
+    "radar"
+  ],
+  "userConfig": {
+    "nombre_de_pila": {
+      "type": "string",
+      "title": "Tu nombre de pila",
+      "description": "El asistente se llama \"Radar <tu nombre>\". Se guarda en datos/00-ajustes/ajustes.md y puedes cambiarlo cuando quieras desde Ajustes del sitio local.",
+      "required": false,
+      "default": "Valen"
+    }
+  },
+  "icon": "./icono-innero.png"
+}

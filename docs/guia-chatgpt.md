@@ -1,0 +1,76 @@
+# Guía de instalación en ChatGPT
+
+Cómo montar radar-Innero en ChatGPT: las seis skills dentro de un plugin, las dos tareas programadas y el sitio local. Escrita para quien tiene su informe de Innero Impacto. (¿Usas Claude? Ver `docs/guia-claude.md`.)
+
+Pipeline de LinkedIn adaptado de **linkedin-pipeline**, de Alfonso Sainz de Baranda (Growth4U), licencia MIT. Ver `NOTICE.md`.
+
+## Cómo encaja cada pieza
+
+| Pieza | Dónde vive | Para qué |
+|---|---|---|
+| Skills (`skills/`) | Plugin de ChatGPT (creado con @plugin-creator) | El asistente "Radar <nombre>": identidad, voz, consejo, pipeline de LinkedIn |
+| Tareas programadas (`pipeline/scheduled-tasks/`) | Tareas programadas de ChatGPT (Scheduled) | Batch diario (07:08) y publicador (08:00) |
+| Scripts (`pipeline/scripts/`) | Tu ordenador (o el sandbox de ChatGPT) | Carruseles, paneles, informe y publicación en Metricool |
+| Sitio local (`panel-radar.html`) | Tu ordenador | Tu RADAR, el pipeline, Ajustes y créditos |
+| Panel de LinkedIn (`panel-linkedin.html`) | Tu ordenador | Elegir noticias, revisar y aprobar borradores, calendario |
+| `datos/` | Tu ordenador | La versión buena de tus ficheros |
+
+Los GPT personalizados se retiran el 11 de diciembre de 2026 (FAQ oficial de OpenAI; algunos espacios Enterprise con aplazamiento aprobado tienen hasta el 28 de febrero de 2027). El camino de ChatGPT son los plugins con skills. Las skills de ChatGPT siguen el mismo formato SKILL.md que las de Claude, así que este plugin sirve en ambas plataformas.
+
+## Instalación
+
+1. **Prepara `datos/` en tu ordenador.** Descomprime el zip. Copia `plantilla/datos/` como tu `datos/` si empiezas de cero. Convierte tu informe de Innero Impacto a Markdown y cárgalo desde el panel (sección Informe) o con `python3 pipeline/scripts/configurar_informe.py tu-informe.md`; si no tienes uno, el plugin usa el informe por defecto de `defecto/` y te lo avisa. Rellena `datos/01-identidad/identidad.md` desde tu informe; lo que no se pueda deducir queda `[por completar]`.
+2. **Pon tu nombre.** ChatGPT no entrega al plugin un campo con tu nombre al instalarlo: si la memoria está activada, el asistente puede conocerlo y te lo confirmará en el primer arranque; si no, te lo pregunta (el BOOTSTRAP_PROMPT lo cubre) y lo guarda en `datos/00-ajustes/ajustes.md`. También puedes escribirlo en Ajustes del sitio local. El valor que trae el zip por defecto es "Valen". El asistente se llama "Radar" seguido de tu nombre.
+3. **Configura tus sectores.** Edita `datos/06-linkedin/sectores.json`: cinco sectores (id, label, tag, color y descripción), `noticias_por_sector` y tu cadencia. Las franjas de la cadencia son una propuesta [por confirmar].
+4. **Crea el plugin.** En ChatGPT, abre un chat y menciona a `@plugin-creator`. Sube las seis skills de `skills/` (`radar-espejo`, `radar-consejero`, `radar-actualizar`, `radar-linkedin`, `radar-linkedin-curador` y `radar-linkedin-redactor`), cada una con su `SKILL.md` y su `references/`, y pide que las incluya en un plugin llamado radar-Innero. No reescribas los `SKILL.md`. Como icono del plugin, sube `icono-innero.png` (el icono de Innero, en la raíz del zip). Sube también `pipeline/` y `datos/` si el plugin admite ficheros auxiliares; si no, súbelos al proyecto o al espacio de trabajo desde el que lances el pipeline.
+5. **Prueba.** Instala el plugin cuando te lo proponga, abre un chat nuevo y selecciónalo con `@`. `Preséntate según tu RADAR`. Después `qué tenemos hoy` (necesita un batch; para una prueba, usa los ejemplos de `pipeline/sample-data/`).
+6. **Crea las tareas programadas.** En Scheduled (barra lateral) > New task, con el prompt de `pipeline/scheduled-tasks/01-batch-diario.md` y, si vas a publicar con Metricool, `02-publicar-aprobados.md`. Ojo: una tarea creada dentro de un proyecto no puede acceder a los ficheros del proyecto (limitación documentada por OpenAI), así que crea las tareas fuera de proyectos. Si tu plan o tu espacio no ofrecen tareas programadas, lanza los mismos prompts a mano.
+
+## Dónde vive el estado (importante)
+
+- Lo que ChatGPT escribe en su sandbox puede perderse al terminar la sesión. **Tu carpeta local es la versión buena.** Si el asistente no puede guardar un fichero, te lo entrega completo en el chat o como archivo: colócalo en `datos/`.
+- El chat estándar de ChatGPT (Instant) no ejecuta los scripts incluidos en los plugins instalados (limitación documentada por OpenAI en la FAQ de migración de GPT): los scripts de `pipeline/scripts/` se ejecutan en tu ordenador, o en Codex/Work si tu espacio lo permite.
+- Los `references/` de cada skill son copias de `datos/`. Cuando un fichero de `datos/` cambia, se copia encima y se resube al plugin (edítalo con @plugin-creator).
+- Los paneles trabajan sobre tu carpeta: ábrelos en Chrome o Edge, pulsa "Abrir carpeta del plugin" una vez y concede el permiso del navegador. Escriben los ficheros solo tras pedirte confirmación. En otros navegadores se descarga el fichero para colocarlo a mano.
+
+## Flujo diario
+
+1. 07:08, batch: `datos/06-linkedin/news/` con 5 noticias por sector.
+2. Eliges: en el chat con `radar-linkedin-curador` ("3, 11, 21") o en el Pool del panel (casillas y "Copiar selección", que pegas en el chat).
+3. El redactor te hace las cuatro preguntas y deja los borradores en `datos/06-linkedin/drafts/` con `approved: false`.
+4. Abres `panel-linkedin.html` (regenerado con `python3 pipeline/scripts/build_panel_linkedin.py`), ajustas fecha y hora, retocas y pulsas Aprobar.
+5. 08:00, publicador: programa en Metricool solo lo aprobado y vencido. Alternativa: publicas tú con el texto y el carrusel.
+
+Tu aprobación es siempre explícita: ni el asistente ni las tareas ponen `approved: true`.
+
+## Carruseles
+
+`python3 pipeline/scripts/render_carousel.py datos/06-linkedin/drafts/<id>.json <carpeta-salida> [--pdf salida.pdf]` genera 9 PNG de 1080x1350 con el diseño de la carpeta `diseno/` (por defecto, Innero). Necesita Pillow (`pip install pillow`).
+
+## Metricool (opcional)
+
+- Requiere un plan de Metricool con acceso a la API.
+- Copia `pipeline/config/.env.example` a `pipeline/config/.env` y rellénalo en tu ordenador. **Nunca pegues el token ni los identificadores en el chat.**
+- Comprueba: `python3 pipeline/scripts/publish_to_metricool.py --test-credentials`. Simula: `python3 pipeline/scripts/publish_due_drafts.py --dry-run`.
+- El sandbox de ChatGPT puede no tener internet saliente ni tu `.env`; si es así, ejecuta el publicador en tu ordenador o publica a mano. No se garantiza la publicación desde el propio ChatGPT.
+
+## Qué cambia respecto al original (Cowork)
+
+| Original | Esta versión |
+|---|---|
+| Claude en Cowork, artifacts, montajes `/sessions/*/mnt` | ChatGPT o Claude con skills; carpeta del plugin en cualquier ruta (`RADAR_FOLDER` opcional) |
+| AskUserQuestion con botones | Preguntas numeradas, opciones A a D y una E libre |
+| Aviso por mensaje directo de Slack | Notificación de la tarea programada de ChatGPT (o de Cowork) |
+| Carrusel con Playwright y Chromium | Pillow, sin navegador |
+| Marca del autor, clientes y sectores fijos | Tu RADAR, tu voz y tus sectores, desde tus ficheros |
+| Nombre fijo | "Radar <nombre de pila>", obtenido en la instalación y editable |
+
+Se conservan: la clasificación en 7 tipos, el resumen del artículo con su enlace, la investigación de posiciones y el hueco, las cuatro preguntas (provocación, evidencia, lo que nadie dice, audiencia y cierre), la estructura del post y del carrusel, `[verifica cifra]`, las reglas anti escritura de IA y las dos paradas de aprobación.
+
+## Si algo no funciona
+
+- El asistente no encuentra ficheros: confirma que `datos/` y `pipeline/` están en el espacio de trabajo y, si hace falta, indícale la ruta.
+- Los scripts no encuentran la carpeta: define `RADAR_FOLDER` con la ruta del plugin.
+- El panel no guarda: usa Chrome o Edge y vuelve a pulsar "Abrir carpeta del plugin".
+
+Fuentes oficiales consultadas (1 dic 2026): help.openai.com (Plugins en ChatGPT, FAQ de retirada de GPT personalizados, Tareas programadas, Memoria), learn.chatgpt.com (Plugins, Build plugins, Skills & Plugins), developers.openai.com/plugins (empaquetado).

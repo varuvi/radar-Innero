@@ -1,0 +1,3 @@
+# Dependencias del pipeline (solo para publicar y dibujar carruseles)
+pillow>=11.3.0,<13
+requests>=2.32.4,<3

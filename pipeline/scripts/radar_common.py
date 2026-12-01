@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""
+radar_common.py — Utilidades compartidas del pipeline de LinkedIn del plugin radar-Innero.
+
+Adaptado del repo linkedin-pipeline de Alfonso Sainz de Baranda (Growth4U), licencia MIT.
+Cambio principal: ya no depende de Cowork (/sessions/*/mnt). Funciona en cualquier carpeta del
+plugin, en el sandbox de ChatGPT o en tu ordenador. Solo usa la biblioteca estándar.
+
+Estructura que espera (raíz = carpeta del plugin):
+  datos/00-ajustes/ajustes.md        nombre de pila (para "Radar <nombre>")
+  datos/06-linkedin/news/*.json      noticias del batch (un fichero por sector + _meta.json)
+  datos/06-linkedin/drafts/d-*.json  borradores
+  datos/06-linkedin/sectores.json    sectores a rastrear
+"""
+import glob
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+
+def find_root():
+    """Localiza la raíz del plugin (la carpeta que contiene `datos/` y `diseno/`).
+
+    Orden: variable de entorno RADAR_FOLDER; relativa al script (pipeline/scripts/);
+    directorio actual y sus ancestros; /mnt/data y subcarpetas (sandbox de ChatGPT).
+    """
+    env = os.environ.get("RADAR_FOLDER") or os.environ.get("LINKEDIN_PIPELINE_FOLDER")
+    if env and os.path.isdir(os.path.join(env, "datos")):
+        return Path(env)
+    here = Path(__file__).resolve().parent
+    cand = here.parent.parent
+    if (cand / "datos").is_dir():
+        return cand
+    cwd = Path.cwd()
+    for p in [cwd, *cwd.parents]:
+        if (p / "datos" / "06-linkedin").is_dir():
+            return p
+    for base in ("/mnt/data", "/mnt/user-data"):  # sandbox de ChatGPT: solo hasta 3 niveles, sin recorrer todo el disco
+        for pat in ("datos/06-linkedin", "*/datos/06-linkedin", "*/*/datos/06-linkedin"):
+            for p in glob.glob(os.path.join(base, pat)):
+                return Path(p).parent.parent
+    raise RuntimeError(
+        "No encuentro la carpeta del plugin. Define RADAR_FOLDER o ejecuta el script desde dentro de la carpeta."
+    )
+
+
+DRAFT_ID_RE = re.compile(r"^d-[A-Za-z0-9][A-Za-z0-9._-]{0,60}$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+NAME_RE = re.compile(r"[^\w .'\-]", re.U)
+
+
+def safe_name(n, maxlen=40):
+    """Nombre de pila saneado: letras, números, espacio, punto, apóstrofo y guion. Evita inyección en HTML/JS."""
+    return NAME_RE.sub("", str(n or "")).strip()[:maxlen]
+
+
+def valid_draft(d):
+    """Un borrador solo se procesa si su id, fecha y hora tienen forma segura (el id acaba en nombres de fichero)."""
+    if not isinstance(d, dict) or not DRAFT_ID_RE.match(str(d.get("id", ""))):
+        return False
+    if d.get("date") and not DATE_RE.match(str(d["date"])):
+        return False
+    if d.get("time") and not TIME_RE.match(str(d["time"])):
+        return False
+    return True
+
+
+def pipeline_dirs(root):
+    base = Path(root) / "datos" / "06-linkedin"
+    return {
+        "base": base,
+        "news": base / "news",
+        "drafts": base / "drafts",
+        "sectores": base / "sectores.json",
+        "published_pdfs": base / "publicados",
+    }
+
+
+def read_nombre(root):
+    """Nombre de pila para el título "Radar <nombre>". Sale de datos/00-ajustes/ajustes.md."""
+    p = Path(root) / "datos" / "00-ajustes" / "ajustes.md"
+    if p.is_file():
+        m = re.search(r"^\s*-?\s*\**Nombre de pila\**\s*:\s*(.+?)\s*$", p.read_text(encoding="utf-8"), re.M | re.I)
+        if m and m.group(1).strip() and "[por completar]" not in m.group(1):
+            return safe_name(m.group(1)) or "Valen"
+    return "Valen"
+
+
+def titulo(root):
+    return "Radar " + read_nombre(root)
+
+
+def load_sectors(root):
+    """Configuración del pipeline (sectores, cadencia, perfil). Devuelve un dict; {} si no existe."""
+    p = pipeline_dirs(root)["sectores"]
+    if p.is_file():
+        return json.loads(p.read_text(encoding="utf-8"))
+    return {}
+
+
+def load_news(root):
+    """Devuelve {sector_id: json, '_meta': json}. Lee todos los .json de news/ (sin lista fija)."""
+    out = {}
+    d = pipeline_dirs(root)["news"]
+    if not d.is_dir():
+        return out
+    for f in sorted(d.glob("*.json")):
+        try:
+            out[f.stem] = json.loads(f.read_text(encoding="utf-8"))
+        except Exception as e:  # noqa: BLE001
+            print(f"AVISO: json roto {f}: {e}", file=sys.stderr)
+    return out
+
+
+def load_drafts(root):
+    d = pipeline_dirs(root)["drafts"]
+    out = []
+    if not d.is_dir():
+        return out
+    for f in sorted(d.glob("d-*.json")):
+        try:
+            j = json.loads(f.read_text(encoding="utf-8"))
+            if not valid_draft(j) or f.stem != j["id"]:
+                print(f"AVISO: borrador ignorado (id/fecha/hora no válidos o id distinto del nombre del fichero): {f.name}", file=sys.stderr)
+                continue
+            j["_path"] = str(f)
+            out.append(j)
+        except Exception as e:  # noqa: BLE001
+            print(f"AVISO: json roto {f}: {e}", file=sys.stderr)
+    out.sort(key=lambda x: (x.get("date") or "9999", x.get("time") or ""))
+    return out
+
+
+def save_draft(draft):
+    path = draft.get("_path")
+    if not path:
+        return
+    clean = {k: v for k, v in draft.items() if k != "_path"}
+    Path(path).write_text(json.dumps(clean, ensure_ascii=False, indent=2), encoding="utf-8")

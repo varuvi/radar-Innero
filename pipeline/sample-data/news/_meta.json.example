@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-12-02T07:08:00Z",
+  "totalItems": 10,
+  "sectors": [
+    {
+      "id": "sector-1",
+      "count": 2
+    },
+    {
+      "id": "sector-2",
+      "count": 2
+    },
+    {
+      "id": "sector-3",
+      "count": 2
+    },
+    {
+      "id": "sector-4",
+      "count": 2
+    },
+    {
+      "id": "sector-5",
+      "count": 2
+    }
+  ]
+}

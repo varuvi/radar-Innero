@@ -1,0 +1,83 @@
+# Cambios
+
+## 1.0.2 · 2026-12-01 (créditos sin tilde, icono de Innero)
+- Créditos del autor sin tilde: Valentin Ruiz.
+- Icono del plugin: `icono-innero.png` en la raíz (icono de Innero) y campo `icon` en el manifiesto (`.claude-plugin/plugin.json`), para que Claude lo muestre; la guía de ChatGPT indica subirlo al crear el plugin.
+- Permiso de Innero para logotipo, iconos e imágenes: pendiente (lo gestiona el autor con Innero). El repo se mantiene privado mientras tanto.
+- Desde esta versión las entregas van al repo de GitHub radar-Innero; el email solo si lo pide el autor.
+
+## 1.0.1 · 2026-12-01 (el plugin se llama radar-Innero)
+- Renombrado: radar-Innero-plugin pasa a radar-Innero. Carpeta del zip, manifiesto (name: radar-innero), créditos, guías, pie de los paneles y nombre del zip (radar-Innero-1.0.1.zip). El repositorio de GitHub también se llama radar-Innero.
+- Sin cambios de funcionalidad.
+
+## 1.0.0 · 2026-12-01 (nuevo esquema de versionado)
+- Nueva numeración: se abandona el esquema v1-v9 y se adopta MAYOR.MENOR.PARCHE. Cada nueva versión suma en el último dígito; al llegar a 9, suma en el segundo, y así sucesivamente. Esta 1.0.0 es la primera con el nuevo esquema (continúa a la v9.1: sin contenido de prueba, montada con el informe del autor).
+- Manifiesto, paneles, pie y README usan 1.0.0; el zip se nombra radar-Innero-1.0.0.zip.
+
+
+## v9 · 2026-12-01 (nombre del plugin, nombre del instalador, paridad ChatGPT/Claude)
+- El plugin pasa a llamarse **radar-Innero** (carpeta y zip).
+- El nombre del sitio es "Radar <nombre de pila de quien lo instala>": se obtiene en la instalación (en Claude Code se pide al activar el plugin vía `userConfig` del manifiesto; en ChatGPT puede salir de la memoria o del perfil; si la plataforma no lo da, el asistente lo pregunta en el primer arranque). El valor por defecto pasa de "Prueba" a **"Valen"**. Sigue editable en Ajustes del sitio local.
+- Paridad ChatGPT/Claude: nuevo manifiesto `.claude-plugin/plugin.json` (el mismo zip se sube a claude.ai en Customize > Plugins, sirve en Cowork y se carga en Claude Code); nueva `docs/guia-claude.md`; `docs/guia-chatgpt.md` revisada con la documentación oficial (retirada de GPT el 11 dic 2026, creación con @plugin-creator, Scheduled, límites del chat Instant con scripts). BOOTSTRAP_PROMPT multiplataforma. Las skills ya no presuponen ChatGPT.
+- Se mantienen las correcciones de seguridad de v6, la protección de datos de v7 y el diseño en carpeta aparte de v8.
+- Sin contenido de prueba: el sitio y el panel se entregan montados con los datos reales del informe del autor (radar, claves, frenos, plan, pendientes y sectores de LinkedIn), con aspecto de producto terminado. El contenido del panel vive en `datos/panel-radar.json` (excluido de git); la plantilla vacía muestra estados `[por completar]`.
+
+## v8 · 2026-12-01 (créditos, informe del instalador, diseño en carpeta aparte)
+- Créditos: Valentin Ruiz figura como autor del plugin (`LICENSE`, `NOTICE.md`, README y paneles), junto a Arancha Ruiz Bachs / Innero (método RADAR) y Alfonso Sainz de Baranda / Growth4U (pipeline, MIT).
+- Informe: el plugin usa el informe de Innero Impacto de quien lo instala (`datos/05-fuentes/`). Si no hay, usa `defecto/informe-innero-impacto.md` (por ahora, el del autor) y las skills avisan. Nueva sección Informe en el sitio de configuración y `configurar_informe.py`.
+- Diseño en carpeta aparte: `diseno/` (diseno.json, fuentes, imagenes), editable a mano; `aplicar_diseno.py` regenera los paneles; los carruseles leen la misma carpeta. Se sustituye `assets/`. Copia del diseño de Innero en `defecto/diseno-innero/`.
+- Diseño desde una URL: `disenar_desde_url.py` y sección Diseño del sitio de configuración (`servidor_config.py`, solo en 127.0.0.1). Descarga segura (`radar_web.py`: solo sitios públicos, SSRF, límites, sin ejecutar nada), valida colores, tipografías e imágenes, y guarda la copia anterior.
+- Imágenes e iconos de Innero restaurados en la cabecera (sin el certificado personal ni el paquete de fotos con rostros). Falta confirmar el permiso de redistribución con Innero.
+- Se mantienen las correcciones de seguridad de v6.
+
+## v7 · 2026-12-01 (protección de datos)
+- El plugin ya no contiene datos personales ni de identidad. Solo quedan los créditos de quienes crearon el método (Innero Impacto) y el pipeline (linkedin-pipeline).
+- `datos/` y las `references/` de las skills pasan a ser la plantilla vacía (`[por completar]`) o datos de prueba claramente marcados. Se quitan el informe de Innero, la identidad, el perfil de voz, los logros, los pendientes, los sectores y los borradores anteriores.
+- Se elimina el certificado (PDF y PNG) y su sección del panel; se quita la imagen con un rostro de la cabecera de `panel-radar.html`.
+- `panel-radar.html` y `panel-linkedin.html` muestran datos de prueba (radar, claves, frenos, acciones, pendientes). Se editan desde el propio panel o desde `datos/`.
+- Las skills hablan de «la persona usuaria»; no llevan nombre, empleador ni rasgos de nadie. `radar-actualizar` ya no da por aprobado un md solo porque lo haya generado el panel: pide confirmación en la conversación.
+- Nombre configurable: se mantiene (Ajustes del panel y `datos/00-ajustes/ajustes.md`). El nombre por defecto es «Prueba».
+- Se mantienen las correcciones de seguridad de v6.
+- Se elimina `docs/guia-valen.md`.
+
+## v5 · 2026-12-01
+- Pipeline de LinkedIn completo, adaptado de **linkedin-pipeline** (Alfonso Sainz de Baranda, Growth4U, MIT) a ChatGPT, con su estructura, su lógica y sus recomendaciones: batch diario de 25 noticias (5 sectores x 5), curaduría por número, clasificación en 7 tipos, resumen del artículo con enlace, investigación de posiciones del mercado, 4 preguntas por noticia, post de 800 a 1500 caracteres, carrusel de 9 slides, aprobación explícita y publicación en Metricool.
+- Nuevas skills `radar-linkedin-curador` y `radar-linkedin-redactor`; `radar-linkedin` pasa a coordinar las etapas.
+- Nuevos scripts en `pipeline/scripts/` (Python estándar y Pillow, sin Playwright ni Cowork): generador de carruseles con el diseño de Innero, publicador a Metricool y constructor del panel.
+- Nuevas tareas programadas en `pipeline/scheduled-tasks/` (batch 07:08 y publicador 08:00) como prompts para ChatGPT, y `pipeline/config/.env.example` para las credenciales (nunca en el chat).
+- `panel-linkedin.html` rehecho con Pool (sectores dinámicos, "Elegir", "Copiar selección") y Calendario de 7 días, con modal de borrador (aprobar, publicar, fecha y hora) y guardado directo en la carpeta del plugin.
+- Diseño y activos de Innero: logotipo, iconos e imágenes oficiales de innero.pro, y tipografías Outfit y Manrope en `assets/`.
+- `panel-radar.html` (sitio local principal) actualizado: nueva sección del pipeline, créditos y Ajustes.
+- El nombre del asistente es "Radar" + el nombre de pila de quien aporta el informe (por ejemplo, Radar Prueba) y se cambia desde Ajustes en el sitio local; se guarda en `datos/00-ajustes/ajustes.md`.
+- `NOTICE.md` con los créditos; `LICENSE` añade el copyright de Alfonso Sainz de Baranda; `docs/guia-chatgpt.md` con la instalación.
+
+
+## v4 · 2026-12-01
+- Nueva skill `radar-linkedin`: pipeline completo de LinkedIn (radar de 3 noticias al día, borrador con tu voz, revisión, publicación manual o por Metricool, registro y aprendizaje). Dos aprobaciones obligatorias: la noticia y el borrador.
+- Nuevo `panel-linkedin.html` con el sistema de diseño de Innero: aprobar/rechazar noticias, revisar borradores, calendario editorial y guardado directo en `datos/06-linkedin/borradores.md` (Chrome/Edge), con descarga y copia como alternativa.
+- Nueva carpeta `datos/06-linkedin/`: pipeline, criterios de noticias, calendario editorial, cola de borradores y registro.
+- Estructura lista para GitHub: README público, BOOTSTRAP_PROMPT.md, LICENSE (MIT), CHANGELOG, .gitignore que excluye lo personal, `docs/` con las guías y `plantilla/` para que cualquier persona con su informe de Innero Impacto monte su versión.
+- `panel-radar.html` enlaza al nuevo panel de LinkedIn.
+- Todo lo de v3 se conserva: las tres skills, los cinco bloques de datos y el panel de voz.
+
+## v3 · 2026-11-28
+- Panel con campos editables («Tu voz, en tus palabras») que escribe en los md con confirmación.
+- Carpeta `datos/` ordenada en 01-identidad a 05-fuentes; skills apuntando a las rutas nuevas.
+- Cobertura completa del post «I am just a text file»: rechazos con etiquetas de fuerza, entrevista de 100 preguntas, voice profile de 7 secciones.
+
+## v2 · 2026-11-27
+- Rediseño con la marca Innero (Outfit + Manrope, verdes, grafismo del informe) y certificado.
+- Método RADAR explicado en el panel.
+
+## v1 · 2026-11-27
+- Primera versión: identidad profesional sintética como plugin con tres skills (ips-espejo, ips-consejero, ips-actualizar) y el informe de Innero Impacto como ancla.
+
+## v6 (auditoría de seguridad)
+- Panel de LinkedIn: los datos (noticias, borradores, configuración) se incrustan con JSON escapado (`<`, `>`, `&`), cerrando una inyección de script vía `</script>` en noticias de la web. El nombre de pila se sanea y se inserta como literal JS seguro.
+- Paneles: política CSP (sin red saliente, sin recursos externos), `referrer` desactivado, enlaces de noticias solo http/https, colores validados, `innerHTML` escapado.
+- Borradores: `id` (`d-...`), fecha y hora se validan; el id debe coincidir con el nombre del fichero. Evita rutas arbitrarias al guardar PDF/JSON.
+- Publicación: `publish_due_drafts.py` solo simula salvo `--confirm-publish`; la tarea programada ya no publica, solo simula y avisa.
+- Metricool: sin redirecciones, errores sin cabeceras, aviso si `.env` es legible por otros, ya no lee `.env` del directorio actual.
+- `find_root` ya no recorre todo `/mnt/data`.
+- `panel-linkedin.panel.js` pasa a `.js.txt`: Gmail bloquea `.js` incluso dentro de un zip.
+- Permisos de ficheros normalizados (sin bit ejecutable); `pipeline/requirements.txt` con versiones mínimas.

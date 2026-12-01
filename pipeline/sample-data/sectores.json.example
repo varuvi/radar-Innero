@@ -1,0 +1,58 @@
+{
+  "_comentario": "Ejemplo de configuración. Sustituye sectores, cadencia y perfil por los tuyos (se derivan de tu RADAR en el arranque).",
+  "noticias_por_sector": 5,
+  "perfil": {
+    "nombre_completo": "[por completar]",
+    "titular": ""
+  },
+  "hashtags": "",
+  "sectores": [
+    {
+      "id": "sector-1",
+      "label": "[Sector 1 de tu RADAR]",
+      "tag": "S1",
+      "color": "#46c368",
+      "desc": "[Qué temas entran]"
+    },
+    {
+      "id": "sector-2",
+      "label": "[Sector 2 de tu RADAR]",
+      "tag": "S2",
+      "color": "#a1dfb3",
+      "desc": "[Qué temas entran]"
+    },
+    {
+      "id": "sector-3",
+      "label": "[Sector 3 de tu RADAR]",
+      "tag": "S3",
+      "color": "#ffab30",
+      "desc": "[Qué temas entran]"
+    },
+    {
+      "id": "sector-4",
+      "label": "[Sector 4 de tu RADAR]",
+      "tag": "S4",
+      "color": "#7ea88b",
+      "desc": "[Qué temas entran]"
+    },
+    {
+      "id": "sector-5",
+      "label": "[Sector 5 de tu RADAR]",
+      "tag": "S5",
+      "color": "#2f9b50",
+      "desc": "[Qué temas entran]"
+    }
+  ],
+  "cadencia": [
+    {
+      "dia": "Martes",
+      "hora": "09:00",
+      "formato": "[por confirmar]"
+    },
+    {
+      "dia": "Jueves",
+      "hora": "09:00",
+      "formato": "[por confirmar]"
+    }
+  ]
+}
