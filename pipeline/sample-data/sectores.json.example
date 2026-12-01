@@ -12,35 +12,40 @@
       "label": "[Sector 1 de tu RADAR]",
       "tag": "S1",
       "color": "#46c368",
-      "desc": "[Qué temas entran]"
+      "desc": "[Qué temas entran]",
+      "noticias": 5
     },
     {
       "id": "sector-2",
       "label": "[Sector 2 de tu RADAR]",
       "tag": "S2",
       "color": "#a1dfb3",
-      "desc": "[Qué temas entran]"
+      "desc": "[Qué temas entran]",
+      "noticias": 5
     },
     {
       "id": "sector-3",
       "label": "[Sector 3 de tu RADAR]",
       "tag": "S3",
       "color": "#ffab30",
-      "desc": "[Qué temas entran]"
+      "desc": "[Qué temas entran]",
+      "noticias": 5
     },
     {
       "id": "sector-4",
       "label": "[Sector 4 de tu RADAR]",
       "tag": "S4",
       "color": "#7ea88b",
-      "desc": "[Qué temas entran]"
+      "desc": "[Qué temas entran]",
+      "noticias": 5
     },
     {
       "id": "sector-5",
       "label": "[Sector 5 de tu RADAR]",
       "tag": "S5",
       "color": "#2f9b50",
-      "desc": "[Qué temas entran]"
+      "desc": "[Qué temas entran]",
+      "noticias": 5
     }
   ],
   "cadencia": [

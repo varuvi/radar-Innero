@@ -3,8 +3,9 @@
 servidor_config.py — Sitio de configuración local de radar-Innero.
 
 Uso: python3 servidor_config.py [--puerto 8765]
-Sirve panel-radar.html en http://127.0.0.1:<puerto>/ (solo desde tu ordenador) y atiende tres acciones del panel:
-cambiar el diseño con una dirección web, cargar tu informe de Innero Impacto y volver a los valores por defecto.
+Sirve el sitio del plugin en http://127.0.0.1:<puerto>/ (solo desde tu ordenador): inicio, configuración,
+noticias, pipeline y el panel RADAR. Atiende estas acciones: guardar tus ajustes (sectores, voz, diseño) en tus
+ficheros, cambiar el diseño con una dirección web, cargar tu informe de Innero Impacto y volver a los valores por defecto.
 
 Seguridad: escucha solo en 127.0.0.1; rechaza cualquier petición cuyo Host no sea 127.0.0.1 o localhost
 (contra DNS rebinding); las acciones exigen un token aleatorio de esta sesión (cabecera X-Radar-Token) y un
@@ -45,6 +46,8 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
         self.end_headers()
         self.wfile.write(b)
 
@@ -54,9 +57,25 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         if not self._host_ok():
             return self._json(403, {"error": "Host no permitido."})
-        if self.path.split("?")[0] in ("/", "/panel-radar.html"):
+        ruta = self.path.split("?")[0]
+        import construir_sitio as cs
+        html = "text/html; charset=utf-8"
+        if ruta in ("/panel-radar.html",):
             import build_panel_radar
-            return self._enviar(200, build_panel_radar.build(TOKEN), "text/html; charset=utf-8")
+            return self._enviar(200, build_panel_radar.build(TOKEN), html)
+        if ruta in ("/", "/index.html"):
+            return self._enviar(200, cs.index(ROOT), html)
+        if ruta == "/configuracion.html":
+            return self._enviar(200, cs.configuracion(ROOT, fuentes=True, token=TOKEN), html)
+        if ruta == "/noticias.html":
+            return self._enviar(200, cs.noticias(ROOT), html)
+        if ruta == "/pipeline.html":
+            return self._enviar(200, cs.pipeline(ROOT), html)
+        if ruta == "/api/ajustes":
+            if not secrets.compare_digest(self.headers.get("X-Radar-Token", ""), TOKEN):
+                return self._json(403, {"error": "Falta el token de esta sesión: recarga la página."})
+            import aplicar_ajustes as aj
+            return self._json(200, {"ajustes": aj.leer_actual(ROOT)})
         self._json(404, {"error": "No existe."})
 
     def do_POST(self):
@@ -85,6 +104,14 @@ class H(http.server.BaseHTTPRequestHandler):
         import radar_web as web
         with BLOQUEO:
             try:
+                if ruta == "/api/ajustes":
+                    import aplicar_ajustes as aj
+                    try:
+                        datos_aj = aj.validar(datos.get("ajustes"))
+                    except aj.AjustesError as e:
+                        raise ValueError(str(e))
+                    res = aj.aplicar(ROOT, datos_aj, red=True, log=lambda *_: None)
+                    return self._json(200, {"mensaje": "Guardado. " + ("; ".join(res).rstrip(".") if res else "Todo estaba ya aplicado") + "."})
                 if ruta == "/api/diseno":
                     return self._json(200, {"mensaje": dd.generar(str(datos.get("url", "")), log=lambda *_: None)})
                 if ruta == "/api/diseno-defecto":

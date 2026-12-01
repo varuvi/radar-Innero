@@ -20,7 +20,7 @@ Pipeline original: linkedin-pipeline, de Alfonso Sainz de Baranda (Growth4U), li
 
 ## Las cinco etapas y la de aprendizaje
 
-**Etapa 1 · Batch diario.** La tarea programada `pipeline/scheduled-tasks/01-batch-diario.md` (o una petición manual) busca noticias frescas: 5 por sector, en cada uno de los sectores de `sectores.json` (con 5 sectores, 25), cada una con titular, fuente, fecha, enlace verificado, resumen y un ángulo propuesto en su voz y relacionado con su RADAR. Escribe un fichero por sector y `_meta.json` en `datos/06-linkedin/news/`. Sin enlace verificable, la noticia no entra. Un sector sin noticias frescas queda vacío con su motivo: no se rellena.
+**Etapa 1 · Batch diario.** La tarea programada `pipeline/scheduled-tasks/01-batch-diario.md` (o una petición manual) busca noticias frescas en TODOS los sectores de `sectores.json` (los iniciales y los que la persona haya añadido en la configuración, hasta 12), tantas por sector como indique su campo `noticias` (por defecto 5), cada una con titular, fuente, fecha, enlace verificado, resumen y un ángulo propuesto en su voz y relacionado con su RADAR. Escribe un fichero por sector y `_meta.json` en `datos/06-linkedin/news/`. Sin enlace verificable, la noticia no entra. Un sector sin noticias frescas queda vacío con su motivo: no se rellena.
 
 **Etapa 2 · Elección.** Skill `radar-linkedin-curador`: lista las noticias, el profesional elige por número (de 1 a 3 recomendadas, máximo 5). Noticia sin elegir, noticia sin borrador.
 

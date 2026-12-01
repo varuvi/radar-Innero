@@ -30,3 +30,7 @@ skills/*/references/identidad.md
 skills/*/references/criterios-noticias.md
 skills/*/references/sectores.json
 plantilla/datos/06-linkedin/criterios-noticias.md
+
+# Tu sitio con tus datos (el genérico está en sitio/)
+/sitio-local/
+datos/00-ajustes/copias/

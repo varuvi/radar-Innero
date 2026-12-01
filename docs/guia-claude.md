@@ -29,7 +29,7 @@ El plugin lleva el manifiesto `.claude-plugin/plugin.json` que pide Claude: el m
 2. **Revisa las skills.** Abre el plugin instalado y comprueba que aparecen las seis skills. Las skills que subes tú no las revisa Anthropic: léelas antes de activarlas.
 3. **Prepara `datos/` en tu ordenador.** Descomprime el zip en una carpeta tuya. Copia `plantilla/datos/` como tu `datos/` si empiezas de cero. Convierte tu informe de Innero Impacto a Markdown y cárgalo desde el panel (sección Informe) o con `python3 pipeline/scripts/configurar_informe.py tu-informe.md`; si no tienes uno, el plugin usa el informe por defecto de `defecto/` y te lo avisa.
 4. **Pon tu nombre.** En claude.ai el nombre no se pide al instalar: el asistente te lo pregunta en el primer arranque (el BOOTSTRAP_PROMPT lo cubre) y lo guarda en `datos/00-ajustes/ajustes.md`. También puedes escribirlo en Ajustes del sitio local. El valor que trae el zip por defecto es "Valen".
-5. **Configura tus sectores.** Edita `datos/06-linkedin/sectores.json`: cinco sectores (id, label, tag, color y descripción), `noticias_por_sector` y tu cadencia.
+5. **Configura tus sectores.** Abre el sitio de configuración (`sitio/configuracion.html`, paso LinkedIn): añade, quita y describe todos los sectores que quieras (hasta 12), con sus noticias por día y tu cadencia. El batch busca noticias de todos. También puedes editar `datos/06-linkedin/sectores.json`.
 6. **Prueba.** En un chat: `Preséntate según tu RADAR`. Después `qué tenemos hoy` (necesita un batch; para una prueba, usa los ejemplos de `pipeline/sample-data/`).
 
 ## Instalación en Claude Code (terminal)

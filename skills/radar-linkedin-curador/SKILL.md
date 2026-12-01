@@ -1,6 +1,6 @@
 ---
 name: radar-linkedin-curador
-description: Muestra las 25 noticias del batch diario de LinkedIn (5 sectores x 5), cada una con su ángulo propuesto en la voz del profesional, deja que elija por número cuáles redactar (1 a 3 recomendadas, 5 como máximo) y pasa el control a radar-linkedin-redactor con el payload. Úsala cuando diga "qué tenemos hoy", "muestra las noticias", "qué hay para LinkedIn", "noticias del día" o "abre el batch". No redacta: solo lista y pregunta.
+description: Muestra las noticias del batch diario de LinkedIn (todos tus sectores, con las noticias por día de cada uno), cada una con su ángulo propuesto en la voz del profesional, deja que elija por número cuáles redactar (1 a 3 recomendadas, 5 como máximo) y pasa el control a radar-linkedin-redactor con el payload. Úsala cuando diga "qué tenemos hoy", "muestra las noticias", "qué hay para LinkedIn", "noticias del día" o "abre el batch". No redacta: solo lista y pregunta.
 ---
 
 # radar-linkedin-curador
@@ -12,7 +12,7 @@ Tu trabajo: convertir el batch diario en una lista numerada legible, dejar que e
 ## Antes de empezar
 
 1. Lee `datos/00-ajustes/ajustes.md` para el nombre de pila (el asistente se llama "Radar <nombre>").
-2. Lee `datos/06-linkedin/sectores.json`: sectores (id, label, tag), `noticias_por_sector` y perfil.
+2. Lee `datos/06-linkedin/sectores.json`: TODOS los sectores configurados (id, label, tag, desc y `noticias` por día de cada uno; si falta, `noticias_por_sector`) y perfil. Pueden ser más de cinco: lista cada sector que tenga fichero en `news/`.
 
 ## Paso 1 · Localizar y leer el batch
 

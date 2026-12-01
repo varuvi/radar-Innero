@@ -1,5 +1,14 @@
 # Cambios
 
+## 1.0.5 · 2026-12-01 (sitio del plugin, diseño por dirección, sectores dinámicos, voz completa)
+- **Sitio del plugin.** Cuatro páginas con el mismo diseño y la misma navegación: inicio, configuración, noticias (el panel de LinkedIn) y pipeline (etapas, borradores por estado, cadencia, tareas programadas). `construir_sitio.py` las genera: `sitio/` genérico (se publica) y `sitio-local/` con tus datos (no se publica). Se crea al instalar (paso 7 del BOOTSTRAP_PROMPT). `servidor_config.py` las sirve en local y guarda directamente.
+- **Diseño desde una dirección pública, en la configuración.** El paso Diseño admite la URL de un sitio público: el plugin toma sus colores, tipografías e imágenes (`disenar_desde_url.py`, descarga segura). Se valida en la página (solo https, nada de IP ni redes internas) y otra vez en el servidor.
+- **Sectores dinámicos.** La configuración admite añadir, quitar y describir sectores (hasta 12) y fija las noticias por día de cada uno. El batch diario, las skills y el panel buscan y muestran TODOS los sectores, no solo los cinco iniciales.
+- **Voz completa.** El paso Voz recoge todo lo que hace falta: identidad núcleo y RADAR, tres prioridades, rechazos con su fuerza y ejemplo literal, mecánica, líneas rojas, tarjeta rápida, textos de muestra, logros con cifra y fuente, pendientes con «Lo confirmo» y otros datos.
+- **Aplicar de verdad.** Nuevo `aplicar_ajustes.py`: lee el bloque `json radar-ajustes` de `ajustes.md` (como entrada no fiable, validada campo a campo) y escribe sectores.json, perfil de voz, logros, pendientes, identidad y diseño, con copia previa en `datos/00-ajustes/copias/`. Con `--comprobar` enseña qué cambiaría.
+- **Experiencia.** Pasos con anterior/siguiente, subpasos de voz, validación en directo, accesibilidad (etiquetas, foco visible, lector de pantalla, sin animaciones si lo pides) y «Recordar en este navegador» apagado por defecto.
+- Seguridad: la página no usa `innerHTML` con datos de la persona, lleva una política CSP sin red y sin recursos externos, y el servidor local exige token, Host y Origin propios.
+
 ## 1.0.4 · 2026-12-01 (una sola versión en todo el repo)
 - Revisado el repo entero: había números distintos según el sitio. `panel-radar.template.html` (bloque "Versión" y pie) decía 1.0.2 y los paneles generados con él heredaban ese número; `guia-claude.md` nombraba `radar-Innero-1.0.2.zip` y el README sugería un commit "1.0.2", cuando el manifiesto ya iba por 1.0.3.
 - La versión vive solo en `.claude-plugin/plugin.json`. El panel la lee al generarse (`radar_common.read_version`, marcador `__VERSION__` en la plantilla): ya no hay número escrito a mano en la plantilla.

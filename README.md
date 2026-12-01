@@ -12,12 +12,12 @@ Pensado para cualquier persona que tenga su informe de Innero Impacto, y para fu
 | `skills/radar-consejero` | Habla contigo desde tu RADAR y te reta |
 | `skills/radar-actualizar` | Propone cambios cuando hay material nuevo |
 | `skills/radar-linkedin` | Coordina el pipeline de LinkedIn de la noticia al post y al aprendizaje |
-| `skills/radar-linkedin-curador` | Lista las 25 noticias del día y te deja elegir por número |
+| `skills/radar-linkedin-curador` | Lista las noticias del día (de todos tus sectores) y te deja elegir por número |
 | `skills/radar-linkedin-redactor` | Post y carrusel de 9 slides con tu voz, tras cuatro preguntas por noticia |
 | `pipeline/` | Scripts (carruseles, panel, Metricool), tareas programadas y ejemplos |
 | `.claude-plugin/plugin.json` | Manifiesto del plugin para Claude (nombre, versión y nombre de pila que se pide al activarlo) |
 | `panel-radar.html` | Tu sitio local: tu RADAR, el pipeline, tu voz y Ajustes (nombre editable) |
-| `sitio/configuracion.html` | Web de configuración del plugin (sitio en ChatGPT, artifact en Claude): sencilla, visual y dinámica |
+| `sitio/` | El sitio del plugin, genérico: `index.html` (inicio), `configuracion.html`, `noticias.html` y `pipeline.html`. Tu versión con tus datos se genera en `sitio-local/` con `construir_sitio.py` y se sirve en local con `servidor_config.py` (guarda directamente en tus ficheros). `configuracion.html` sirve también como artifact (Claude) o sitio (ChatGPT) |
 | `panel-linkedin.html` | Pool de noticias, Calendario de 7 días y borradores con aprobación |
 | `datos/` | Tus ficheros md, la única fuente de verdad |
 | `diseno/` | Sistema de diseño en carpeta aparte; cambiable con una URL |
@@ -32,8 +32,8 @@ El asistente se llama **Radar** seguido del nombre de pila de quien lo instala (
 
 ```
 batch diario         tú eliges            redactor: artículo,      tú revisas       publicación        aprendizaje
-25 noticias     →    por número      →    posiciones, 4 preguntas  y apruebas   →   Metricool o    →   registro y mejora
-(5 sectores x 5)     (1 a 3, máx. 5)      post + carrusel de 9                      manual             de criterios
+tus sectores     →    por número      →    posiciones, 4 preguntas  y apruebas   →   Metricool o    →   registro y mejora
+(los que añadas)      (1 a 3, máx. 5)      post + carrusel de 9                      manual             de criterios
 ```
 
 - Dos paradas obligatorias: **eliges las noticias** y **apruebas el borrador**. Nada se publica ni se programa sin tu OK explícito.
@@ -47,7 +47,8 @@ batch diario         tú eliges            redactor: artículo,      tú revisas
 radar-Innero/
 ├── .claude-plugin/plugin.json  ← manifiesto para Claude (claude.ai, Cowork, Claude Code)
 ├── README.md · LICENSE · NOTICE.md · CHANGELOG.md · BOOTSTRAP_PROMPT.md
-├── panel-radar.html            ← tu sitio local (personal, no se publica)
+├── panel-radar.html            ← tu panel RADAR local (personal, no se publica)
+├── sitio/                      ← el sitio del plugin (genérico) · sitio-local/ = el tuyo (no se publica)
 ├── panel-linkedin.html         ← panel del pipeline con tus datos (no se publica)
 ├── diseno/                     ← sistema de diseño (colores, tipografías, imágenes), editable a mano
 ├── defecto/                    ← informe por defecto y copia del diseño de Innero
