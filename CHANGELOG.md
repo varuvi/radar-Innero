@@ -1,5 +1,14 @@
 # Cambios
 
+## 1.0.4 · 2026-12-01 (una sola versión en todo el repo)
+- Revisado el repo entero: había números distintos según el sitio. `panel-radar.template.html` (bloque "Versión" y pie) decía 1.0.2 y los paneles generados con él heredaban ese número; `guia-claude.md` nombraba `radar-Innero-1.0.2.zip` y el README sugería un commit "1.0.2", cuando el manifiesto ya iba por 1.0.3.
+- La versión vive solo en `.claude-plugin/plugin.json`. El panel la lee al generarse (`radar_common.read_version`, marcador `__VERSION__` en la plantilla): ya no hay número escrito a mano en la plantilla.
+- Las guías y el README ya no llevan número fijo (`radar-Innero-<versión>.zip`).
+- `sitio/configuracion.html` pasa a 1.0.4 (es un único fichero autónomo y no puede leer el manifiesto; lleva el número en tres sitios).
+- Nuevo `pipeline/scripts/comprobar_version.py`: comprueba que manifiesto, sitio y CHANGELOG coinciden (`--fijar` corrige el sitio). Úsalo antes de cada entrega.
+- Eliminado `4-README.md`, copia duplicada y mal nombrada del README.
+- Nota histórica: las entradas v1-v9 de más abajo son del esquema antiguo; el esquema actual empieza en 1.0.0.
+
 ## 1.0.3 · 2026-12-01 (sitio de configuración propio del plugin)
 - Nuevo `sitio/configuracion.html`: la web de configuración del propio plugin. Un solo fichero HTML dinámico, sin dependencias ni conexión, visual y en cinco pasos (nombre, informe, voz, pipeline de LinkedIn y diseño). Muestra el radar animado, el asistente "Radar <nombre>" en vivo, un anillo de progreso de la voz, el flujo del pipeline con sus dos paradas obligatorias y una vista previa de colores. Genera el fichero `ajustes.md`.
 - En Claude se pega como artifact (un solo fichero). En ChatGPT se abre como sitio o se pega el HTML en el chat. La página no guarda nada por sí sola: copias o descargas `ajustes.md` y el asistente lo aplica pidiéndote confirmación.

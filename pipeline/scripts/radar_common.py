@@ -89,6 +89,15 @@ def read_nombre(root):
     return "Valen"
 
 
+def read_version(root):
+    """Version del plugin: la unica fuente es .claude-plugin/plugin.json (campo version)."""
+    try:
+        v = json.loads((Path(root) / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8")).get("version", "")
+    except Exception:
+        v = ""
+    return v if re.fullmatch(r"\d+\.\d+\.\d+", str(v)) else "?"
+
+
 def titulo(root):
     return "Radar " + read_nombre(root)
 

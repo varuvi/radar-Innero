@@ -80,7 +80,7 @@ El repo nace listo para publicar:
 - `LICENSE` es MIT, con el copyright de Alfonso Sainz de Baranda (linkedin-pipeline). Créditos completos en `NOTICE.md`. La metodología RADAR es de Arancha Ruiz Bachs / Innero: este repo no la distribuye, solo se apoya en el informe que cada persona ya tiene.
 - `CHANGELOG.md` lleva la historia de versiones.
 
-Pasos: `git init && git add . && git commit -m "radar-Innero 1.0.2"`, crea el repo en GitHub y `git remote add origin ... && git push -u origin main`. Comprueba con `git status` que ningún fichero personal se cuela antes del primer push.
+Pasos: `git init && git add . && git commit -m "radar-Innero <versión>"`, crea el repo en GitHub y `git remote add origin ... && git push -u origin main`. Comprueba con `git status` que ningún fichero personal se cuela antes del primer push.
 
 ## Informe: el tuyo o el de por defecto
 

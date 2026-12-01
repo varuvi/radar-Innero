@@ -40,7 +40,8 @@ def build(token=""):
     # Los valores van como literal JS ya escapado; se insertan en una sola pasada junto con el diseño.
     html = dis.aplicar_plantilla(tpl, d)
     subs = {"__NOMBRE_JS__": js_json(nombre), "__DISENO_JSON__": js_json(info),
-            "__INFORME_ESTADO__": inf.estado(ROOT)["quien"], "__TOKEN__": token}
+            "__INFORME_ESTADO__": inf.estado(ROOT)["quien"], "__TOKEN__": token,
+            "__VERSION__": rc.read_version(ROOT)}
     subs.update(panel.tokens(ROOT))
     return re.sub("|".join(map(re.escape, subs)), lambda m: subs[m.group(0)], html)
 

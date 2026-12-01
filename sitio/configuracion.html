@@ -105,7 +105,7 @@ pre{background:var(--deep);color:var(--light);padding:16px;border-radius:12px;fo
   <div class="hd">
     <h1>Configura tu <b id="hn">Radar Valen</b></h1>
     <p>Cinco pasos, todo a la vista. Lo que cambies aquí se convierte en tu fichero de ajustes.</p>
-    <span class="pill">radar-Innero · versión 1.0.3</span>
+    <span class="pill">radar-Innero · versión 1.0.4</span>
   </div>
 </header>
 <div class="pb"><i id="bar"></i></div>
@@ -204,7 +204,7 @@ pre{background:var(--deep);color:var(--light);padding:16px;border-radius:12px;fo
   </div>
 </section>
 </main>
-<div class="foot">radar-Innero 1.0.3 · Autor: Valentin Ruiz · Método RADAR: Arancha Ruiz Bachs / Innero Impacto</div>
+<div class="foot">radar-Innero 1.0.4 · Autor: Valentin Ruiz · Método RADAR: Arancha Ruiz Bachs / Innero Impacto</div>
 
 <script>
 (function(){
@@ -249,7 +249,7 @@ function paint(){
 function out(){
   var a=$("p1").value||"[por completar]",b=$("p2").value||"[por completar]",c=$("p3").value||"[por completar]";
   var ss=Object.keys(sel).filter(function(s){return sel[s]});
-  var t=["# Ajustes de radar-Innero","","Versión del plugin: 1.0.3","","## Asistente","- Nombre de pila: "+nm(),"- Nombre del asistente: Radar "+nm(),"- Idioma: "+$("idioma").selectedOptions[0].text,"- Tono: "+$("tono").selectedOptions[0].text,"","## Informe","- Origen: "+({propio:"el del usuario (datos/05-fuentes/)",defecto:"el de ejemplo (defecto/)",pendiente:"pendiente, no inventar"})[inf],"","## Voz","- Completado: "+(voz.filter(Boolean).length)+" de "+VOZ.length].concat(VOZ.map(function(v,i){return"  - ["+(voz[i]?"x":" ")+"] "+v[0]}),["- Prioridades:","  1. "+a,"  2. "+b,"  3. "+c,"","## LinkedIn","- Noticias por día: "+$("nn").value,"- Carrusel de 9 slides: "+($("car").checked?"sí":"no"),"- Metricool: "+($("met").checked?"sí":"no"),"- Elegir noticias: obligatorio","- Aprobar borrador: obligatorio","- Sectores: "+(ss.join(", ")||"[por completar]"),"","## Diseño"],Object.keys(DEF).map(function(k){return"- "+NAMES[k]+": "+col[k]}));
+  var t=["# Ajustes de radar-Innero","","Versión del plugin: 1.0.4","","## Asistente","- Nombre de pila: "+nm(),"- Nombre del asistente: Radar "+nm(),"- Idioma: "+$("idioma").selectedOptions[0].text,"- Tono: "+$("tono").selectedOptions[0].text,"","## Informe","- Origen: "+({propio:"el del usuario (datos/05-fuentes/)",defecto:"el de ejemplo (defecto/)",pendiente:"pendiente, no inventar"})[inf],"","## Voz","- Completado: "+(voz.filter(Boolean).length)+" de "+VOZ.length].concat(VOZ.map(function(v,i){return"  - ["+(voz[i]?"x":" ")+"] "+v[0]}),["- Prioridades:","  1. "+a,"  2. "+b,"  3. "+c,"","## LinkedIn","- Noticias por día: "+$("nn").value,"- Carrusel de 9 slides: "+($("car").checked?"sí":"no"),"- Metricool: "+($("met").checked?"sí":"no"),"- Elegir noticias: obligatorio","- Aprobar borrador: obligatorio","- Sectores: "+(ss.join(", ")||"[por completar]"),"","## Diseño"],Object.keys(DEF).map(function(k){return"- "+NAMES[k]+": "+col[k]}));
   $("out").textContent=t.join("\n")
 }
 function upd(){var n=nm();$("hn").textContent="Radar "+n;$("bn").textContent=n;$("pn").textContent=n;out()}
