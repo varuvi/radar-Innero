@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.0.3 · 2026-12-01 (sitio de configuración propio del plugin)
+- Nuevo `sitio/configuracion.html`: la web de configuración del propio plugin. Un solo fichero HTML dinámico, sin dependencias ni conexión, visual y en cinco pasos (nombre, informe, voz, pipeline de LinkedIn y diseño). Muestra el radar animado, el asistente "Radar <nombre>" en vivo, un anillo de progreso de la voz, el flujo del pipeline con sus dos paradas obligatorias y una vista previa de colores. Genera el fichero `ajustes.md`.
+- En Claude se pega como artifact (un solo fichero). En ChatGPT se abre como sitio o se pega el HTML en el chat. La página no guarda nada por sí sola: copias o descargas `ajustes.md` y el asistente lo aplica pidiéndote confirmación.
+- Sin cambios en las skills.
+
 ## 1.0.2 · 2026-12-01 (créditos sin tilde, icono de Innero)
 - Créditos del autor sin tilde: Valentin Ruiz.
 - Icono del plugin: `icono-innero.png` en la raíz (icono de Innero) y campo `icon` en el manifiesto (`.claude-plugin/plugin.json`), para que Claude lo muestre; la guía de ChatGPT indica subirlo al crear el plugin.
