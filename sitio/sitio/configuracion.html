@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuración de radar-Innero</title>
+<style>
+:root{--deep:#07170b;--bg:#0e2b15;--acc:#46c368;--light:#a1dfb3;--page:#eaf6ee;--border:#cfe6d6;--soft:#587a63;--warn:#ffab30;--ink:#101010}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--page);color:var(--ink);line-height:1.5}
+h1,h2,h3{font-family:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:500;letter-spacing:-.01em}
+header{background:radial-gradient(circle at 80% 30%,#17432333,transparent 60%),var(--deep);color:#fff;padding:36px 24px 28px;display:flex;gap:28px;align-items:center;flex-wrap:wrap;justify-content:center}
+.radar{width:150px;height:150px;flex:none}
+.sweep{transform-origin:75px 75px;animation:g 4s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+.blip{animation:p 2s ease-in-out infinite}
+@keyframes p{50%{opacity:.2}}
+.hd{max-width:520px}
+.hd h1{font-size:2.1rem;font-weight:300}
+.hd h1 b{color:var(--acc);font-weight:500}
+.hd p{color:var(--light);margin-top:6px}
+.pill{display:inline-block;margin-top:12px;font-size:.78rem;padding:3px 12px;border:1px solid var(--acc);border-radius:99px;color:var(--acc)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;overflow-x:auto;justify-content:center}
+nav button{flex:1 1 0;min-width:96px;max-width:170px;background:none;border:0;color:var(--light);padding:13px 8px;cursor:pointer;font:inherit;font-size:.86rem;border-bottom:3px solid transparent}
+nav button .n{display:block;font-size:1.25rem}
+nav button.on{color:#fff;border-bottom-color:var(--acc);background:#ffffff0d}
+main{max-width:920px;margin:0 auto;padding:24px 16px 60px}
+section{display:none}
+section.on{display:block}
+@keyframes f{from{opacity:0;transform:translateY(8px)}}
+.card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:18px}
+.card h2{font-size:1.35rem;margin-bottom:4px}
+.card .sub{color:var(--soft);font-size:.92rem;margin-bottom:16px}
+label{display:block;font-weight:600;font-size:.88rem;margin:12px 0 5px}
+input[type=text],input[type=number],select,textarea{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:10px;font:inherit;background:#fbfefc}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px #46c36833}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.big{font-family:"Outfit",system-ui,sans-serif;font-size:2.6rem;font-weight:200;color:var(--bg);text-align:center;padding:22px;border-radius:14px;background:linear-gradient(135deg,#eaf6ee,#d7f0df);border:1px dashed var(--acc)}
+.big b{font-weight:500;color:var(--acc)}
+.opt{border:2px solid var(--border);border-radius:14px;padding:16px;cursor:pointer;background:#fff;text-align:left;font:inherit;transition:.15s}
+.opt:hover{transform:translateY(-2px);border-color:var(--light)}
+.opt.on{border-color:var(--acc);background:#f1fbf4;box-shadow:0 4px 14px #46c36826}
+.opt .ic{font-size:1.8rem}
+.opt strong{display:block;margin-top:4px}
+.opt small{color:var(--soft)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:6px 0 4px}
+.st{flex:1 1 110px;background:var(--bg);color:#fff;border-radius:12px;padding:12px 10px;text-align:center;font-size:.82rem;position:relative}
+.st .ic{font-size:1.5rem;display:block}
+.st.stop{background:var(--warn);color:var(--ink);font-weight:700}
+.st.off{opacity:.35}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--border)}
+.row:first-of-type{border-top:0}
+.sw{position:relative;width:48px;height:27px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#c4d6ca;border-radius:99px;transition:.2s;cursor:pointer}
+.sw span:before{content:"";position:absolute;width:21px;height:21px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--acc)}
+.sw input:checked+span:before{transform:translateX(21px)}
+.sw input:disabled+span{opacity:.6;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--border);background:#fff;padding:7px 14px;border-radius:99px;cursor:pointer;font:inherit;font-size:.88rem}
+.chip.on{background:var(--bg);color:#fff;border-color:var(--bg)}
+.sl{display:flex;align-items:center;gap:14px}
+.sl input{flex:1;accent-color:var(--acc)}
+.sl output{min-width:42px;text-align:center;font-family:"Outfit",sans-serif;font-size:1.5rem;color:var(--acc)}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatches label{margin:0;text-align:center;font-weight:500;font-size:.75rem;color:var(--soft)}
+.swatches input{width:58px;height:58px;border:0;border-radius:14px;padding:0;cursor:pointer;display:block;margin:0 auto 4px;background:none}
+.prev{border-radius:16px;overflow:hidden;border:1px solid var(--border);margin-top:14px}
+.prev .top{padding:16px 18px;color:#fff;font-family:"Outfit",sans-serif}
+.prev .body{padding:16px 18px;display:flex;gap:10px;flex-wrap:wrap}
+.prev .b{padding:8px 16px;border-radius:99px;color:#fff;font-size:.85rem}
+.ringwrap{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.ring{width:130px;height:130px;flex:none}
+.ring text{font-family:"Outfit",sans-serif}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:9px 0;cursor:pointer}
+.ck input{margin-top:5px;accent-color:var(--acc);width:18px;height:18px}
+.ck small{display:block;color:var(--soft)}
+.state{display:inline-block;font-size:.75rem;padding:2px 10px;border-radius:99px;font-weight:700}
+.s-ok{background:#d7f0df;color:#17642c}.s-no{background:#fff0d6;color:#8a5200}
+pre{background:var(--deep);color:var(--light);padding:16px;border-radius:12px;font-size:.8rem;overflow:auto;max-height:340px;white-space:pre-wrap}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{background:var(--acc);color:var(--deep);border:0;padding:12px 22px;border-radius:99px;font:inherit;font-weight:700;cursor:pointer}
+.btn.alt{background:#fff;border:1.5px solid var(--acc);color:var(--bg)}
+.btn:hover{filter:brightness(1.06)}
+.tip{background:#fff6e6;border-left:4px solid var(--warn);padding:10px 14px;border-radius:8px;font-size:.88rem;margin-top:14px}
+.foot{text-align:center;color:var(--soft);font-size:.8rem;padding:10px}
+.pb{height:8px;background:#dcebe1;border-radius:99px;overflow:hidden;margin:0 16px 0}
+.pb i{display:block;height:100%;background:var(--acc);width:0;transition:.4s}
+</style>
+</head>
+<body>
+<header>
+  <svg class="radar" viewBox="0 0 150 150" aria-hidden="true">
+    <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#46c368" stop-opacity="0"/><stop offset="1" stop-color="#46c368" stop-opacity=".7"/></linearGradient></defs>
+    <circle cx="75" cy="75" r="70" fill="#0e2b15" stroke="#46c368" stroke-opacity=".5"/>
+    <circle cx="75" cy="75" r="47" fill="none" stroke="#46c368" stroke-opacity=".35"/>
+    <circle cx="75" cy="75" r="24" fill="none" stroke="#46c368" stroke-opacity=".35"/>
+    <path d="M5 75H145M75 5V145" stroke="#46c368" stroke-opacity=".25"/>
+    <g class="sweep"><path d="M75 75 L145 75 A70 70 0 0 0 125 25 Z" fill="url(#sg)"/></g>
+    <circle class="blip" cx="105" cy="52" r="4" fill="#a1dfb3"/>
+    <circle class="blip" style="animation-delay:.7s" cx="52" cy="98" r="4" fill="#ffab30"/>
+    <circle class="blip" style="animation-delay:1.3s" cx="88" cy="110" r="3" fill="#46c368"/>
+  </svg>
+  <div class="hd">
+    <h1>Configura tu <b id="hn">Radar Valen</b></h1>
+    <p>Cinco pasos, todo a la vista. Lo que cambies aquí se convierte en tu fichero de ajustes.</p>
+    <span class="pill">radar-Innero · versión 1.0.3</span>
+  </div>
+</header>
+<div class="pb"><i id="bar"></i></div>
+<nav id="nav"></nav>
+<main>
+
+<section id="s0" class="on">
+  <div class="card">
+    <h2>👋 1 · ¿Cómo te llamas?</h2>
+    <p class="sub">Tu asistente se llamará Radar seguido de tu nombre de pila.</p>
+    <label for="nombre">Nombre de pila</label>
+    <input type="text" id="nombre" value="Valen" maxlength="40" autocomplete="given-name">
+    <div class="big" style="margin-top:16px">Radar <b id="bn">Valen</b></div>
+    <div class="grid" style="margin-top:6px">
+      <div><label for="idioma">Idioma de trabajo</label>
+        <select id="idioma"><option value="es">Español</option><option value="en">English</option><option value="ca">Català</option></select></div>
+      <div><label for="tono">Tono por defecto</label>
+        <select id="tono"><option value="directo">Directo y cercano</option><option value="sobrio">Sobrio y profesional</option><option value="calido">Cálido y narrativo</option></select></div>
+    </div>
+  </div>
+</section>
+
+<section id="s1">
+  <div class="card">
+    <h2>📄 2 · Tu informe de Innero Impacto</h2>
+    <p class="sub">El plugin se apoya en tu informe. Elige de dónde sale.</p>
+    <div class="grid" id="inf">
+      <button class="opt on" data-v="propio"><span class="ic">📎</span><strong>Tengo mi informe</strong><small>Lo subo a <code>datos/05-fuentes/</code></small></button>
+      <button class="opt" data-v="defecto"><span class="ic">🧪</span><strong>Usar el de ejemplo</strong><small>El de <code>defecto/</code>. El asistente avisará.</small></button>
+      <button class="opt" data-v="pendiente"><span class="ic">⏳</span><strong>Aún no lo tengo</strong><small>Se queda pendiente, sin inventar nada.</small></button>
+    </div>
+    <div class="tip" id="infTip"></div>
+  </div>
+</section>
+
+<section id="s2">
+  <div class="card">
+    <h2>🗣️ 3 · Tu voz</h2>
+    <p class="sub">Marca lo que ya has completado. El anillo muestra cuánto sabe el asistente de ti. Lo que falte se queda como «[por completar]».</p>
+    <div class="ringwrap">
+      <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#dcebe1" stroke-width="12"/><circle id="rg" cx="60" cy="60" r="50" fill="none" stroke="#46c368" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" style="transition:.5s"/><text id="rt" x="60" y="68" text-anchor="middle" font-size="26" fill="#0e2b15">0%</text></svg>
+      <div style="flex:1;min-width:230px" id="vz"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Tus tres prioridades</h2>
+    <p class="sub">«Si solo recuerdas tres cosas de mí…»</p>
+    <label for="p1">1</label><input type="text" id="p1" placeholder="[por completar]">
+    <label for="p2">2</label><input type="text" id="p2" placeholder="[por completar]">
+    <label for="p3">3</label><input type="text" id="p3" placeholder="[por completar]">
+  </div>
+</section>
+
+<section id="s3">
+  <div class="card">
+    <h2>🔄 4 · Tu pipeline de LinkedIn</h2>
+    <p class="sub">De la noticia al post. Las dos paradas naranja no se pueden quitar: tú decides siempre.</p>
+    <div class="flow" id="flow"></div>
+    <div class="row"><div><strong>Noticias por día</strong><br><small style="color:var(--soft)">Repartidas entre tus sectores</small></div>
+      <div class="sl" style="width:55%"><input type="range" id="nn" min="5" max="25" step="5" value="25"><output id="nno">25</output></div></div>
+    <div class="row"><div><strong>Carrusel de 9 slides</strong><br><small style="color:var(--soft)">Además del texto del post</small></div><label class="sw"><input type="checkbox" id="car" checked><span></span></label></div>
+    <div class="row"><div><strong>Programar con Metricool</strong><br><small style="color:var(--soft)">Opcional. Las credenciales van en <code>pipeline/config/.env</code></small></div><label class="sw"><input type="checkbox" id="met"><span></span></label></div>
+    <div class="row"><div><strong>Tú eliges las noticias</strong><br><small style="color:var(--soft)">Parada obligatoria</small></div><label class="sw"><input type="checkbox" checked disabled><span></span></label></div>
+    <div class="row"><div><strong>Tú apruebas el borrador</strong><br><small style="color:var(--soft)">Parada obligatoria. Nada se publica sin tu OK</small></div><label class="sw"><input type="checkbox" checked disabled><span></span></label></div>
+  </div>
+  <div class="card">
+    <h2>Tus sectores</h2>
+    <p class="sub">Toca para activar o quitar. Puedes añadir el tuyo.</p>
+    <div class="chips" id="sec"></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><input type="text" id="nsec" placeholder="Otro sector…" maxlength="40"><button class="btn alt" id="asec" type="button">Añadir</button></div>
+  </div>
+</section>
+
+<section id="s4">
+  <div class="card">
+    <h2>🎨 5 · Diseño</h2>
+    <p class="sub">Colores de tus paneles y carruseles. Parten del diseño de Innero.</p>
+    <div class="swatches" id="sw"></div>
+    <div class="prev"><div class="top" id="pt"><div style="font-size:1.3rem">Radar <span id="pn">Valen</span></div><div style="opacity:.8;font-size:.85rem">Así se verá tu cabecera</div></div>
+      <div class="body" id="pb"><span class="b" id="b1">Botón principal</span><span class="b" id="b2">Acento</span><span class="b" id="b3" style="color:#101010">Aviso</span></div></div>
+    <div class="btns"><button class="btn alt" id="rst" type="button">Volver al diseño de Innero</button></div>
+    <div class="tip">Logotipo, iconos e imágenes de Innero: permiso de redistribución pendiente de confirmar con Innero. El repositorio se mantiene privado mientras tanto.</div>
+  </div>
+</section>
+
+<section id="s5">
+  <div class="card">
+    <h2>✅ Listo: tus ajustes</h2>
+    <p class="sub">Este es el fichero que leen las skills. Cópialo o descárgalo.</p>
+    <pre id="out"></pre>
+    <div class="btns">
+      <button class="btn" id="cp" type="button">📋 Copiar</button>
+      <button class="btn alt" id="dl" type="button">⬇️ Descargar ajustes.md</button>
+    </div>
+    <div class="tip"><b>Cómo se aplica.</b> En <b>Claude</b> (artifact) o <b>ChatGPT</b>: pega el texto en el chat con «aplica estos ajustes» y el asistente actualiza <code>datos/00-ajustes/ajustes.md</code> y los paneles, pidiéndote confirmación. En local: guarda el fichero en <code>datos/00-ajustes/</code>. Esta página no guarda nada por sí sola.</div>
+  </div>
+</section>
+</main>
+<div class="foot">radar-Innero 1.0.3 · Autor: Valentin Ruiz · Método RADAR: Arancha Ruiz Bachs / Innero Impacto</div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var TABS=[["👋","Nombre"],["📄","Informe"],["🗣️","Voz"],["🔄","LinkedIn"],["🎨","Diseño"],["✅","Ajustes"]];
+var DEF={fondo_profundo:"#07170b",fondo:"#0e2b15",acento:"#46c368",claro:"#a1dfb3",aviso:"#ffab30"};
+var NAMES={fondo_profundo:"Fondo profundo",fondo:"Fondo",acento:"Acento",claro:"Claro",aviso:"Aviso"};
+var col=JSON.parse(JSON.stringify(DEF));
+var SECT=["Tecnología","Infraestructura","Liderazgo","Innovación","Sostenibilidad"];
+var sel={};SECT.forEach(function(s){sel[s]=true});
+var VOZ=[["Prioridades definidas","Tus tres cosas clave"],["Rechazos con su fuerza","Qué nunca escribirías"],["Mecánica de escritura","Cómo abres, cierras, ritmo"],["Logros revisados","Cifras y hechos verificados"],["Pendientes resueltos","Los que el asistente te preguntó"]];
+var voz=VOZ.map(function(){return false});
+var inf="propio",cur=0;
+var INF={propio:"Deja tu informe en <b>datos/05-fuentes/</b> y dile al asistente que lo lea.",defecto:"Se usará <b>defecto/informe-innero-impacto.md</b>. Las skills avisarán de que no es tu informe.",pendiente:"Las skills dirán que falta el informe y no inventarán nada de tu RADAR."};
+var nav=$("nav");
+TABS.forEach(function(t,i){var b=document.createElement("button");b.innerHTML='<span class="n">'+t[0]+'</span>'+t[1];b.onclick=function(){go(i)};nav.appendChild(b)});
+function go(i){cur=i;document.querySelectorAll("section").forEach(function(s,k){s.classList.toggle("on",k===i)});[].forEach.call(nav.children,function(b,k){b.classList.toggle("on",k===i)});$("bar").style.width=(i/(TABS.length-1)*100)+"%";window.scrollTo(0,0)}
+function nm(){return($("nombre").value.trim()||"Valen")}
+function esc(s){return s.replace(/[<>&"]/g,function(c){return{"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]})}
+function flow(){
+  var steps=[["📰","Batch diario",$("nn").value+" noticias"],["👆","Tú eliges","por número","stop"],["✍️","Redactor","post"+($("car").checked?" + carrusel":"")],["✅","Tú apruebas","borrador","stop"],["🚀",$("met").checked?"Metricool":"Publicación",$("met").checked?"programada":"manual"],["📈","Aprendizaje","mejora criterios"]];
+  $("flow").innerHTML=steps.map(function(s){return'<div class="st '+(s[3]||"")+'"><span class="ic">'+s[0]+'</span><b>'+s[1]+'</b><br>'+s[2]+'</div>'}).join("")
+}
+function chips(){
+  var all=Object.keys(sel);
+  $("sec").innerHTML="";
+  all.forEach(function(s){var c=document.createElement("button");c.type="button";c.className="chip"+(sel[s]?" on":"");c.textContent=(sel[s]?"✓ ":"")+s;c.onclick=function(){sel[s]=!sel[s];chips();out()};$("sec").appendChild(c)})
+}
+function vozUI(){
+  $("vz").innerHTML="";
+  VOZ.forEach(function(v,i){var l=document.createElement("label");l.className="ck";l.innerHTML='<input type="checkbox"'+(voz[i]?" checked":"")+'><span><b>'+v[0]+'</b><small>'+v[1]+'</small></span>';l.firstChild.onchange=function(){voz[i]=this.checked;ring();out()};$("vz").appendChild(l)});
+  ring()
+}
+function ring(){var n=voz.filter(Boolean).length,p=Math.round(n/VOZ.length*100);$("rg").setAttribute("stroke-dashoffset",314-314*p/100);$("rt").textContent=p+"%"}
+function sw(){
+  $("sw").innerHTML="";
+  Object.keys(DEF).forEach(function(k){var l=document.createElement("label");l.innerHTML='<input type="color" value="'+col[k]+'" aria-label="'+NAMES[k]+'">'+NAMES[k];l.firstChild.oninput=function(){col[k]=this.value;paint();out()};$("sw").appendChild(l)});paint()
+}
+function paint(){
+  $("pt").style.background="linear-gradient(135deg,"+col.fondo_profundo+","+col.fondo+")";$("b1").style.background=col.fondo;$("b2").style.background=col.acento;$("b3").style.background=col.aviso;$("pb").style.background=col.claro+"44"
+}
+function out(){
+  var a=$("p1").value||"[por completar]",b=$("p2").value||"[por completar]",c=$("p3").value||"[por completar]";
+  var ss=Object.keys(sel).filter(function(s){return sel[s]});
+  var t=["# Ajustes de radar-Innero","","Versión del plugin: 1.0.3","","## Asistente","- Nombre de pila: "+nm(),"- Nombre del asistente: Radar "+nm(),"- Idioma: "+$("idioma").selectedOptions[0].text,"- Tono: "+$("tono").selectedOptions[0].text,"","## Informe","- Origen: "+({propio:"el del usuario (datos/05-fuentes/)",defecto:"el de ejemplo (defecto/)",pendiente:"pendiente, no inventar"})[inf],"","## Voz","- Completado: "+(voz.filter(Boolean).length)+" de "+VOZ.length].concat(VOZ.map(function(v,i){return"  - ["+(voz[i]?"x":" ")+"] "+v[0]}),["- Prioridades:","  1. "+a,"  2. "+b,"  3. "+c,"","## LinkedIn","- Noticias por día: "+$("nn").value,"- Carrusel de 9 slides: "+($("car").checked?"sí":"no"),"- Metricool: "+($("met").checked?"sí":"no"),"- Elegir noticias: obligatorio","- Aprobar borrador: obligatorio","- Sectores: "+(ss.join(", ")||"[por completar]"),"","## Diseño"],Object.keys(DEF).map(function(k){return"- "+NAMES[k]+": "+col[k]}));
+  $("out").textContent=t.join("\n")
+}
+function upd(){var n=nm();$("hn").textContent="Radar "+n;$("bn").textContent=n;$("pn").textContent=n;out()}
+$("nombre").oninput=upd;
+["idioma","tono","p1","p2","p3","nn","car","met"].forEach(function(i){$(i).addEventListener("input",function(){if(i==="nn")$("nno").textContent=this.value;flow();out()});$(i).addEventListener("change",function(){flow();out()})});
+document.querySelectorAll("#inf .opt").forEach(function(b){b.onclick=function(){document.querySelectorAll("#inf .opt").forEach(function(x){x.classList.remove("on")});b.classList.add("on");inf=b.getAttribute("data-v");$("infTip").innerHTML=INF[inf];out()}});
+$("asec").onclick=function(){var v=$("nsec").value.trim();if(v&&!(v in sel)){sel[v]=true;$("nsec").value="";chips();out()}};
+$("rst").onclick=function(){col=JSON.parse(JSON.stringify(DEF));sw();out()};
+$("cp").onclick=function(){var t=$("out").textContent;function ok(){$("cp").textContent="✔ Copiado"}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb();function fb(){var r=document.createRange();r.selectNodeContents($("out"));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand("copy");ok()}catch(e){$("cp").textContent="Selecciona el texto y copia"}}};
+$("dl").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("out").textContent],{type:"text/markdown"}));a.download="ajustes.md";a.click()};
+$("infTip").innerHTML=INF.propio;
+flow();chips();vozUI();sw();out();go(parseInt(location.hash.slice(1))||0);
+})();
+</script>
+</body>
+</html>
