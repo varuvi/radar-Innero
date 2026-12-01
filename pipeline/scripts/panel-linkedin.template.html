@@ -316,7 +316,7 @@ let publishedLocal = new Map();
 
 function _url(u) { try { var x = new URL(String(u), 'https://invalid.invalid/'); return (x.protocol === 'https:' || x.protocol === 'http:') && x.hostname !== 'invalid.invalid' ? x.href : ''; } catch (e) { return ''; } }
 function _col(c) { return /^#[0-9a-fA-F]{3,8}$/.test(String(c || '')) ? c : '#3a7d5c'; }
-function _esc(s) { return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function _esc(s) { return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
 function _fmtDate(iso) {
   if (!iso) return "--";
   try { const d = new Date(iso); return d.toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" }) + " · " + d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }); }

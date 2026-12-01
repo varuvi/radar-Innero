@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.0.6 · 2026-12-01 (auditoría de seguridad)
+- Nuevo `probar_seguridad.py`: pruebas sin red de SSRF (loopback, redes privadas, metadatos de nube, IP en decimal y hexadecimal, IPv6 mapeado, esquemas raros, usuario en la dirección, puertos) y de las direcciones que acepta la configuración. Úsalo antes de cada entrega.
+- Direcciones: la configuración y `aplicar_ajustes.py` exigen un dominio con terminación válida (TLD) y rechazan `.local`, `.internal`, `.corp`, `.intranet`, `.lan`, `.home` y el punto final.
+- Servidor local: una descarga de diseño cada 5 s como máximo y cabecera Permissions-Policy (sin cámara, micrófono ni ubicación).
+- Panel de LinkedIn: el escapado de texto también cubre la comilla simple.
+- Las páginas del sitio y el panel mantienen CSP sin red ni recursos externos; revisado que no hay `innerHTML` con datos sin escapar ni enlaces sin validar.
+- Revisado sin cambios: `radar_web.py` conecta a la IP ya validada (sin segunda resolución DNS), valida cada redirección y limita tamaño, tiempo y peticiones.
+
 ## 1.0.5 · 2026-12-01 (sitio del plugin, diseño por dirección, sectores dinámicos, voz completa)
 - **Sitio del plugin.** Cuatro páginas con el mismo diseño y la misma navegación: inicio, configuración, noticias (el panel de LinkedIn) y pipeline (etapas, borradores por estado, cadencia, tareas programadas). `construir_sitio.py` las genera: `sitio/` genérico (se publica) y `sitio-local/` con tus datos (no se publica). Se crea al instalar (paso 7 del BOOTSTRAP_PROMPT). `servidor_config.py` las sirve en local y guarda directamente.
 - **Diseño desde una dirección pública, en la configuración.** El paso Diseño admite la URL de un sitio público: el plugin toma sus colores, tipografías e imágenes (`disenar_desde_url.py`, descarga segura). Se valida en la página (solo https, nada de IP ni redes internas) y otra vez en el servidor.

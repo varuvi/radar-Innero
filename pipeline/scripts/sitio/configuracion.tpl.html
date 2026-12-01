@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Configuración de radar-Innero</title>
 <style>__CSS__</style>
@@ -71,8 +71,8 @@ function urlOk(u){
   var m;try{m=new URL(u)}catch(e){return{ok:false,msg:"No parece una dirección web válida. Ejemplo: https://ejemplo.com"}}
   if(m.protocol!=="https:")return{ok:false,msg:"Solo se admiten direcciones https://"};
   if(m.username||m.password)return{ok:false,msg:"La dirección no puede llevar usuario ni contraseña."};
-  var h=m.hostname.toLowerCase();
-  if(h==="localhost"||/\.(local|internal|localhost|lan|home)$/.test(h)||/^\d+\.\d+\.\d+\.\d+$/.test(h)||h.indexOf(":")>=0||h.indexOf(".")<0)return{ok:false,msg:"Usa un sitio público con nombre de dominio (no una dirección interna ni una IP)."};
+  var h=m.hostname.toLowerCase().replace(/\.$/,"");
+  if(h==="localhost"||/\.(local|internal|localhost|lan|home)$/.test(h)||/^\d+\.\d+\.\d+\.\d+$/.test(h)||h.indexOf(":")>=0||h.indexOf(".")<0||!/\.([a-z]{2,63}|xn--[a-z0-9-]+)$/.test(h))return{ok:false,msg:"Usa un sitio público con nombre de dominio (no una dirección interna ni una IP)."};
   if(u.length>300)return{ok:false,msg:"Dirección demasiado larga."};
   return{ok:true,url:m.origin+m.pathname+m.search};
 }

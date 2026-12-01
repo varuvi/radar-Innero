@@ -25,6 +25,7 @@ ROOT = HERE.parent.parent
 TOKEN = secrets.token_urlsafe(24)
 BLOQUEO = threading.Lock()
 MAX_CUERPO = 450_000
+ULTIMA_DESCARGA = [0.0]  # una descarga de diseño cada 5 s como mucho (evita que algo local use el servidor para sondear webs)
 
 
 class H(http.server.BaseHTTPRequestHandler):
@@ -47,6 +48,7 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
         self.send_header("Referrer-Policy", "no-referrer")
         self.end_headers()
         self.wfile.write(b)
@@ -104,6 +106,13 @@ class H(http.server.BaseHTTPRequestHandler):
         import radar_web as web
         with BLOQUEO:
             try:
+                if ruta in ("/api/ajustes", "/api/diseno"):
+                    import time as _t
+                    espera = 5 - (_t.monotonic() - ULTIMA_DESCARGA[0])
+                    if ruta == "/api/diseno" and espera > 0:
+                        return self._json(429, {"error": f"Espera {int(espera) + 1} s antes de otra descarga."})
+                    if ruta == "/api/diseno":
+                        ULTIMA_DESCARGA[0] = _t.monotonic()
                 if ruta == "/api/ajustes":
                     import aplicar_ajustes as aj
                     try:

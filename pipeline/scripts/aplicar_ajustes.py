@@ -78,12 +78,12 @@ def url_publica(u):
         return ""
     try:
         p = urlsplit(u)
-        h = (p.hostname or "").lower()
+        h = (p.hostname or "").lower().rstrip(".")
     except ValueError:
         return ""
     if p.scheme != "https" or p.username or p.password or "." not in h or h == "localhost" or ":" in h:
         return ""
-    if re.fullmatch(r"[\d.]+", h) or re.search(r"\.(local|internal|localhost|lan|home)$", h):
+    if not re.search(r"\.([a-z]{2,63}|xn--[a-z0-9-]+)$", h) or re.search(r"\.(local|internal|localhost|lan|home|corp|intranet)$", h):
         return ""
     return u
 
