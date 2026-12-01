@@ -1,0 +1,32 @@
+# Datos personales: cada persona monta los suyos desde plantilla/
+/datos/
+/panel-radar.html
+/panel-linkedin.html
+/certificado-innero-impacto.pdf
+/certificado-innero-impacto.png
+
+# Credenciales y salidas del pipeline
+/pipeline/config/.env
+.env
+/publicados/
+/carruseles/
+datos/06-linkedin/news/*.json
+datos/06-linkedin/drafts/*.json
+datos/00-ajustes/ajustes.md
+
+# Sistema
+.DS_Store
+Thumbs.db
+__pycache__/
+
+# Informe por defecto (datos personales de su autor): no se publica salvo decisión expresa
+/defecto/informe-innero-impacto.md
+/diseno-copias/
+/diseno-nuevo.tmp/
+
+# Copias del informe personal del autor y datos derivados de su RADAR (no se publican)
+skills/*/references/informe-innero-impacto.md
+skills/*/references/identidad.md
+skills/*/references/criterios-noticias.md
+skills/*/references/sectores.json
+plantilla/datos/06-linkedin/criterios-noticias.md
