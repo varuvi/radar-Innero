@@ -1,10 +1,13 @@
 {
   "name": "radar-innero",
   "displayName": "Radar Innero",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "Identidad profesional sintética a partir de tu informe de Innero Impacto (método RADAR): escribe con tu voz, te aconseja, mantiene tus ficheros al día y mueve tu pipeline de LinkedIn de la noticia al post, siempre con tu aprobación.",
+  "homepage": "https://innero.pro",
+  "repository": "https://github.com/varuvi/radar-Innero",
   "author": {
-    "name": "Valentin Ruiz"
+    "name": "Valentin Ruiz",
+    "url": "https://github.com/varuvi"
   },
   "license": "MIT",
   "keywords": [
@@ -23,5 +26,5 @@
       "default": "Valen"
     }
   },
-  "icon": "./icono-innero.png"
+  "icon": "./assets/logo.png"
 }

@@ -3,7 +3,7 @@
 comprobar_version.py - Comprueba que todo el repo usa la misma version.
 
 La fuente unica es .claude-plugin/plugin.json (campo "version", MAYOR.MENOR.PARCHE).
-Comprueba: la primera entrada del CHANGELOG, sitio/configuracion.html y que ningun fichero de
+Comprueba: .codex-plugin/plugin.json (version e iconos), la primera entrada del CHANGELOG, sitio/configuracion.html y que ningun fichero de
 texto lleve otro numero escrito a mano en frases de version ("radar-Innero X.Y.Z", "version X.Y.Z").
 
 Uso: python3 comprobar_version.py [--fijar]
@@ -27,6 +27,30 @@ def main():
         print(f"Version del manifiesto no valida: {v}")
         return 1
     errores = []
+    cx = ROOT / ".codex-plugin" / "plugin.json"
+    if cx.exists():
+        d = json.loads(cx.read_text(encoding="utf-8"))
+        if d.get("version") != v:
+            if fijar:
+                d["version"] = v
+                cx.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                print(f".codex-plugin/plugin.json: corregido a {v}")
+            else:
+                errores.append(f".codex-plugin/plugin.json: {d.get('version')} y manifiesto {v}")
+        iconos = [d.get("interface", {}).get(k) for k in ("composerIcon", "logo")]
+        iconos.append(json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8")).get("icon"))
+        for ic in filter(None, iconos):
+            f = ROOT / ic
+            if not f.exists():
+                errores.append(f"icono que no existe: {ic}")
+                continue
+            try:
+                from PIL import Image
+                w, h = Image.open(f).size
+                if w != h or w < 48:
+                    errores.append(f"icono {ic}: {w}x{h} (debe ser cuadrado y de 48 px o mas)")
+            except ImportError:
+                pass
     m = re.search(r"^## (" + NUM + ")", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)
     if not m or m.group(1) != v:
         errores.append(f"CHANGELOG.md: primera entrada {m.group(1) if m else '?'} y manifiesto {v}")

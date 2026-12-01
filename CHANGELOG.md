@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.0.9 · 2026-12-01 (icono de Innero y enlaces del plugin)
+- **Icono correcto.** El `icono-innero.png` anterior (160 px) era el dibujo del radar, no el logo. Ahora el icono es el de innero.pro (512x512, cuadrado): `assets/icon.png` (compositor) y `assets/logo.png` (ficha). Mismo permiso pendiente con Innero que el resto de imágenes (ver `NOTICE.md`).
+- **Manifiesto de ChatGPT/Codex nuevo:** `.codex-plugin/plugin.json` con `interface` (nombre, descripcion, `composerIcon`, `logo`, `websiteURL`, color) siguiendo la documentación de OpenAI. El icono es el mismo en escritorio y móvil: no hay campo distinto por dispositivo.
+- **Enlaces en los metadatos de ambos manifiestos:** `homepage` = https://innero.pro, `repository` = https://github.com/varuvi/radar-Innero, `author.url` = https://github.com/varuvi, junto a versión y autor. En Claude el campo `icon` apunta a `assets/logo.png`.
+- `comprobar_version.py` vigila también `.codex-plugin/plugin.json` (versión) y que los iconos existan, sean cuadrados y de 48 px o más; `--fijar` sincroniza la versión.
+
 ## 1.0.8 · 2026-12-01 (experiencia de uso)
 - **Cargar un ajustes.md** desde el primer paso: sigues donde lo dejaste, también sin servidor local. Se lee como dato no fiable (solo el bloque `json radar-ajustes`, validado) y el texto se muestra siempre como texto.
 - **Aviso al salir** si hay cambios sin guardar o descargar.

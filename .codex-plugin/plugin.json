@@ -1,0 +1,34 @@
+{
+  "name": "radar-innero",
+  "version": "1.0.9",
+  "description": "Identidad profesional sintética a partir de tu informe de Innero Impacto (método RADAR): escribe con tu voz, te aconseja, mantiene tus ficheros al día y mueve tu pipeline de LinkedIn de la noticia al post, siempre con tu aprobación.",
+  "author": {
+    "name": "Valentin Ruiz",
+    "url": "https://github.com/varuvi"
+  },
+  "homepage": "https://innero.pro",
+  "repository": "https://github.com/varuvi/radar-Innero",
+  "license": "MIT",
+  "keywords": [
+    "identidad",
+    "voz",
+    "linkedin",
+    "innero",
+    "radar"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Radar Innero",
+    "shortDescription": "Tu voz y tu LinkedIn (RADAR)",
+    "longDescription": "Identidad profesional a partir de tu informe de Innero Impacto (metodo RADAR): escribe con tu voz, te aconseja, mantiene tus ficheros al dia y lleva tu pipeline de LinkedIn de la noticia al post. Todo texto es un borrador y tu apruebas siempre. Metodo RADAR de Innero (innero.pro). Plugin de Valentin Ruiz, codigo en GitHub.",
+    "developerName": "Valentin Ruiz",
+    "category": "Productivity",
+    "capabilities": [
+      "Write"
+    ],
+    "websiteURL": "https://innero.pro",
+    "brandColor": "#1C5733",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/logo.png"
+  }
+}

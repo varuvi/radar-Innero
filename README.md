@@ -15,6 +15,7 @@ Pensado para cualquier persona que tenga su informe de Innero Impacto, y para fu
 | `skills/radar-linkedin-curador` | Lista las noticias del día (de todos tus sectores) y te deja elegir por número |
 | `skills/radar-linkedin-redactor` | Post y carrusel de 9 slides con tu voz, tras cuatro preguntas por noticia |
 | `pipeline/` | Scripts (carruseles, panel, Metricool), tareas programadas y ejemplos |
+| `.codex-plugin/plugin.json` | Manifiesto para ChatGPT/Codex: versión, autor, enlaces e icono (`assets/`) |
 | `.claude-plugin/plugin.json` | Manifiesto del plugin para Claude (nombre, versión y nombre de pila que se pide al activarlo) |
 | `panel-radar.html` | Tu sitio local: tu RADAR, el pipeline, tu voz y Ajustes (nombre editable) |
 | `sitio/` | El sitio del plugin, genérico: `index.html` (inicio), `configuracion.html`, `noticias.html` y `pipeline.html`. Tu versión con tus datos se genera en `sitio-local/` con `construir_sitio.py` y se sirve en local con `servidor_config.py` (guarda directamente en tus ficheros). `configuracion.html` sirve también como artifact (Claude) o sitio (ChatGPT) |
