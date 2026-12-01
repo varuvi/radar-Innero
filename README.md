@@ -96,6 +96,13 @@ El diseño vive en `diseno/`, fuera del núcleo: `diseno.json` (paleta, tipograf
 
 Para cambiarlo con una dirección web, abre el sitio de configuración (`python3 pipeline/scripts/servidor_config.py`, solo en tu ordenador), sección Diseño, y pega la URL de un sitio público: lee sus colores, tipografía e imágenes y regenera los paneles. Por terminal: `python3 pipeline/scripts/disenar_desde_url.py <url>`; `--defecto` vuelve al de Innero. La descarga es segura (solo sitios públicos, límites de tamaño y tiempo, nada se ejecuta; ver `pipeline/scripts/radar_web.py`) y la copia anterior queda en `diseno-copias/`.
 
+## Privacidad y protección de datos
+- Tus datos (voz, identidad, logros, pendientes, borradores, ajustes y copias) viven solo en `datos/` y `sitio-local/`, ambos fuera de Git. El repo público lleva únicamente contenido genérico.
+- La web de configuración no envía nada a ningún servidor: sin red, sin analítica, sin recursos externos. «Recordar en este navegador» está apagado por defecto.
+- `aplicar_ajustes.py` guarda copias previas en `datos/00-ajustes/copias/` (carpeta solo para tu usuario, las 8 últimas de cada fichero). Bórralas cuando quieras.
+- Antes de subir a GitHub ejecuta `python3 pipeline/scripts/comprobar_privacidad.py`: avisa de ficheros personales, teléfonos, correos y tokens. Con `--hook` se instala como pre-commit y lo hace solo.
+- Para borrar todo lo tuyo: elimina `datos/`, `sitio-local/` y los paneles `panel-*.html`.
+
 ## Aviso
 
 RADAR e Innero Impacto son metodología de Arancha Ruiz Bachs (Innero, innero.pro). Este plugin se entrega montado con los datos de su autor (identidad, panel e informe por defecto) y se personaliza con los de cada persona al instalarlo. El pipeline de LinkedIn está adaptado de linkedin-pipeline, de Alfonso Sainz de Baranda (Growth4U, MIT). Autor del plugin: Valentin Ruiz. Los iconos e imágenes de Innero son de Innero y no hay constancia de permiso de redistribución: confírmalo con Innero antes de publicar. El informe por defecto lleva datos personales de su autor y no se publica. Todo texto que genera es un borrador para revisión de su autor.

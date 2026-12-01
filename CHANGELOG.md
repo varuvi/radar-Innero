@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.0.7 · 2026-12-01 (protección de datos)
+- Nuevo `comprobar_privacidad.py`: revisa lo que Git vigila y avisa de carpetas personales (`datos/`, `sitio-local/`, copias, `.env`), tokens y claves, teléfonos y correos. `--hook` lo instala como pre-commit; `--staged` mira solo lo que vas a subir.
+- Las copias previas de `aplicar_ajustes.py` van a una carpeta con permisos solo para tu usuario.
+- README: nueva sección de privacidad (dónde viven tus datos, qué no sale de tu equipo, cómo borrarlo todo).
+- Revisado: la web no envía datos fuera, no guarda nada en el navegador salvo que lo actives, y los ficheros personales siguen fuera de Git.
+
 ## 1.0.6 · 2026-12-01 (auditoría de seguridad)
 - Nuevo `probar_seguridad.py`: pruebas sin red de SSRF (loopback, redes privadas, metadatos de nube, IP en decimal y hexadecimal, IPv6 mapeado, esquemas raros, usuario en la dirección, puertos) y de las direcciones que acepta la configuración. Úsalo antes de cada entrega.
 - Direcciones: la configuración y `aplicar_ajustes.py` exigen un dominio con terminación válida (TLD) y rechazan `.local`, `.internal`, `.corp`, `.intranet`, `.lan`, `.home` y el punto final.

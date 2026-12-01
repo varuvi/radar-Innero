@@ -274,6 +274,10 @@ def _copia(raiz, f):
         return
     d = raiz / "datos" / "00-ajustes" / "copias"
     d.mkdir(parents=True, exist_ok=True)
+    try:
+        d.chmod(0o700)  # las copias llevan datos personales: solo tu usuario
+    except OSError:
+        pass
     shutil.copy2(f, d / f"{time.strftime('%Y%m%d-%H%M%S')}-{f.name}")
     for viejo in sorted(d.glob(f"*-{f.name}"))[:-8]:
         viejo.unlink()
