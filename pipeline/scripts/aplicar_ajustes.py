@@ -140,6 +140,8 @@ def validar(raw):
                     "formato": _linea(r.get("formato"), 60)})
     out["linkedin"] = {"carrusel": L.get("carrusel") is not False, "metricool": L.get("metricool") is True,
                        "hashtags": _linea(L.get("hashtags"), 200), "sectores": sectores, "cadencia": cad}
+    M = raw.get("marca") if isinstance(raw.get("marca"), dict) else {}
+    out["marca"] = {"nombre": _linea(M.get("nombre"), 60)}
     D = raw.get("diseno") if isinstance(raw.get("diseno"), dict) else {}
     col = D.get("colores") if isinstance(D.get("colores"), dict) else {}
     try:
@@ -184,7 +186,8 @@ def md_ajustes(a, version):
          f"- Rechazos: {sum(1 for r in v['rechazos'] if r['t'].strip())}", f"- Logros: {sum(1 for r in v['logros'] if r['t'].strip())}", f"- Pendientes: {sum(1 for r in v['pendientes'] if r['p'].strip())}", "", "## LinkedIn",
          "- Sectores (%d): %s" % (len(L["sectores"]), ", ".join(f"{s['label']} ({s['noticias']})" for s in L["sectores"])),
          f"- Carrusel de 9 slides: {'sí' if L['carrusel'] else 'no'}", f"- Metricool: {'sí' if L['metricool'] else 'no'}",
-         "- Elegir noticias: obligatorio", "- Aprobar borrador: obligatorio", "", "## Diseño",
+         "- Elegir noticias: obligatorio", "- Aprobar borrador: obligatorio", "", "## Marca del carrusel",
+         f"- Nombre de marca: {_v(a.get('marca', {}).get('nombre', ''))}", "- Logotipo propio: datos/00-ajustes/marca/logo.png (se sube desde el sitio de configuración)", "", "## Diseño",
          f"- Desde dirección web: {a['diseno']['url'] or 'no'}", "", "## Datos completos (los lee el asistente; no lo edites a mano)", "",
          "```json radar-ajustes", j, "```", ""]
     return "\n".join(t)

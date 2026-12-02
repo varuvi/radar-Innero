@@ -6,10 +6,12 @@ Adaptado del repo linkedin-pipeline de Alfonso Sainz de Baranda (Growth4U), lice
 
 Cada ejecución:
   1. Lee datos/06-linkedin/drafts/d-*.json con date <= hoy y published=false.
-  2. Para cada borrador APROBADO: dibuja el carrusel (PNG), arma el PDF, lo programa en Metricool y
-     marca published=true con el id de Metricool.
+  2. Para cada borrador APROBADO: dibuja el carrusel (PNG), arma el PDF y, si hay credenciales de
+     Metricool, lo programa y marca published=true con el id de Metricool. Si NO hay credenciales,
+     deja el paquete listo para publicar desde el navegador (preparar_publicacion.py) y lo lista
+     como ready_manual: el asistente lo sube como BORRADOR de LinkedIn o te entrega PDF y texto.
   3. Los borradores con fecha de hoy sin aprobar NO se publican: se listan como pendientes de tu OK.
-  4. Imprime un resumen JSON (published, errors, waiting_approval, skipped).
+  4. Imprime un resumen JSON (published, errors, ready_manual, waiting_approval, skipped).
 
 Uso:
   python3 publish_due_drafts.py --confirm-publish   programa en Metricool lo aprobado y vencido
@@ -48,7 +50,7 @@ def publish_one(draft, root, config, dry_run=False):
     did = draft.get("id", "sin-id")
     titulo = rc.titulo(root)
     work = Path(tempfile.mkdtemp(prefix=f"radar_{did}_"))
-    pngs = render_carousel_pngs(draft, work / "pngs", titulo=titulo)
+    pngs = render_carousel_pngs(draft, work / "pngs", titulo=titulo, marca=rc.marca_carrusel(root))
     pdf_dir = rc.pipeline_dirs(root)["published_pdfs"]
     pdf_dir.mkdir(parents=True, exist_ok=True)
     pdf = pdf_dir / f"{did}.pdf"
@@ -87,22 +89,31 @@ def main():
     target = a.date or date.today().isoformat()
     root = rc.find_root()
     config = {"METRICOOL_TIMEZONE": "Europe/Madrid"}
+    manual = False
     if not a.dry_run:
-        from publish_to_metricool import load_env
-        config = load_env()
+        try:
+            from publish_to_metricool import load_env
+            config = load_env()
+        except RuntimeError:
+            manual = True  # sin Metricool: se deja listo el paquete para publicar desde el navegador
+            print("Sin credenciales de Metricool: preparo el paquete para publicar desde el navegador (vía manual).", file=sys.stderr)
     drafts = rc.load_drafts(root)
     b = filter_pending(drafts, target)
     print(f"{titulo_line(root)} · fecha {target} · {len(drafts)} borradores · {len(b['ready'])} listos · "
           f"{len(b['waiting'])} esperando tu OK · {len(b['already_published'])} ya publicados", file=sys.stderr)
     result = {
-        "published": [], "errors": [],
+        "published": [], "errors": [], "ready_manual": [],
         "waiting_approval": [{"id": w.get("id"), "time": w.get("time"), "title": w.get("title")} for w in b["waiting"]],
         "skipped": len(b["already_published"]),
     }
     for d in b["ready"]:
         try:
-            r = publish_one(d, root, config, dry_run=a.dry_run)
-            (result["published"] if r["status"] in ("ok", "dry_run") else result["errors"]).append(r)
+            if manual:
+                import preparar_publicacion as pp
+                result["ready_manual"].append(pp.preparar(d, root))
+            else:
+                r = publish_one(d, root, config, dry_run=a.dry_run)
+                (result["published"] if r["status"] in ("ok", "dry_run") else result["errors"]).append(r)
         except Exception as e:  # noqa: BLE001
             result["errors"].append({"id": d.get("id"), "status": "error", "error": str(e)})
     print(json.dumps(result, indent=2, ensure_ascii=False))

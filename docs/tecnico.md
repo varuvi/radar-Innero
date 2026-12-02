@@ -25,7 +25,7 @@ Lo que no hace falta para usar el plugin pero sí para mantenerlo, regenerarlo o
 ## Metricool (opcional)
 
 - Requiere un plan de Metricool con API. Copia `pipeline/config/.env.example` a `pipeline/config/.env` y rellénalo en tu ordenador; nunca en el chat ni en el repo.
-- Comprueba: `python3 pipeline/scripts/publish_to_metricool.py --test-credentials`. Simula: `python3 pipeline/scripts/publish_due_drafts.py --dry-run`.
+- Comprueba: `python3 pipeline/scripts/publish_to_metricool.py --test-credentials`. Simula: `python3 pipeline/scripts/publish_due_drafts.py --dry-run`. Sin Metricool, `python3 pipeline/scripts/preparar_publicacion.py` genera en `datos/06-linkedin/publicados/<id>/` el paquete de cada aprobado (carrusel en PDF vía Pillow, texto del post y pasos): la vía de publicación por navegador que describe `pipeline/scheduled-tasks/02-publicar-aprobados.md`.
 - El sandbox de ChatGPT o Claude puede no tener internet saliente ni tu `.env`: en ese caso ejecuta el publicador en tu ordenador o publica a mano.
 
 ## Carruseles

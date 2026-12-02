@@ -100,9 +100,9 @@ def base_canvas():
     return img
 
 
-def paste_logo(img, x, y, height):
-    p = dis.ruta_imagen("logo")
-    if not p or not p.is_file():
+def paste_logo(img, x, y, height, ruta=None):
+    p = Path(ruta) if ruta else dis.ruta_imagen("logo")
+    if not p or not Path(p).is_file():
         return
     logo = Image.open(p).convert("RGBA")
     ratio = height / logo.height
@@ -110,10 +110,21 @@ def paste_logo(img, x, y, height):
     img.alpha_composite(logo, (x, y))
 
 
-def footer(img, idx, total, titulo):
+def logo_central(img, cx, cy, max_h, ruta):
+    """Logotipo de la marca de la persona, grande, en vez del grafismo de Innero."""
+    try:
+        logo = Image.open(ruta).convert("RGBA")
+    except Exception:  # noqa: BLE001
+        return draw_radar(img, cx, cy, max_h)
+    ratio = min(max_h / logo.height, (max_h * 1.4) / logo.width)
+    logo = logo.resize((max(1, int(logo.width * ratio)), max(1, int(logo.height * ratio))), Image.LANCZOS)
+    img.alpha_composite(logo, (int(cx - logo.width / 2), int(cy - logo.height / 2)))
+
+
+def footer(img, idx, total, titulo, logo=None):
     d = ImageDraw.Draw(img)
     d.line([(80, H - 120), (W - 80, H - 120)], fill=VERDE + (70,), width=2)
-    paste_logo(img, 80, H - 92, 44)
+    paste_logo(img, 80, H - 92, 44, ruta=logo)
     f = font("Manrope", 600, 26)
     t = titulo
     d.text((W - 80 - d.textlength(t, font=f), H - 86), t, font=f, fill=VERDE_CLARO)
@@ -147,9 +158,12 @@ def big_number(img, n):
     img.alpha_composite(ov)
 
 
-def slide_cover(s, idx, total, titulo):
+def slide_cover(s, idx, total, titulo, marca=None):
     img = base_canvas()
-    draw_radar(img, W - 270, 380, 300)
+    if marca and marca.get("logo"):
+        logo_central(img, W - 270, 380, 300, marca["logo"])
+    else:
+        draw_radar(img, W - 270, 380, 300)
     kicker(img, titulo)
     d = ImageDraw.Draw(img)
     f, lines, size = fit(d, s.get("title", ""), "Outfit", 300, W - 160, 560, 104, 56, 1.08)
@@ -165,11 +179,11 @@ def slide_cover(s, idx, total, titulo):
         for ln in ls:
             d.text((80, y), ln, font=fs, fill=VERDE_TEXTO)
             y += int(sz * 1.35)
-    footer(img, idx, total, titulo)
+    footer(img, idx, total, titulo, logo=(marca or {}).get("logo"))
     return img.convert("RGB")
 
 
-def slide_body(s, idx, total, titulo):
+def slide_body(s, idx, total, titulo, marca=None):
     img = base_canvas()
     big_number(img, idx)
     kicker(img, s.get("title", "") or titulo)
@@ -181,13 +195,16 @@ def slide_body(s, idx, total, titulo):
     for ln in lines:
         d.text((80, y), ln, font=f, fill=BLANCO)
         y += int(size * 1.28)
-    footer(img, idx, total, titulo)
+    footer(img, idx, total, titulo, logo=(marca or {}).get("logo"))
     return img.convert("RGB")
 
 
-def slide_cta(s, idx, total, titulo):
+def slide_cta(s, idx, total, titulo, marca=None):
     img = base_canvas()
-    draw_radar(img, W // 2, 330, 210)
+    if marca and marca.get("logo"):
+        logo_central(img, W // 2, 330, 210, marca["logo"])
+    else:
+        draw_radar(img, W // 2, 330, 210)
     kicker(img, "Tu turno")
     d = ImageDraw.Draw(img)
     f, lines, size = fit(d, s.get("title", ""), "Outfit", 500, W - 160, 400, 62, 40, 1.15)
@@ -205,13 +222,17 @@ def slide_cta(s, idx, total, titulo):
         for ln in ls:
             d.text((124, ty), ln, font=fs, fill=VERDE_TEXTO)
             ty += int(sz * 1.4)
-    footer(img, idx, total, titulo)
+    footer(img, idx, total, titulo, logo=(marca or {}).get("logo"))
     return img.convert("RGB")
 
 
-def render(draft, out_dir, titulo="Radar", pdf=None):
+def render(draft, out_dir, titulo="Radar", pdf=None, marca=None):
+    """marca: {"nombre": str, "logo": ruta|None} del sitio de configuración. El nombre sustituye al título
+    en la insignia y el pie; el logotipo sustituye al de Innero (pie y láminas de portada y cierre)."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    if marca and marca.get("nombre"):
+        titulo = marca["nombre"]
     slides = draft.get("slides") or []
     if not slides:
         raise ValueError("El borrador no tiene slides")
@@ -219,7 +240,7 @@ def render(draft, out_dir, titulo="Radar", pdf=None):
     for i, s in enumerate(slides, 1):
         t = s.get("type", "body")
         fn = {"cover": slide_cover, "cta": slide_cta}.get(t, slide_body)
-        im = fn(s, i, len(slides), titulo)
+        im = fn(s, i, len(slides), titulo, marca=marca)
         p = out_dir / f"slide-{i:02d}.png"
         im.save(p)
         pages.append((p, im))
@@ -247,7 +268,12 @@ def main():
         except Exception:  # noqa: BLE001
             nombre = ""
     titulo = a.handle or (f"Radar {nombre}".strip())
-    out = render(draft, a.out_dir, titulo=titulo, pdf=a.pdf)
+    try:
+        import radar_common as rc2
+        marca = rc2.marca_carrusel(rc2.find_root())
+    except Exception:  # noqa: BLE001
+        marca = None
+    out = render(draft, a.out_dir, titulo=titulo, pdf=a.pdf, marca=marca)
     print(f"OK: {len(out)} slides en {a.out_dir}" + (f" · PDF {a.pdf}" if a.pdf else ""))
 
 

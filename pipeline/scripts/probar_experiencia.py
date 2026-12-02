@@ -242,6 +242,87 @@ def _prueba_diseno_sin_logos():
 
 _prueba_diseno_sin_logos()
 
+
+# 1.10.0: sin Metricool, el paquete del post queda listo en una copia temporal
+def _prueba_paquete_publicacion():
+    tmp3 = Path(tempfile.mkdtemp())
+    try:
+        copia3 = tmp3 / "r"
+        shutil.copytree(ROOT, copia3, ignore=shutil.ignore_patterns(".git", "sitio", "sitio-local", "__pycache__", "datos"))
+        drafts3 = copia3 / "datos" / "06-linkedin" / "drafts"
+        drafts3.mkdir(parents=True, exist_ok=True)
+        (drafts3 / "d-2026-01-06-1.json").write_text(json.dumps({
+            "id": "d-2026-01-06-1", "title": "Post de prueba",
+            "date": "2026-01-06", "time": "09:00", "approved": True, "published": False,
+            "postText": "Texto de prueba con enlace https://example.com",
+            "slides": [{"kind": "portada", "titulo": "T", "texto": "x"},
+                        {"kind": "cierre", "titulo": "C", "texto": "y"}],
+        }), encoding="utf-8")
+        import preparar_publicacion as pp
+        d1 = json.loads((drafts3 / "d-2026-01-06-1.json").read_text(encoding="utf-8"))
+        r = pp.preparar(d1, copia3)
+        base = copia3 / "datos" / "06-linkedin" / "publicados" / "d-2026-01-06-1"
+        ok(r["status"] == "listo" and r["laminas"] == 2, "el paquete no quedó listo")
+        ok((base / "d-2026-01-06-1.pdf").is_file() and (base / "d-2026-01-06-1.pdf").stat().st_size > 500, "el PDF del paquete falta o está vacío")
+        ok((base / "texto-del-post.md").is_file() and "example.com" in (base / "texto-del-post.md").read_text(encoding="utf-8"), "el texto del post del paquete falta")
+        ok((base / "como-publicar.txt").is_file(), "las instrucciones del paquete faltan")
+        d3 = json.loads((drafts3 / "d-2026-01-06-1.json").read_text(encoding="utf-8"))
+        ok(d3.get("approved") is True and d3.get("published") is False and "linkedinDraft" not in d3, "el paquete tocó el borrador (no debe)")
+        # texto demasiado largo debe dar error, no paquete
+        (drafts3 / "d-2026-01-07-1.json").write_text(json.dumps({
+            "id": "d-2026-01-07-1", "date": "2026-01-07", "approved": True, "published": False,
+            "postText": "x" * 3100, "slides": [{"kind": "portada", "titulo": "T", "texto": "x"}],
+        }), encoding="utf-8")
+        d2 = json.loads((drafts3 / "d-2026-01-07-1.json").read_text(encoding="utf-8"))
+        try:
+            pp.preparar(d2, copia3)
+            ok(False, "no detectó el texto demasiado largo")
+        except ValueError as ex:
+            ok("caracteres" in str(ex), "el aviso de texto largo no se entiende: " + str(ex))
+    except Exception as ex:  # noqa: BLE001
+        ok(False, "prueba del paquete de publicación falló: %r" % ex)
+    finally:
+        shutil.rmtree(tmp3, ignore_errors=True)
+
+
+_prueba_paquete_publicacion()
+
+
+# 1.10.0: la marca del carrusel (nombre y logotipo propios) se valida, se guarda y se dibuja
+def _prueba_marca_carrusel():
+    import base64, io
+    from PIL import Image
+    tmp4 = Path(tempfile.mkdtemp())
+    try:
+        import radar_common as rc4
+        import render_carousel as rcar
+        (tmp4 / "datos" / "00-ajustes").mkdir(parents=True)
+        b = io.BytesIO()
+        Image.new("RGB", (300, 100), (200, 30, 30)).save(b, "PNG")
+        rc4.guardar_marca_logo(tmp4, base64.b64encode(b.getvalue()).decode())
+        ok((tmp4 / rc4.MARCA_LOGO).is_file(), "el logotipo de la marca no se guardó")
+        for malo in (b"no soy una imagen", b"<svg xmlns='http://www.w3.org/2000/svg'></svg>"):
+            try:
+                rc4.guardar_marca_logo(tmp4, base64.b64encode(malo).decode())
+                ok(False, "aceptó un archivo que no es una imagen válida")
+            except ValueError:
+                pass
+        (tmp4 / "datos" / "00-ajustes" / "ajustes.md").write_text('```json radar-ajustes\n{"marca":{"nombre":"Marca Prueba"}}\n```\n', encoding="utf-8")
+        marca = rc4.marca_carrusel(tmp4)
+        ok(marca["nombre"] == "Marca Prueba" and marca["logo"], "no leyó la marca guardada")
+        con = rcar.render({"slides": [{"type": "cover", "title": "Hola"}]}, tmp4 / "a", titulo="Radar X", marca=marca)
+        sin = rcar.render({"slides": [{"type": "cover", "title": "Hola"}]}, tmp4 / "b", titulo="Radar X")
+        ok(Path(con[0]).read_bytes() != Path(sin[0]).read_bytes(), "el carrusel no cambia con la marca")
+        rc4.guardar_marca_logo(tmp4, "")
+        ok(not (tmp4 / rc4.MARCA_LOGO).exists(), "no quitó el logotipo")
+    except Exception as ex:  # noqa: BLE001
+        ok(False, "prueba de la marca del carrusel falló: %r" % ex)
+    finally:
+        shutil.rmtree(tmp4, ignore_errors=True)
+
+
+_prueba_marca_carrusel()
+
 for f in fallos:
     print("FALLO:", f)
 print("Experiencia: " + ("FALLA" if fallos else "todo correcto"))

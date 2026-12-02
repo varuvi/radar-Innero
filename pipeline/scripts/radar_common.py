@@ -102,6 +102,63 @@ def titulo(root):
     return ("Radar " + read_nombre(root)).strip()
 
 
+MARCA_LOGO = Path("datos") / "00-ajustes" / "marca" / "logo.png"
+
+
+def marca_carrusel(root):
+    """Marca del carrusel elegida en el sitio de configuración: nombre y logotipo propios.
+    Devuelve {"nombre": str, "logo": Path|None}; vacío/None si la persona no la ha puesto."""
+    nombre = ""
+    p = Path(root) / "datos" / "00-ajustes" / "ajustes.md"
+    try:
+        m = re.search(r"```json radar-ajustes\s*(.*?)```", p.read_text(encoding="utf-8"), re.S)
+        if m:
+            mj = json.loads(m.group(1))
+            if isinstance(mj.get("marca"), dict):
+                nombre = str(mj["marca"].get("nombre") or "").strip()[:60]
+    except Exception:  # noqa: BLE001
+        nombre = ""
+    logo = Path(root) / MARCA_LOGO
+    return {"nombre": nombre, "logo": logo if logo.is_file() else None}
+
+
+def guardar_marca_logo(root, datos_b64):
+    """Guarda el logotipo del carrusel subido desde el sitio. datos_b64 vacío lo borra.
+    Valida con Pillow (PNG, JPEG o WebP, máx. 8 MP), normaliza a PNG RGBA de 512 px de alto.
+    Devuelve un mensaje para la persona; lanza ValueError con un motivo entendible."""
+    logo = Path(root) / MARCA_LOGO
+    if not datos_b64:
+        if logo.is_file():
+            logo.unlink()
+        return "Logotipo quitado: el carrusel vuelve al de Innero."
+    import base64
+    import binascii
+    import io
+    try:
+        crudo = base64.b64decode(str(datos_b64), validate=True)
+    except (binascii.Error, ValueError):
+        raise ValueError("El archivo no llegó bien. Prueba a subirlo otra vez.")
+    try:
+        from PIL import Image
+    except ImportError:
+        raise ValueError("Falta Pillow en este ordenador (pip install pillow).")
+    try:
+        im = Image.open(io.BytesIO(crudo))
+        im.load()
+    except Exception:  # noqa: BLE001
+        raise ValueError("Ese archivo no es una imagen que pueda leer. Vale un PNG, un JPEG o un WebP.")
+    if im.format not in ("PNG", "JPEG", "WEBP"):
+        raise ValueError("Vale un PNG, un JPEG o un WebP; ese formato no.")
+    if im.width * im.height > 8_000_000 or min(im.width, im.height) < 8:
+        raise ValueError("La imagen es demasiado grande o demasiado pequeña para un logotipo.")
+    im = im.convert("RGBA")
+    if im.height > 512:
+        im = im.resize((max(1, int(im.width * 512 / im.height)), 512), Image.LANCZOS)
+    logo.parent.mkdir(parents=True, exist_ok=True)
+    im.save(str(logo), "PNG")
+    return "Logotipo guardado: los próximos carruseles salen con tu marca."
+
+
 def load_sectors(root):
     """Configuración del pipeline (sectores, cadencia, perfil). Devuelve un dict; {} si no existe."""
     p = pipeline_dirs(root)["sectores"]

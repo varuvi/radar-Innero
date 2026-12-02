@@ -43,13 +43,21 @@ Descarga el zip nuevo y vuelve a pegar el prompt de arranque (`BOOTSTRAP_PROMPT.
 2. Eliges: en el chat con `radar-linkedin-curador` ("3, 11, 21") o en el Pool del panel (casillas y "Copiar selección", que pegas en el chat).
 3. El redactor te hace las cuatro preguntas y deja los borradores en `datos/06-linkedin/drafts/` con `approved: false`.
 4. Abres `panel-linkedin.html` (regenerado con `python3 pipeline/scripts/build_panel_linkedin.py`), ajustas fecha y hora, retocas y pulsas Aprobar.
-5. 08:00, publicador: programa en Metricool solo lo aprobado y vencido. Alternativa: publicas tú con el texto y el carrusel.
+5. 08:00, publicador: con Metricool, programa solo lo aprobado y vencido. Sin Metricool, prepara el paquete (carrusel en PDF + texto) y, si tu ChatGPT tiene navegador con tu sesión de LinkedIn, te lo deja como borrador en LinkedIn para que lo revises y publiques tú; si no, te entrega el PDF y el texto con los pasos.
 
 Tu aprobación es siempre explícita: ni el asistente ni las tareas ponen `approved: true`.
 
 ## Carruseles
 
 `python3 pipeline/scripts/render_carousel.py datos/06-linkedin/drafts/<id>.json <carpeta-salida> [--pdf salida.pdf]` genera 9 PNG de 1080x1350 con el diseño de la carpeta `diseno/` (por defecto, Innero). Necesita Pillow (`pip install pillow`).
+
+## Marca y diseño del carrusel
+
+En Configuración > Diseño, la tarjeta «Marca del carrusel» te deja poner el nombre de tu marca y subir tu logotipo; los colores y las tipografías salen del diseño que elijas. Sin logotipo propio, el carrusel usa el de Innero.
+
+## Publicar sin Metricool (vía navegador)
+
+No hace falta Metricool: `python3 pipeline/scripts/preparar_publicacion.py` deja en `datos/06-linkedin/publicados/<id>/` el carrusel en PDF (LinkedIn lo admite como documento), el texto del post y los pasos. Con un ChatGPT con navegador (agente), la tarea 02 sube el post como **borrador** de LinkedIn con tu sesión, supervisando que el carrusel cargue y se vea bien; nunca lo publica. Sin navegador, publicas tú pegando el texto y subiendo el PDF. La última pulsación de «Publicar» es siempre tuya.
 
 ## Metricool (opcional)
 

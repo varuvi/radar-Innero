@@ -76,9 +76,9 @@ def load_env(env_path=None):
     return config
 
 
-def render_carousel_pngs(draft, out_dir, titulo="Radar"):
+def render_carousel_pngs(draft, out_dir, titulo="Radar", marca=None):
     from render_carousel import render
-    return render(draft, out_dir, titulo=titulo)
+    return render(draft, out_dir, titulo=titulo, marca=marca)
 
 
 def pngs_to_carousel_pdf(png_paths, pdf_path):

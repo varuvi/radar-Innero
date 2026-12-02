@@ -125,7 +125,7 @@ class H(http.server.BaseHTTPRequestHandler):
             n = int(self.headers.get("Content-Length", "0"))
         except ValueError:
             n = -1
-        limite = MAX_ARCHIVO_B64 if self.path.split("?")[0] == "/api/informe-archivo" else MAX_CUERPO
+        limite = MAX_ARCHIVO_B64 if self.path.split("?")[0] in ("/api/informe-archivo", "/api/marca-logo") else MAX_CUERPO
         if n < 0 or n > limite:
             return self._json(413, {"error": "Cuerpo demasiado grande."})
         try:
@@ -159,6 +159,9 @@ class H(http.server.BaseHTTPRequestHandler):
                     return self._json(200, {"mensaje": guardar_borrador(datos.get("borrador"))})
                 if ruta == "/api/diseno":
                     return self._json(200, {"mensaje": dd.generar(str(datos.get("url", "")), log=lambda *_: None)})
+                if ruta == "/api/marca-logo":
+                    import radar_common as rc
+                    return self._json(200, {"mensaje": rc.guardar_marca_logo(ROOT, str(datos.get("datos", "")))})
                 if ruta == "/api/diseno-defecto":
                     return self._json(200, {"mensaje": dd.restaurar_defecto()})
                 if ruta == "/api/informe-archivo":
