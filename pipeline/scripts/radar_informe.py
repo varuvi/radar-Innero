@@ -48,8 +48,11 @@ def sincronizar(root):
     texto = est["ruta"].read_text(encoding="utf-8", errors="replace")
     if est["quien"] == "defecto":
         texto = AVISO + texto
+    import radar_common as rc
     n = 0
-    for ref in sorted((root / "skills").glob("*/references/informe-innero-impacto.md")):
+    for sk in rc.skills_que_mencionan(root, "informe-innero-impacto.md"):
+        ref = sk / "references" / "informe-innero-impacto.md"
+        ref.parent.mkdir(parents=True, exist_ok=True)
         ref.write_text(texto, encoding="utf-8")
         n += 1
     return est["quien"], n

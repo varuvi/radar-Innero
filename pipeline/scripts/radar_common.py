@@ -14,6 +14,7 @@ Estructura que espera (raíz = carpeta del plugin):
 """
 import glob
 import json
+import shutil
 import os
 import re
 import sys
@@ -103,6 +104,52 @@ def titulo(root):
 
 
 MARCA_LOGO = Path("datos") / "00-ajustes" / "marca" / "logo.png"
+
+
+def skills_que_mencionan(root, nombre_fichero):
+    """Skills cuyo SKILL.md cita ese fichero de references/: son las destinatarias de su copia."""
+    out = []
+    for sk in sorted((Path(root) / "skills").glob("*/SKILL.md")):
+        try:
+            if nombre_fichero in sk.read_text(encoding="utf-8", errors="replace"):
+                out.append(sk.parent)
+        except OSError:
+            pass
+    return out
+
+
+def copiar_a_references(root, nombre_fichero, origen):
+    """Copia un fichero de datos/ a references/ de las skills que lo citan, creando la carpeta si falta.
+    Devuelve cuántas copias se han escrito o actualizado."""
+    origen = Path(origen)
+    if not origen.is_file():
+        return 0
+    n = 0
+    for sk in skills_que_mencionan(root, nombre_fichero):
+        ref = sk / "references" / nombre_fichero
+        ref.parent.mkdir(parents=True, exist_ok=True)
+        if not ref.is_file() or ref.read_bytes() != origen.read_bytes():
+            shutil.copyfile(origen, ref)
+            n += 1
+    return n
+
+
+def sincronizar_skills(root, log=print):
+    """Deja en las references de cada skill las copias de tus datos que esa skill cita:
+    informe activo, identidad, voz, logros, pendientes y criterios de noticias."""
+    import radar_informe as inf
+    root = Path(root)
+    total = 0
+    quien, n = inf.sincronizar(root)
+    total += n
+    for nombre, rel in (("identidad.md", "datos/01-identidad/identidad.md"),
+                        ("perfil-de-voz.md", "datos/02-voz/perfil-de-voz.md"),
+                        ("logros.md", "datos/03-logros/logros.md"),
+                        ("pendientes.md", "datos/04-pendientes/pendientes.md"),
+                        ("criterios-noticias.md", "datos/06-linkedin/criterios-noticias.md")):
+        total += copiar_a_references(root, nombre, root / rel)
+    log(f"References de las skills al día ({total} copias; informe: {quien}).")
+    return total
 
 
 def marca_carrusel(root):

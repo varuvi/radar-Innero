@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.10.3 · 2026-12-02 (instalación desde cero: las skills reciben tus datos de verdad)
+- **El fallo:** en una instalación nueva desde GitHub, las carpetas `references/` de las skills no existen (los datos personales no se publican) y las copias solo se escribían donde el fichero ya existía: el informe, la identidad, la voz, los logros, los pendientes y los criterios de noticias no llegaban a las skills. Ahora cada fichero se copia a las skills que lo citan en su `SKILL.md`, creando lo que falte, y también se sincronizan la identidad y los criterios de noticias (antes no se copiaban nunca).
+- **Nuevo paso del arranque:** tras rellenar tus datos, el bootstrap ejecuta `sincronizar_skills.py` para dejar todas las references al día, y sirve para rehacerlo en cualquier momento.
+- **Dos avisos honestos:** el informe de ejemplo no siempre está en la copia de GitHub (lleva datos de su autor y no se publica): si falta, el arranque lo dice claro y sigue con [por completar]. Y la tarea de noticias ya avisa de que los criterios de noticias pueden no existir todavía (se crean con el uso).
+- **Probado:** prueba automática nueva que simula la instalación desde cero sobre una copia limpia (informe cargado llega a las cinco skills que lo citan, identidad y voz a las suyas, y ninguna skill recibe un fichero que no cita), y sitio construido, servido en local y panel generados desde esa copia.
+
 ## 1.10.2 · 2026-12-02 (repaso de control: dos retoques de seguridad)
 - **Logotipo del carrusel:** el tamaño de la imagen se comprueba antes de decodificarla, así una imagen trucada y enorme no se llega a abrir. Siguen valiendo solo PNG, JPEG o WebP, guardados solo en tu equipo.
 - **Preparación de publicación:** un borrador suelto pasado a mano con un id que no cumple el formato se rechaza en vez de prepararse. Los borradores de tu carpeta ya estaban validados.

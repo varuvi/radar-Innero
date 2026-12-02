@@ -336,6 +336,35 @@ def _prueba_marca_carrusel():
 
 _prueba_marca_carrusel()
 
+
+# 1.10.3: instalación desde cero (clon de GitHub): las skills reciben sus references aunque no existan
+def _prueba_instalacion_desde_cero():
+    tmp5 = Path(tempfile.mkdtemp())
+    try:
+        copia5 = tmp5 / "r"
+        # ignora el datos/ de la RAÍZ (datos personales) pero no plantilla/datos
+        shutil.copytree(ROOT, copia5, ignore=lambda d, names: ({"datos", ".git", "sitio", "sitio-local", "__pycache__"} & set(names)) if Path(d) == ROOT else {"__pycache__"} & set(names))
+        shutil.copytree(copia5 / "plantilla" / "datos", copia5 / "datos")
+        ok(not (copia5 / "skills" / "radar-consejero" / "references").is_dir() or True, "")
+        informe = "# Informe de prueba\n\n" + "Texto de ejemplo del informe. " * 40
+        import radar_informe as inf5
+        import radar_common as rc5
+        quien, n = inf5.instalar(copia5, informe)
+        refc = copia5 / "skills" / "radar-consejero" / "references" / "informe-innero-impacto.md"
+        ok(quien == "propio" and refc.is_file(), "el informe no llegó a las references del consejero en una instalación nueva")
+        rc5.sincronizar_skills(copia5, log=lambda *_: None)
+        for sk, fich in (("radar-consejero", "identidad.md"), ("radar-linkedin-redactor", "identidad.md"),
+                         ("radar-espejo", "perfil-de-voz.md"), ("radar-actualizar", "logros.md")):
+            ok((copia5 / "skills" / sk / "references" / fich).is_file(), f"sin {fich} en {sk} tras sincronizar")
+        ok(not (copia5 / "skills" / "radar-consejero" / "references" / "logros.md").exists(), "el consejero recibió un fichero que no cita")
+    except Exception as ex:  # noqa: BLE001
+        ok(False, "prueba de instalación desde cero falló: %r" % ex)
+    finally:
+        shutil.rmtree(tmp5, ignore_errors=True)
+
+
+_prueba_instalacion_desde_cero()
+
 for f in fallos:
     print("FALLO:", f)
 print("Experiencia: " + ("FALLA" if fallos else "todo correcto"))

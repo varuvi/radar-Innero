@@ -364,14 +364,15 @@ def aplicar(raiz, a, red=True, simular=False, log=print):
             cambios.append(f"escrito {rel}")
     if simular:
         return cambios
-    # Copia a las references de las skills que ya tienen ese fichero.
+    # Copia a las references de las skills que citan cada fichero (se crean si faltan).
+    import radar_common as rc
     n = 0
-    for nombre, origen in (("perfil-de-voz.md", raiz / "datos" / "02-voz" / "perfil-de-voz.md"), ("pendientes.md", raiz / "datos" / "04-pendientes" / "pendientes.md"), ("logros.md", raiz / "datos" / "03-logros" / "logros.md")):
-        if not origen.is_file():
-            continue
-        for ref in (raiz / "skills").glob(f"*/references/{nombre}"):
-            shutil.copyfile(origen, ref)
-            n += 1
+    for nombre, origen in (("perfil-de-voz.md", raiz / "datos" / "02-voz" / "perfil-de-voz.md"),
+                           ("pendientes.md", raiz / "datos" / "04-pendientes" / "pendientes.md"),
+                           ("logros.md", raiz / "datos" / "03-logros" / "logros.md"),
+                           ("identidad.md", raiz / "datos" / "01-identidad" / "identidad.md"),
+                           ("criterios-noticias.md", raiz / "datos" / "06-linkedin" / "criterios-noticias.md")):
+        n += rc.copiar_a_references(raiz, nombre, origen)
     if n:
         cambios.append(f"copiado a {n} references de skills")
     cambios += _diseno(raiz, a["diseno"], red, log)
