@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.7.0 · 2026-12-02 (README nuevo: instalar, seguridad y qué hace, a lo primero)
+- **README reescrito** para quien no es técnico: lo primero es la instalación, con las alternativas separadas entre ChatGPT (zip y prompt de arranque, @plugin-creator, marketplace de Codex) y Claude (subir el zip o añadir el marketplace en claude.ai, Claude Code), y un truco para saber si el sitio está al día (la versión de arriba). Después, qué hace el plugin y las seis skills, la seguridad y la protección de datos con su propio apartado, la estructura de carpetas y los créditos (método RADAR de Arancha Ruiz Bachs, linkedin-pipeline de Alfonso Sainz de Baranda, autor y licencia).
+- **Seguridad sin promesas vacías:** el apartado solo afirma lo probado (sitio solo en tu ordenador, clave de sesión y origen para guardar, rechazo de direcciones trucadas, copias locales, aprobación siempre tuya) y dice claro qué no se puede probar: cada plataforma en cada plan.
+- **Lo técnico, aparte:** nuevo `docs/tecnico.md` con la regeneración del sitio, los scripts, las variables, los manifiestos, Metricool, las cuatro pruebas y cómo publicar tu copia en GitHub.
+
 ## 1.6.0 · 2026-12-02 (todas las vías de instalación abren el sitio actual)
 - **Causa del «portal de configuración antiguo»:** el repo publicaba páginas sueltas y viejas (`plantilla/panel-linkedin.html`, de la 1.1.0 y sin versión visible) y los restos del panel RADAR retirado en la 1.2.0 (`build_panel_radar.py`, `radar_panel_datos.py`, `panel-radar.template.html`). Al instalar con el zip y el prompt de arranque, el asistente podía abrir una de esas páginas en vez del sitio. Se borran todas: la puerta es siempre el sitio (inicio, configuración, noticias y pipeline).
 - **Prompt de arranque:** nuevo paso que comprueba la versión: la que aparece arriba de cada página («radar-Innero · versión X.Y.Z») tiene que coincidir con la última del repositorio; si no, el asistente regenera el sitio y lo abre de nuevo. Además: abrir siempre el sitio, nunca una página suelta del repositorio.

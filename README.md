@@ -1,10 +1,36 @@
-# radar-Innero · Identidad profesional y pipeline de LinkedIn
+# radar-Innero · Tu identidad profesional y tu pipeline de LinkedIn
 
-Un plugin de skills que convierte tu **informe de Innero Impacto** (método RADAR de Arancha Ruiz Bachs) en una identidad profesional sintética que escribe como tú, te aconseja con honestidad, mantiene tus ficheros al día y mueve tu pipeline de LinkedIn de la noticia al post, siempre con tu aprobación.
+Un plugin para **ChatGPT** y **Claude** que convierte tu **informe de Innero Impacto** (método RADAR de Arancha Ruiz Bachs) en un asistente que escribe como tú, te aconseja con honestidad, mantiene tus ficheros al día y mueve tu LinkedIn de la noticia al post, siempre con tu aprobación.
 
-Pensado para cualquier persona que tenga su informe de Innero Impacto, y para funcionar igual en **ChatGPT** y en **Claude** (claude.ai, Cowork y Claude Code): las skills siguen la especificación abierta Agent Skills y el zip trae el manifiesto `.claude-plugin/plugin.json`. Todo vive en ficheros Markdown bien estructurados: son la única fuente de verdad, y nada se inventa.
+Todo vive en ficheros de texto en tu ordenador: son la única fuente de verdad, y nada se inventa.
 
-## Qué incluye
+## Instalación
+
+Hay dos plataformas y, en cada una, varias formas de instalar. Todas acaban igual: un arranque guiado en el que el asistente te pregunta tu nombre, tu informe y tus sectores, paso a paso y con palabras sencillas.
+
+### En ChatGPT
+
+1. **La más sencilla: el zip y el prompt de arranque.** En la página del repo en GitHub, botón **Code > Download ZIP**. Abre un chat nuevo de ChatGPT, adjunta el zip y pega el contenido de `BOOTSTRAP_PROMPT.md`. El asistente monta tu perfil, tu voz y tu sitio de configuración preguntándote lo que necesite.
+2. **Como plugin con @plugin-creator.** En un chat, menciona a `@plugin-creator` y súbele las seis skills de `skills/`, cada una con su `SKILL.md` y su `references/`, para que las incluya en un plugin llamado radar-Innero. Los detalles, en `docs/guia-chatgpt.md`.
+3. **En Codex (marketplace).** El repo es un marketplace: `codex plugin marketplace add varuvi/radar-Innero`.
+
+Los GPT personalizados se retiran el 11 de diciembre de 2026 (FAQ oficial de OpenAI): el camino de ChatGPT son los plugins con skills, y las skills de este repo siguen el formato abierto SKILL.md, el mismo que usa Claude.
+
+### En Claude
+
+Necesitas un plan de pago (Pro, Max, Team o Enterprise: las skills no están en el plan gratuito) y, en claude.ai, activar «Ejecución de código y creación de ficheros» (Settings > Capabilities).
+
+1. **En claude.ai y Cowork.** En Customize > Plugins: Add > **Upload plugin** con el zip del repo, o Add > **Add marketplace** con la dirección del repo en GitHub (el repo ya es un marketplace). El plugin queda guardado en tu cuenta y sus skills sirven en el chat, en Cowork y en Claude Code.
+2. **En Claude Code.** Para probar: `claude --plugin-dir ./radar-Innero`. Para siempre: copia la carpeta a `~/.claude/skills/` o añade el marketplace con `/plugin marketplace add varuvi/radar-Innero`. Al abrir sesión, el propio plugin deja en marcha tu sitio de configuración en tu ordenador.
+3. **Después, el arranque guiado.** Pega el contenido de `BOOTSTRAP_PROMPT.md` en un chat nuevo para montar tus datos con preguntas.
+
+Las guías completas de cada plataforma están en `docs/guia-chatgpt.md` y `docs/guia-claude.md`.
+
+### Cómo saber que estás en la versión buena
+
+Arriba de cada página de tu sitio aparece «radar-Innero · versión …». Ese número tiene que coincidir con la última versión del repositorio (la primera entrada de `CHANGELOG.md`). Si no coincide, el sitio está viejo y el prompt de arranque dice cómo ponerlo al día.
+
+## Qué hace
 
 | Pieza | Para qué |
 |---|---|
@@ -14,21 +40,12 @@ Pensado para cualquier persona que tenga su informe de Innero Impacto, y para fu
 | `skills/radar-linkedin` | Coordina el pipeline de LinkedIn de la noticia al post y al aprendizaje |
 | `skills/radar-linkedin-curador` | Lista las noticias del día (de todos tus sectores) y te deja elegir por número |
 | `skills/radar-linkedin-redactor` | Post y carrusel de 9 slides con tu voz, tras cuatro preguntas por noticia |
-| `pipeline/` | Scripts (carruseles, panel, Metricool), tareas programadas y ejemplos |
-| `.codex-plugin/plugin.json` | Manifiesto para ChatGPT/Codex: versión, autor, enlaces e icono (`assets/`) |
-| `hooks/hooks.json` | Claude Code: al abrir sesión deja en marcha tu sitio local y recuerda preguntar al menos cada 10 minutos |
-| `.claude-plugin/plugin.json` | Manifiesto del plugin para Claude (nombre, versión y nombre de pila que se pide al activarlo) |
-| `.claude-plugin/marketplace.json` | Marketplace de Claude: instala el plugin desde GitHub con la dirección del repo |
-| `sitio/` | El sitio del plugin, genérico: `index.html` (inicio), `configuracion.html`, `noticias.html` y `pipeline.html`. Tu versión con tus datos se genera en `sitio-local/` con `construir_sitio.py` y se sirve en local con `servidor_config.py` (guarda directamente en tus ficheros). `configuracion.html` sirve también como artifact (Claude) o sitio (ChatGPT) |
-| `panel-linkedin.html` | Pool de noticias, Calendario de 7 días y borradores con aprobación |
-| `datos/` | Tus ficheros md, la única fuente de verdad |
-| `diseno/` | Sistema de diseño en carpeta aparte; cambiable con una URL |
-| `defecto/` | Informe por defecto y diseño original de Innero |
-| `plantilla/` | La misma estructura vacía, para empezar con tu propio informe |
+| `sitio/` | Tu sitio de configuración: inicio, configuración (nombre, informe, voz, sectores, diseño), noticias y pipeline |
+| `datos/` | Tus ficheros, la única fuente de verdad |
+| `diseno/` | El sistema de diseño, cambiable con la dirección de un sitio que te guste |
+| `pipeline/` | Los scripts (carruseles, panel, Metricool), las tareas programadas y los ejemplos |
 
-## Nombre del asistente
-
-El asistente se llama **Radar** seguido del nombre de pila de quien lo instala (por ejemplo, Radar Valen). El nombre es una variable de la instalación: el asistente lo obtiene al instalar el plugin, del nombre o usuario de quien lo instala cuando la plataforma lo permite (en Claude Code se pide al activar el plugin; en ChatGPT puede salir de la memoria o del perfil), y si no, lo pregunta en el primer arranque. El zip trae "Valen" por defecto. Se guarda en `datos/00-ajustes/ajustes.md`, que leen las skills y los paneles, y se cambia cuando quieras en tu sitio de configuración.
+El asistente se llama **Radar** seguido de tu nombre de pila (por ejemplo, Radar Valen). Lo obtiene al instalar el plugin (o te lo pregunta en el primer arranque) y lo puedes cambiar cuando quieras en tu sitio de configuración.
 
 ## El pipeline de LinkedIn
 
@@ -39,15 +56,31 @@ tus sectores     →    por número      →    posiciones, 4 preguntas  y aprue
 ```
 
 - Dos paradas obligatorias: **eliges las noticias** y **apruebas el borrador**. Nada se publica ni se programa sin tu OK explícito.
-- La voz sale de `datos/02-voz/perfil-de-voz.md`: tus rechazos con su fuerza, tu mecánica, tus prioridades. Las cifras que no salgan de tus ficheros llevan `[verifica cifra]`.
-- Metricool es opcional: las credenciales van en `pipeline/config/.env`, en tu ordenador, nunca en el chat ni en el repo.
-- El batch y el publicador son tareas programadas (`pipeline/scheduled-tasks/`), en ChatGPT (Scheduled) o en Claude (tareas de Cowork / rutinas de Claude Code). El sandbox puede perder lo que escribe y puede no tener internet saliente: tu carpeta local es la versión buena. Ver `docs/guia-chatgpt.md` y `docs/guia-claude.md`.
+- La voz sale de tus ficheros: tus rechazos con su fuerza, tu mecánica, tus prioridades. Las cifras que no salgan de tus ficheros llevan `[verifica cifra]`.
+- Metricool es opcional y sus credenciales van solo en tu ordenador, nunca en el chat ni en el repo.
+- El batch y el publicador son tareas programadas (`pipeline/scheduled-tasks/`), en ChatGPT (Scheduled) o en Claude (tareas de Cowork / rutinas de Claude Code).
 
-## Estructura
+## Seguridad y protección de datos
+
+Lo importante primero: **tus datos no salen de tu ordenador** y **nada se publica sin tu aprobación**.
+
+- **Tus ficheros son tuyos y locales.** Voz, identidad, logros, pendientes, borradores y ajustes viven solo en `datos/` y `sitio-local/`, carpetas excluidas de GitHub por diseño. El repositorio público solo lleva contenido genérico, y un comprobador automático avisa si un dato personal, un teléfono, un correo o un token fuera a subirse por error.
+- **El sitio de configuración solo existe en tu ordenador.** Escucha únicamente en 127.0.0.1, no envía nada a ningún servidor, no carga nada externo (tipografías e imágenes van incrustadas) y se cierra solo tras 12 horas sin uso. Guardar cambios exige una clave de sesión generada al arrancar y peticiones del propio sitio, y las peticiones están limitadas en tamaño. Todo esto está cubierto por pruebas automáticas.
+- **Tu aprobación es siempre explícita.** Ni el asistente ni las tareas programadas pueden marcar un borrador como aprobado: eliges las noticias y apruebas el texto tú.
+- **Las credenciales no se cuentan en el chat.** Las de Metricool (opcional) van en un fichero de tu ordenador.
+- **El diseño desde una dirección web es solo estético.** Lee colores, tipografías, tamaño y color del texto de ese sitio; nunca copia logotipos ni imágenes. La descarga está limitada en tamaño y tiempo, no ejecuta nada y rechaza direcciones internas o trucadas (hay pruebas automáticas de esto).
+- **Copias de seguridad discretas.** Al guardar ajustes se conservan las 8 últimas versiones de cada fichero, solo para tu usuario; en Claude Code, cada sesión copia tus datos para recuperarlos si una actualización deja la carpeta vacía. «Recordar en este navegador» está apagado por defecto.
+- **Cada versión pasa cuatro revisiones automáticas antes de publicarse:** coherencia de versiones, privacidad, seguridad y experiencia de uso. Las pruebas están en `pipeline/scripts/` y puedes repetirlas.
+
+Alcance, con honestidad: lo anterior está probado en local (el sitio y los scripts). Las rutas de instalación siguen la documentación oficial de OpenAI y Anthropic; no es posible probar cada plataforma en cada plan.
+
+## Estructura de carpetas
 
 ```
 radar-Innero/
-├── .claude-plugin/plugin.json  ← manifiesto para Claude (claude.ai, Cowork, Claude Code)
+├── .claude-plugin/             ← manifiesto y marketplace para Claude (claude.ai, Cowork, Claude Code)
+├── .codex-plugin/              ← manifiesto para ChatGPT/Codex
+├── .agents/plugins/            ← marketplace para ChatGPT/Codex
 ├── README.md · LICENSE · NOTICE.md · CHANGELOG.md · BOOTSTRAP_PROMPT.md
 ├── sitio/                      ← el sitio del plugin (genérico) · sitio-local/ = el tuyo (no se publica)
 ├── panel-linkedin.html         ← panel del pipeline con tus datos (no se publica)
@@ -58,54 +91,29 @@ radar-Innero/
 │   ├── 01-identidad/ · 02-voz/ · 03-logros/ · 04-pendientes/
 │   ├── 05-fuentes/             ← tu informe de Innero Impacto (no se edita)
 │   └── 06-linkedin/            ← sectores.json, criterios, calendario, news/, drafts/, registro
+├── hooks/                      ← Claude Code: arranca tu sitio y recuerda preguntar cada 10 minutos
 ├── pipeline/                   ← scripts/ · scheduled-tasks/ · config/ · sample-data/
-├── docs/                       ← guías de ChatGPT y de Claude, diseño Innero
+├── docs/                       ← guías de ChatGPT y de Claude, documentación técnica, diseño Innero
 ├── plantilla/                  ← estructura vacía de datos/, para empezar de cero
 └── skills/                     ← seis skills, cada una con sus references/
 ```
 
-## Empezar con tu informe de Innero Impacto
+## Tu informe de Innero Impacto
 
-1. Clona el repo y copia `plantilla/datos/` como tu `datos/` personal.
-2. Convierte tu informe de Innero Impacto a Markdown y guárdalo en `datos/05-fuentes/informe-innero-impacto.md`.
-3. Escribe tu nombre de pila en `datos/00-ajustes/ajustes.md` (o en Ajustes del sitio local; el arranque guiado te lo propone). Rellena `datos/01-identidad/identidad.md` con tu RADAR (QUÉ, CÓMO, PARA QUIÉN, PARA QUÉ) y completa tu voz desde el panel: lo que no se pueda deducir queda `[por completar]`, nunca se inventa.
-4. Instala el plugin en tu asistente: guía de ChatGPT en `docs/guia-chatgpt.md` y guía de Claude en `docs/guia-claude.md`.
-5. Prueba: `Preséntate según tu RADAR` y `qué tenemos hoy`.
+El plugin trabaja con tu informe. Lo cargas desde tu sitio de configuración (pestaña Tú) o durante el arranque guiado; si no tienes uno, usa el informe de ejemplo de `defecto/` y las skills te avisan de que no es el tuyo.
 
-Arranque rápido con un asistente: pega el contenido de `BOOTSTRAP_PROMPT.md` en un chat nuevo de ChatGPT o de Claude con este repo a la vista.
+## El diseño
 
-## Publicar en GitHub
+El diseño vive en `diseno/`, fuera del núcleo, y por defecto es el de Innero. Para cambiarlo, pega en la sección Diseño de tu sitio la dirección de un sitio público que te guste: toma sus colores, tipografías y tamaño del texto (nunca logotipos ni imágenes), y la copia anterior queda guardada por si quieres volver. Más detalle en `diseno/LEEME.md`.
 
-El repo nace listo para publicar:
+## Créditos
 
-- `.gitignore` excluye lo personal: `datos/`, los paneles con tus datos, los certificados, `.env` y las salidas del pipeline. Lo público es la estructura, las skills, los scripts, la plantilla, el sitio genérico y la documentación.
-- `LICENSE` es MIT, con el copyright de Alfonso Sainz de Baranda (linkedin-pipeline). Créditos completos en `NOTICE.md`. La metodología RADAR es de Arancha Ruiz Bachs / Innero: este repo no la distribuye, solo se apoya en el informe que cada persona ya tiene.
-- `CHANGELOG.md` lleva la historia de versiones.
+- **Metodología RADAR e Innero Impacto:** Arancha Ruiz Bachs (Innero, innero.pro). Este plugin no distribuye la metodología: se apoya en el informe que cada persona ya tiene.
+- **Pipeline de LinkedIn:** adaptado de linkedin-pipeline, de Alfonso Sainz de Baranda (Growth4U, licencia MIT). Créditos completos en `NOTICE.md`.
+- **Autor del plugin:** Valentin Ruiz, con licencia MIT (`LICENSE`).
+- Los iconos e imágenes de Innero son de Innero y no hay constancia de permiso de redistribución: confírmalo con Innero antes de republicar.
+- Todo texto que genera el plugin es un borrador para revisión de su autor.
 
-Pasos: `git init && git add . && git commit -m "radar-Innero <versión>"`, crea el repo en GitHub y `git remote add origin ... && git push -u origin main`. Comprueba con `git status` que ningún fichero personal se cuela antes del primer push.
+## Documentación técnica
 
-## Informe: el tuyo o el de por defecto
-
-El plugin trabaja con el informe de Innero Impacto de quien lo instala. Si no has cargado el tuyo, usa `defecto/informe-innero-impacto.md` y las skills te avisan de que no es el tuyo.
-
-- Carga el tuyo desde el panel (pestaña Tú) o con `python3 pipeline/scripts/configurar_informe.py tu-informe.md`. Se guarda en `datos/05-fuentes/` y se copia a las `references/` de las skills.
-- `python3 pipeline/scripts/configurar_informe.py --defecto` vuelve al de por defecto; `--estado` dice cuál se usa.
-
-## Sistema de diseño (carpeta aparte)
-
-El diseño vive en `diseno/`, fuera del núcleo: `diseno.json` (paleta, tipografías, imágenes), `fuentes/` e `imagenes/`. Por defecto es el de Innero. Se puede editar a mano y regenerar el sitio y el panel con `python3 pipeline/scripts/aplicar_diseno.py`; ver `diseno/LEEME.md`.
-
-Para cambiarlo con una dirección web, abre el sitio de configuración (`python3 pipeline/scripts/servidor_config.py`, solo en tu ordenador), sección Diseño, y pega la URL de un sitio público: lee sus colores, tipografía y tamaño de texto (nunca logotipos ni imágenes) y regenera el sitio y el panel. Por terminal: `python3 pipeline/scripts/disenar_desde_url.py <url>`; `--defecto` vuelve al de Innero. La descarga es segura (solo sitios públicos, límites de tamaño y tiempo, nada se ejecuta; ver `pipeline/scripts/radar_web.py`) y la copia anterior queda en `diseno-copias/`.
-
-## Privacidad y protección de datos
-- Tus datos (voz, identidad, logros, pendientes, borradores, ajustes y copias) viven solo en `datos/` y `sitio-local/`, ambos fuera de Git. El repo público lleva únicamente contenido genérico.
-- La web de configuración no envía nada a ningún servidor: sin red, sin analítica, sin recursos externos. «Recordar en este navegador» está apagado por defecto.
-- `aplicar_ajustes.py` guarda copias previas en `datos/00-ajustes/copias/` (carpeta solo para tu usuario, las 8 últimas de cada fichero). Bórralas cuando quieras.
-- Antes de subir a GitHub ejecuta `python3 pipeline/scripts/comprobar_privacidad.py`: avisa de ficheros personales, teléfonos, correos y tokens. Con `--hook` se instala como pre-commit y lo hace solo.
-- El sitio local solo escucha en tu ordenador (127.0.0.1), no manda nada fuera, no instala servicios y se cierra solo tras 12 horas sin uso.
-- En Claude Code, cada sesión guarda una copia de `datos/` en el directorio de datos del plugin (`~/.claude/plugins/data/`, solo para tu usuario) para recuperarla tras una actualización. El recordatorio de preguntas guarda solo tres marcas de hora, sin texto.
-- Para borrar todo lo tuyo: elimina `datos/`, `sitio-local/`, los paneles `panel-*.html` y esa copia.
-
-## Aviso
-
-RADAR e Innero Impacto son metodología de Arancha Ruiz Bachs (Innero, innero.pro). Este plugin se entrega montado con los datos de su autor (identidad, panel e informe por defecto) y se personaliza con los de cada persona al instalarlo. El pipeline de LinkedIn está adaptado de linkedin-pipeline, de Alfonso Sainz de Baranda (Growth4U, MIT). Autor del plugin: Valentin Ruiz. Los iconos e imágenes de Innero son de Innero y no hay constancia de permiso de redistribución: confírmalo con Innero antes de publicar. El informe por defecto lleva datos personales de su autor y no se publica. Todo texto que genera es un borrador para revisión de su autor.
+Lo detallado (regenerar el sitio, los scripts, las variables, las pruebas y cómo publicar tu copia en GitHub) está en `docs/tecnico.md`. Las guías de instalación completas, en `docs/guia-chatgpt.md` y `docs/guia-claude.md`.
