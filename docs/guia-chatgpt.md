@@ -26,6 +26,10 @@ Los GPT personalizados se retiran el 11 de diciembre de 2026 (FAQ oficial de Ope
 5. **Prueba.** Instala el plugin cuando te lo proponga, abre un chat nuevo y selecciónalo con `@`. `Preséntate según tu RADAR`. Después `qué tenemos hoy` (necesita un batch; para una prueba, usa los ejemplos de `pipeline/sample-data/`).
 6. **Crea las tareas programadas.** En Scheduled (barra lateral) > New task, con el prompt de `pipeline/scheduled-tasks/01-batch-diario.md` y, si vas a publicar con Metricool, `02-publicar-aprobados.md`. Ojo: una tarea creada dentro de un proyecto no puede acceder a los ficheros del proyecto (limitación documentada por OpenAI), así que crea las tareas fuera de proyectos. Si tu plan o tu espacio no ofrecen tareas programadas, lanza los mismos prompts a mano.
 
+## Actualizar a una versión nueva
+
+Descarga el zip nuevo y vuelve a pegar el prompt de arranque (`BOOTSTRAP_PROMPT.md`) en tu chat. El prompt primero mira si ya tienes el plugin con tus datos y te pregunta qué quieres: actualizar sin tocar nada tuyo (lo recomendado: sube las skills nuevas a tu plugin con `@plugin-creator`, no duplica las tareas programadas y regenera tu sitio) o reinstalar desde cero (con doble confirmación y aviso claro, porque borra tu configuración, tu voz y lo demás sin vuelta atrás; guarda antes una copia con «Descargar mi configuración»). Tus datos están solo en tu ordenador o en tu espacio de ChatGPT: no se suben a ningún sitio.
+
 ## Dónde vive el estado (importante)
 
 - Lo que ChatGPT escribe en su sandbox puede perderse al terminar la sesión. **Tu carpeta local es la versión buena.** Si el asistente no puede guardar un fichero, te lo entrega completo en el chat o como archivo: colócalo en `datos/`.

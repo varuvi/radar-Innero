@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.9.0 · 2026-12-02 (actualizar sin miedo: el arranque pregunta antes de tocar nada)
+- **Modo actualización en el prompt de arranque:** si ya tienes el plugin montado con tus datos, el arranque ya no instala de cero sin más: primero te pregunta qué quieres. *Actualizar* (recomendado) no toca tu configuración, tu voz, tu identidad, tus sectores ni tus borradores: solo pone al día las skills, no duplica las tareas programadas y regenera tu sitio, y te dice qué versión tenías y cuál tienes. *Reinstalar desde cero* borra todo lo tuyo sin vuelta atrás: por eso avisa en palabras claras, sugiere guardar antes una copia («Descargar mi configuración») y pide una segunda confirmación explícita; sin ella, nunca borra nada.
+- **Explicado donde hace falta:** el README y las guías de ChatGPT y Claude cuentan ahora cómo se actualiza y recuerdan que tus datos están solo en tu ordenador (en Claude Code, además, el plugin ya los conserva y restaura solo al actualizar).
+
 ## 1.8.0 · 2026-12-02 (revisión completa en cinco pasadas: seguridad, datos, funcionamiento, consumo del asistente y experiencia)
 - **Seguridad:** en el panel de noticias, el mensaje de error de un sector sin noticias ya se muestra como texto seguro (antes se insertaba sin escapar en la página). Revisados además el servidor local (solo tu ordenador, clave de sesión y origen), la descarga de páginas (rechaza direcciones trucadas y redes privadas), los permisos de escritura de los scripts y la ausencia de claves o secretos en el repositorio: todo correcto.
 - **Protección de datos:** ni en los ficheros ni en todo el historial del repositorio hay correos, teléfonos ni datos personales ajenos al autor. Los ficheros personales (tu informe, tus ajustes, tus noticias y borradores) siguen fuera de lo que se publica.

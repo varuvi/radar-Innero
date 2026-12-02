@@ -44,6 +44,10 @@ Al activar el plugin, Claude Code te pide "Tu nombre de pila" (lo declara el man
 
 Valida el manifiesto con `claude plugin validate ./radar-Innero` antes de distribuirlo.
 
+## Actualizar a una versión nueva
+
+En Claude Code, actualiza el plugin (desde el marketplace o copiando la carpeta nueva) y ya está: al abrir la siguiente sesión, el propio plugin conserva tus datos y, si la carpeta nueva estuviera vacía, los restaura desde la copia que guarda en cada sesión; el sitio se regenera solo con la versión nueva. Si usas el prompt de arranque (`BOOTSTRAP_PROMPT.md`), primero mira si ya tienes el plugin con tus datos y te pregunta qué quieres: actualizar sin tocar nada tuyo (lo recomendado) o reinstalar desde cero (con doble confirmación y aviso claro, porque borra tu configuración, tu voz y lo demás sin vuelta atrás; guarda antes una copia con «Descargar mi configuración»). Tus datos están solo en tu ordenador: no se suben a ningún sitio.
+
 ## Sitio de configuración y preguntas (Claude Code)
 
 El plugin trae dos hooks (`hooks/hooks.json`). Al abrir una sesión, el primero crea tus datos si faltan, genera tu sitio y lo deja en marcha en `http://127.0.0.1:8765/` (solo en tu ordenador; se abre en el navegador la primera vez y se cierra solo tras 12 horas sin uso). El segundo recuerda al asistente que pregunte con AskUserQuestion si lleva más de 10 minutos sin hacerlo mientras trabajas con una skill de Radar. Requieren `python3` instalado. Tus datos se copian al directorio de datos del plugin en cada sesión y se restauran si una actualización deja la carpeta vacía.

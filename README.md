@@ -30,6 +30,10 @@ Las guías completas de cada plataforma están en `docs/guia-chatgpt.md` y `docs
 
 Arriba de cada página de tu sitio aparece «radar-Innero · versión …». Ese número tiene que coincidir con la última versión del repositorio (la primera entrada de `CHANGELOG.md`). Si no coincide, el sitio está viejo y el prompt de arranque dice cómo ponerlo al día.
 
+### Actualizar a una versión nueva
+
+Vuelve a usar el prompt de arranque con la versión nueva: si ya tienes el plugin con tus datos, te pregunta antes qué quieres. Lo recomendado es actualizar sin tocar nada tuyo (tu configuración, tu voz, tus logros y tus sectores se conservan). La otra opción, reinstalar desde cero, borra todo lo tuyo sin vuelta atrás: por eso pide una doble confirmación y te sugiere guardar antes una copia. Tus datos están solo en tu ordenador.
+
 ## Qué hace
 
 | Pieza | Para qué |
