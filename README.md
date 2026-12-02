@@ -96,7 +96,7 @@ El plugin trabaja con el informe de Innero Impacto de quien lo instala. Si no ha
 
 El diseño vive en `diseno/`, fuera del núcleo: `diseno.json` (paleta, tipografías, imágenes), `fuentes/` e `imagenes/`. Por defecto es el de Innero. Se puede editar a mano y regenerar los paneles con `python3 pipeline/scripts/aplicar_diseno.py`; ver `diseno/LEEME.md`.
 
-Para cambiarlo con una dirección web, abre el sitio de configuración (`python3 pipeline/scripts/servidor_config.py`, solo en tu ordenador), sección Diseño, y pega la URL de un sitio público: lee sus colores, tipografía e imágenes y regenera los paneles. Por terminal: `python3 pipeline/scripts/disenar_desde_url.py <url>`; `--defecto` vuelve al de Innero. La descarga es segura (solo sitios públicos, límites de tamaño y tiempo, nada se ejecuta; ver `pipeline/scripts/radar_web.py`) y la copia anterior queda en `diseno-copias/`.
+Para cambiarlo con una dirección web, abre el sitio de configuración (`python3 pipeline/scripts/servidor_config.py`, solo en tu ordenador), sección Diseño, y pega la URL de un sitio público: lee sus colores, tipografía y tamaño de texto (nunca logotipos ni imágenes) y regenera los paneles. Por terminal: `python3 pipeline/scripts/disenar_desde_url.py <url>`; `--defecto` vuelve al de Innero. La descarga es segura (solo sitios públicos, límites de tamaño y tiempo, nada se ejecuta; ver `pipeline/scripts/radar_web.py`) y la copia anterior queda en `diseno-copias/`.
 
 ## Privacidad y protección de datos
 - Tus datos (voz, identidad, logros, pendientes, borradores, ajustes y copias) viven solo en `datos/` y `sitio-local/`, ambos fuera de Git. El repo público lleva únicamente contenido genérico.

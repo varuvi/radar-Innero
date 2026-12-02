@@ -22,4 +22,4 @@ Imágenes: `logo` (cabecera y pie), `hero` (cabecera del sitio), `dial` y `hoja`
 
 En el sitio de configuración (`python3 pipeline/scripts/servidor_config.py`), sección Diseño: pega la dirección de un sitio público. O por terminal: `python3 pipeline/scripts/disenar_desde_url.py https://ejemplo.com`. Toma colores, tipografía e imágenes del sitio, guarda la copia anterior en `diseno-copias/` y regenera los paneles. `--defecto` vuelve al diseño de Innero.
 
-Derechos: las imágenes y tipografías de un sitio pueden tener derechos. `diseno.json` guarda de dónde salen (`origen_url`, `aviso_derechos`).
+Solo se toman colores, tipografías, tamaño y color del texto: nunca logotipos ni imágenes de otra web. Las tipografías pueden tener derechos. `diseno.json` guarda de dónde salen (`origen_url`, `aviso_derechos`).

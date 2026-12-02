@@ -170,6 +170,51 @@ finally:
     time.sleep(0.3)
     shutil.rmtree(tmp, ignore_errors=True)
 
+
+# 1.3.1: el diseño desde una dirección es solo estético: nunca copia logotipos ni imágenes de la otra web
+def _prueba_diseno_sin_logos():
+    import http.server, threading, hashlib, io
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new("RGB", (40, 40), (200, 30, 30)).save(buf, "PNG")
+    logo_ajeno = buf.getvalue()
+    pagina = (b'<html><head><title>Otra marca</title><meta name="theme-color" content="#123456"><meta property="og:image" content="/og.png">'
+              b'<link rel="icon" href="/logo.png"><style>body{background:#fff;color:#222;font-size:18px}a{color:#c81e1e}</style></head>'
+              b'<body><img class="logo" src="/logo.png"><h1>Hola</h1></body></html>')
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.path.endswith(".png"):
+                self.send_response(200); self.send_header("Content-Type", "image/png"); self.end_headers(); self.wfile.write(logo_ajeno)
+            else:
+                self.send_response(200); self.send_header("Content-Type", "text/html"); self.end_headers(); self.wfile.write(pagina)
+
+        def log_message(self, *a):
+            pass
+
+    srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    tmp2 = Path(tempfile.mkdtemp())
+    try:
+        copia2 = tmp2 / "r"
+        shutil.copytree(ROOT, copia2, ignore=shutil.ignore_patterns(".git", "sitio", "sitio-local", "__pycache__", "datos"))
+        import disenar_desde_url as ddu
+        ddu.generar(f"http://127.0.0.1:{srv.server_port}/", permitir_local=True, raiz=copia2, log=lambda *_: None)
+        nuevo = copia2 / "diseno" / "imagenes"
+        ajeno = hashlib.sha256(logo_ajeno).hexdigest()
+        for f in nuevo.iterdir():
+            ok(hashlib.sha256(f.read_bytes()).hexdigest() != ajeno, "el diseño copió una imagen de la otra web: " + f.name)
+        orig = ROOT / "defecto" / "diseno-innero" / "imagenes" / "logo.png"
+        ok((nuevo / "logo.png").is_file() and (nuevo / "logo.png").read_bytes() == orig.read_bytes(), "el logo no es el de Innero")
+    except Exception as ex:  # noqa: BLE001
+        ok(False, "prueba de diseño sin logos falló: %r" % ex)
+    finally:
+        srv.shutdown()
+        shutil.rmtree(tmp2, ignore_errors=True)
+
+
+_prueba_diseno_sin_logos()
+
 for f in fallos:
     print("FALLO:", f)
 print("Experiencia: " + ("FALLA" if fallos else "todo correcto"))

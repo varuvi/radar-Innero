@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.4.0 · 2026-12-02 (el diseño desde una web es solo estético)
+- **Diseño desde una dirección web:** ahora solo toma colores, tipografías, tamaño y color del texto. Ya no copia logotipos, imágenes ni fondos de esa web (antes se incrustaba su logo en la cabecera de Noticias). Los logotipos e imágenes siempre son los de Innero y los iconos se tiñen con la paleta nueva. Para quitar un logo ajeno de un diseño anterior: «Volver al diseño de Innero» o aplicar de nuevo la dirección.
+- Prueba nueva que comprueba que ninguna imagen de la web de origen entra en el diseño.
+
 ## 1.3.0 · 2026-12-02 (Tú lo reúne todo, voz desde el informe, icono)
 - **Tú:** nombre de pila, idioma y tono directamente, sin título ni cartel «Radar + nombre». Al empezar todo está a cero (el nombre también: ya no hay ninguno por defecto). Debajo, el gráfico de araña con su porcentaje y el estado del informe: aquí se carga el informe, o se pulsa «Completar mi voz a mano». La pestaña Informe desaparece (quedan Tú, Voz, LinkedIn y Diseño).
 - **Voz desde el informe:** al decir «completa mi voz con mi informe», el asistente pide el informe si falta y, si está, propone una primera versión de quién eres, prioridades, rechazos, cómo escribes, límites y ejemplos y logros, solo con lo que el informe dice y con la frase de origen. Con tu sí, se guarda sin pisar lo que ya escribiste, los logros quedan por confirmar y el sitio avisa «Primera versión sacada de tu informe: revísala y cámbiala». Nada de contenido personal viaja en GitHub: la voz sale del informe de quien instala.

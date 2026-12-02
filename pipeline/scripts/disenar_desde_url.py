@@ -430,46 +430,21 @@ def generar(url, permitir_local=False, raiz=ROOT, log=print):
         tip = {"titulos": None, "texto": None}
     log(f"Tipografías: {tip['titulos'] or 'sin cambio'} / {tip['texto'] or 'sin cambio'} ({len(fuentes)} estilos).")
 
-    # imágenes
-    cand = []
-    og = ex.meta.get("og:image") or ex.meta.get("twitter:image")
-    logos = [i for i in ex.imgs if i["rol"] == "img" and "logo" in i["pistas"]]
-    iconos = [i for i in ex.imgs if i["rol"] == "icono" and "apple" in i["pistas"]] or [i for i in ex.imgs if i["rol"] == "icono"]
-    grandes = [i for i in ex.imgs if i["rol"] == "img" and "logo" not in i["pistas"]
-               and not re.search(r"icon|sprite|avatar|pixel|tracking|badge|\.svg|\.ico", i["pistas"])]
-    plan = [("logo", (logos or iconos)[:1]), ("hero", ([{"src": og}] if og else []) + grandes[:1]),
-            ("dial", grandes[1:2]), ("hoja", grandes[2:3])]
-    imagenes, vistos = {}, set()
-    for rol, lista in plan:
-        for c in lista:
-            u = urllib.parse.urljoin(url_final, c["src"])
-            if u in vistos or u.lower().split("?")[0].endswith((".svg", ".ico")):
-                continue
-            if len(vistos) >= MAX_IMGS:
-                break
-            vistos.add(u)
-            try:
-                _, ct, b = sesion.get(u, MAX_IMG, ["image/"])
-            except web.WebError as e:
-                log(f"  imagen omitida: {e}")
-                continue
-            r = procesar_imagen(b, rol)
-            if not r:
-                log("  imagen omitida: formato no admitido.")
-                continue
-            datos, ext = r
-            nom = f"{rol}.{ext}"
-            (nuevo / "imagenes" / nom).write_bytes(datos)
-            imagenes[rol] = nom
-            break
-    log(f"Imágenes: {', '.join(imagenes) or 'ninguna'}.")
-
-    # lo que no se haya podido tomar del sitio: se conservan los iconos y las tipografías actuales
+    # imágenes: el diseño desde una dirección es solo estético (colores, letras, tamaño). No se toman
+    # logotipos, imágenes ni iconos de la otra marca: se conservan los actuales (los iconos se retiñen con la paleta).
+    imagenes = {}
     cur = dis.cargar() if actual.is_dir() else {"imagenes": {}, "fuentes": [], "tipografias": dis.cargar()["tipografias"]}
-    for k in dis.IMAGENES:  # solo los iconos genéricos se conservan (se retiñen); logo e imágenes de otra marca no
-        if k.startswith("icono_") and k not in imagenes and cur["imagenes"].get(k):
-            shutil.copy(actual / "imagenes" / cur["imagenes"][k], nuevo / "imagenes" / cur["imagenes"][k])
-            imagenes[k] = cur["imagenes"][k]
+    orig = Path(raiz) / "defecto" / "diseno-innero"  # siempre las imágenes de Innero, aunque un diseño anterior trajera otras
+    try:
+        orig_img = json.loads((orig / "diseno.json").read_text(encoding="utf-8")).get("imagenes", {})
+    except (OSError, ValueError):
+        orig_img = {}
+    for k in dis.IMAGENES:
+        f = orig_img.get(k)
+        if isinstance(f, str) and re.fullmatch(r"[A-Za-z0-9_\-]+\.(png|jpg|jpeg|webp|gif)", f) and (orig / "imagenes" / f).is_file():
+            shutil.copy(orig / "imagenes" / f, nuevo / "imagenes" / f)
+            imagenes[k] = f
+    log("Imágenes: se conservan las actuales (no se copian logotipos ni imágenes de otras marcas).")
     if not fuentes:
         for f in cur["fuentes"]:
             if not (nuevo / "fuentes" / f["archivo"]).exists():
@@ -485,7 +460,7 @@ def generar(url, permitir_local=False, raiz=ROOT, log=print):
     d = {"nombre": limpiar_nombre(ex.meta.get("og:site_name") or ex.titulo.split("|")[0].split("-")[0] or host),
          "origen_url": url_final if len(url_final) < 300 else host,
          "fecha": time.strftime("%Y-%m-%d"),
-         "aviso_derechos": "Colores, tipografías, tamaño y color del texto e imágenes tomados de un sitio público. Comprueba que tienes derecho a usarlos y a redistribuirlos antes de publicar este plugin.",
+         "aviso_derechos": "Colores, tipografías, tamaño y color del texto tomados de un sitio público. No se copian logotipos ni imágenes. Comprueba que tienes derecho a usar las tipografías antes de redistribuir este plugin.",
          "colores": pal, "tamano_texto": tam or 16, "tipografias": tip, "fuentes": fuentes, "imagenes": imagenes}
     (nuevo / "diseno.json").write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (nuevo / "LEEME.md").write_text((actual / "LEEME.md").read_text(encoding="utf-8") if (actual / "LEEME.md").is_file() else "", encoding="utf-8")
