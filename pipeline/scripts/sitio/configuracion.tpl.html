@@ -24,7 +24,7 @@ __NAV__
   </svg>
   <div class="hd">
     <h1>Configura tu <b id="hn">Radar</b></h1>
-    <p>Cinco pasos. Todo lo que dejes en blanco queda «[por completar]»: nada se inventa.</p>
+    <p>Cuatro pasos. Todo lo que dejes en blanco queda «[por completar]»: nada se inventa.</p>
   </div>
 </header>
 <div class="pb" role="progressbar" aria-label="Progreso" aria-valuemin="0" aria-valuemax="100" id="pbar"><i id="bar"></i></div>
@@ -209,7 +209,7 @@ function flujo(){var f=$("flow");if(!f)return;clear(f);var L=S.linkedin;var tot=
   [["📰","Batch diario",tot+" noticias en "+L.sectores.length+" sectores"],["👆","Tú eliges","por número","stop"],["✍️","Redactor","post"+(L.carrusel?" + carrusel":"")],["✅","Tú apruebas","borrador","stop"],["🚀",L.metricool?"Metricool":"Publicación",L.metricool?"programada":"manual"],["📈","Aprendizaje","mejora criterios"]].forEach(function(s){f.appendChild(el("div",{class:"st "+(s[3]||"")},[el("span",{class:"ic",text:s[0]}),el("b",{text:s[1]}),el("br"),s[2]]))})}
 function p3(m){
   var L=S.linkedin;
-  m.appendChild(tarjeta("🔄 4 · Tu pipeline de LinkedIn","De la noticia al post. Las dos paradas naranja no se pueden quitar: tú decides siempre.",[el("div",{class:"flow",id:"flow"}),
+  m.appendChild(tarjeta("🔄 Tu pipeline de LinkedIn","De la noticia al post. Las dos paradas naranja no se pueden quitar: tú decides siempre.",[el("div",{class:"flow",id:"flow"}),
     interruptor("Carrusel de 9 slides","Además del texto del post",L.carrusel,function(v){L.carrusel=v}),
     interruptor("Programar con Metricool","Opcional. Tus claves nunca se escriben aquí ni en el chat: el asistente te guía",L.metricool,function(v){L.metricool=v}),
     interruptor("Tú eliges las noticias","Parada obligatoria",true,function(){},true),interruptor("Tú apruebas el borrador","Parada obligatoria. Nada se publica sin tu OK",true,function(){},true),

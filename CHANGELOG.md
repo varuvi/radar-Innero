@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.10.5 · 2026-12-02 (retoques de claridad en Configuración)
+- La portada del asistente decía «Cinco pasos» y son cuatro (Tú, Voz, LinkedIn y Diseño).
+- Solo la tarjeta de LinkedIn llevaba un número («4 ·») y las demás no: numeración quitada para que todas se lean igual.
+
 ## 1.10.4 · 2026-12-02 (el aviso de «cambios sin guardar» solo salta cuando es verdad)
 - **El fallo:** Chrome preguntaba «¿Quieres salir del sitio web?» muchas veces sin motivo en Configuración: solo moverse entre las pestañas del asistente ya marcaba la página como «con cambios», aunque no hubieras tocado nada o el autoguardado ya hubiera terminado. Ahora el aviso compara lo que hay en pantalla con lo último guardado de verdad y solo salta si hay cambios reales sin guardar (también en la primera pestaña, donde antes no protegía).
 - **Guardar al salir:** si cierras o cambias de pestaña justo después de escribir (antes de que el autoguardado termine), la página guarda en ese momento; ya no hace falta esperar un segundo de más.
