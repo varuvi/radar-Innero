@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.10.1 · 2026-12-02 (tareas programadas con nombre propio y texto al día)
+- **Nombres sugeridos:** las fichas de las dos tareas programadas proponen ahora un nombre («Radar [tu nombre]: noticias diarias» y «Radar [tu nombre]: publicar aprobados») para que las reconozcas en la lista de tu plataforma. Antes no indicaban nombre y cada asistente ponía el suyo, y parecía que faltaban tareas.
+- **Al actualizar el plugin:** el arranque te pregunta si quieres el texto nuevo de cada tarea ya creada y te lo da listo para pegar editándola (las tareas programadas no se actualizan solas cuando cambia el plugin). Las guías de ChatGPT y Claude lo recuerdan.
+
 ## 1.10.0 · 2026-12-02 (publicar sin Metricool: el asistente te lo deja en borradores de LinkedIn)
 - **Nueva vía de publicación sin Metricool:** si no tienes credenciales en tu ordenador, el publicador ya no se queda sin hacer nada: prepara el paquete de cada borrador aprobado en `datos/06-linkedin/publicados/<id>/` (el carrusel en PDF, que LinkedIn admite como documento, el texto del post y los pasos en palabras sencillas). Nada cambia si usas Metricool: esa vía sigue igual.
 - **El asistente lo sube como borrador:** si tu plataforma tiene navegador con tu sesión de LinkedIn, la tarea programada le pide abrir LinkedIn despacio, comprobar que la sesión es la tuya, pegar el texto, adjuntar el PDF, supervisar con lupa que el carrusel carga y se ve bien (con capturas) y cerrar eligiendo «Guardar borrador». Nunca pulsa «Publicar» ni «Programar»: la última palabra es siempre tuya. Si LinkedIn pide iniciar sesión o un código, para y te avisa. Y si tu plataforma no tiene navegador, te entrega el PDF y el texto con cuatro pasos sencillos para publicarlo tú.

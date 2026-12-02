@@ -56,6 +56,7 @@ El plugin trae dos hooks (`hooks/hooks.json`). Al abrir una sesión, el primero 
 
 - **Cowork:** crea tareas programadas (Scheduled) con los prompts de `pipeline/scheduled-tasks/`; corren en la nube aunque tu equipo esté apagado.
 - **Claude Code:** las rutinas (scheduled tasks) permiten lo mismo desde la terminal.
+- Usa el nombre sugerido de cada ficha para reconocerlas. Al actualizar el plugin, las tareas ya creadas no cambian solas: edita la tarea y pega el prompt nuevo de su ficha.
 - Si tu plan no las ofrece, lanza los mismos prompts a mano cada mañana.
 
 ## Dónde vive el estado (importante)

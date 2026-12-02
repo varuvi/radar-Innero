@@ -3,6 +3,7 @@
 Adaptada de `daily-linkedin-news-batch` del repo linkedin-pipeline (Alfonso Sainz de Baranda, Growth4U, MIT).
 
 ## Configuración
+- Nombre sugerido de la tarea: «Radar [tu nombre]: noticias diarias» (así la reconoces en la lista de tareas programadas).
 - Frecuencia: cada día a las 07:08, hora de Madrid (propuesta original; cámbiala si quieres).
 - Dónde: en ChatGPT, Scheduled > New task (créala fuera de proyectos: una tarea de proyecto no accede a los ficheros del proyecto); en Claude, una tarea programada de Cowork o una rutina de Claude Code. Si tu plan o tu espacio no las ofrecen, lanza el mismo prompt a mano cada mañana.
 - Avisos: activa la notificación de la tarea al terminar. No hace falta Slack.
