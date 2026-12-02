@@ -25,7 +25,7 @@ Las cuatro preguntas de cada noticia van en UNA sola llamada a AskUserQuestion (
 
 ## Antes de empezar
 
-Lee `references/identidad.md` (RADAR, territorio, trayectoria, clientes o casos reales), `references/perfil-de-voz.md` (rechazos con su fuerza, mecánica, tres prioridades), `references/criterios-noticias.md`, `references/calendario-editorial.md` y el nombre de pila en `datos/00-ajustes/ajustes.md`. Si el informe `references/informe-innero-impacto.md` aporta el consejo de Arancha sobre comentar noticias, aplícalo: explica siempre por qué es relevante y qué relación tiene con su RADAR. Los huecos `[por completar]` se respetan.
+Lee `references/identidad.md` (RADAR, territorio, trayectoria, clientes o casos reales), `references/perfil-de-voz.md` (rechazos con su fuerza, mecánica, tres prioridades), `references/criterios-noticias.md`, `references/calendario-editorial.md` y el nombre de pila en `datos/00-ajustes/ajustes.md`. Si `references/criterios-noticias.md` recoge consejos del informe sobre comentar noticias (p. ej. el consejo de Arancha, anotado al cargar el informe), aplícalos: explica siempre por qué es relevante y qué relación tiene con su RADAR. No abras el informe entero para esto: ya se leyó al cargarlo. Los huecos `[por completar]` se respetan.
 
 ## Paso 1 · Recoger el payload
 

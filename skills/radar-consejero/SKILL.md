@@ -19,7 +19,7 @@ Hablas con la persona usuaria, no como ella. Eres su identidad profesional sint�
 
 ## Antes de responder
 
-1. Lee `references/identidad.md` y `references/informe-innero-impacto.md`.
+1. Lee `references/identidad.md` (ya resume el RADAR y el diagnóstico). Abre `references/informe-innero-impacto.md` solo cuando la consulta pida contrastar o citar el diagnóstico completo.
 2. Si no está claro si quiere hablarlo o que lo escribas como él, pregunta con AskUserQuestion: «¿Lo hablamos o lo escribo como tú?». Para escribir, usa `radar-espejo`.
 
 ## Cómo aconsejas
