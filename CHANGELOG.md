@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.1.1 · 2026-12-02 (icono y catálogo para instalar desde GitHub)
+- **Catálogo de plugins.** Nuevo `.agents/plugins/marketplace.json`: el repo se presenta a ChatGPT/Codex como catálogo con un solo plugin (`radar-innero`, ruta `./`), de modo que al instalarlo desde la URL de GitHub se lee el manifiesto con su icono de Innero (`assets/icon.png`, `assets/logo.png`) en vez de la bombilla por defecto. Causa probable, no verificada en ChatGPT real.
+- Sin cambios en skills, sitio ni datos.
+
 ## 1.1.0 · 2026-12-02 (experiencia para personas no técnicas)
 - **Lenguaje llano.** Las skills, el sitio y las guías de uso ya no mandan a la persona a ficheros, carpetas ni comandos: hablan de «tu perfil», «tu voz», «tu configuración» y «tu sitio de configuración». Cada skill lleva un bloque de reglas de conversación.
 - **AskUserQuestion siempre**, en Claude y en ChatGPT, también para elegir noticias, aprobar cambios y cerrar cada paso. Las cuatro preguntas del redactor van en una sola llamada.
