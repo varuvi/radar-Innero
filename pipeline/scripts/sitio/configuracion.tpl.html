@@ -43,7 +43,7 @@ var SERVIDOR=!!TOKEN;
 /* ---------- utilidades DOM (nunca innerHTML con datos de la persona) ---------- */
 function el(tag,at,kids){var e=document.createElement(tag);at=at||{};for(var k in at){if(k==="text")e.textContent=at[k];else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),at[k]);else if(at[k]!==false&&at[k]!==null&&at[k]!==undefined)e.setAttribute(k,at[k]===true?"":at[k])}(kids||[]).forEach(function(c){if(c!=null)e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
 function clear(n){while(n.firstChild)n.removeChild(n.firstChild)}
-var sucio=false;var uid=0;function nid(p){return p+(++uid)}
+var uid=0;function nid(p){return p+(++uid)}
 /* ---------- estado ---------- */
 var DEF={fondo_profundo:"#07170b",fondo:"#0e2b15",acento:"#46c368",claro:"#a1dfb3",aviso:"#ffab30",tinta:"#101010"};
 var NAMES={fondo_profundo:"Fondo profundo",fondo:"Fondo",acento:"Acento",claro:"Claro",aviso:"Aviso",tinta:"Color del texto"};
@@ -93,12 +93,12 @@ function lista(arr,max,pintar,vacioTxt,nuevoFn,addTxt,min){min=min||0;
   }
   r();return box}
 /* ---------- pasos ---------- */
-function descarga(){var a=document.createElement("a");var u=URL.createObjectURL(new Blob([MD],{type:"text/markdown"}));a.href=u;a.download="mi-configuracion-radar.md";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000);sucio=false}
+function descarga(){var a=document.createElement("a");var u=URL.createObjectURL(new Blob([MD],{type:"text/markdown"}));a.href=u;a.download="mi-configuracion-radar.md";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000)}
 function tarjetaConfig(){
   var f=el("input",{type:"file",accept:".md,text/markdown,text/plain",id:"imp",style:"display:none","aria-label":"Elegir tu configuración descargada"});
   f.addEventListener("change",function(){var fi=f.files&&f.files[0],st=$("impm");if(!fi)return;if(fi.size>600000){st.className="err";st.textContent="El archivo es demasiado grande.";return}
     var r=new FileReader();r.onload=function(){var m=/```json radar-ajustes\n([\s\S]*?)\n```/.exec(String(r.result));
-      try{if(!m)throw 0;S=fusiona(nuevo(),JSON.parse(m[1]));cabecera();pintar();sucio=false;var s2=$("impm");if(s2){s2.className="ok";s2.textContent="✔ Configuración cargada."}}catch(e){st.className="err";st.textContent="No encuentro tu configuración en ese archivo. Usa uno descargado con «Descargar mi configuración»."}};
+      try{if(!m)throw 0;S=fusiona(nuevo(),JSON.parse(m[1]));cabecera();pintar();var s2=$("impm");if(s2){s2.className="ok";s2.textContent="✔ Configuración cargada."}}catch(e){st.className="err";st.textContent="No encuentro tu configuración en ese archivo. Usa uno descargado con «Descargar mi configuración»."}};
     r.onerror=function(){st.className="err";st.textContent="No se pudo leer el archivo."};r.readAsText(fi);f.value=""});
   var rem=el("input",{type:"checkbox",id:"rem"});var al0=almacen();rem.checked=!!al0&&al0.getItem(KEY+"-on")==="1";rem.disabled=!al0;
   rem.addEventListener("change",function(){var al=almacen();if(!al)return;if(rem.checked){al.setItem(KEY+"-on","1");guarda()}else{al.removeItem(KEY+"-on");al.removeItem(KEY)}});
@@ -237,7 +237,7 @@ function p4(m){
   var tv=el("span",{id:"tamv",text:d.tamano+" px"});
   var tr=el("input",{type:"range",min:14,max:20,step:1,value:d.tamano,id:"tam","aria-label":"Tamaño del texto",oninput:function(){var x=parseInt(tr.value,10);d.tamano=Math.min(20,Math.max(14,isNaN(x)?16:x));tv.textContent=d.tamano+" px";paint();salida()}});
   var ui=el("input",{type:"text",id:"durl",maxlength:300,placeholder:"https://sitio-que-te-gusta.com",value:d.url,inputmode:"url",autocomplete:"off",oninput:function(){var r=urlOk(ui.value);d.url=r.ok&&!r.vacio?ui.value.trim():(r.vacio?"":d.url);msg.className=r.ok?"ok":"err";msg.textContent=r.ok?(r.vacio?"":"✓ Dirección válida"):r.msg;ap.disabled=!(r.ok&&!r.vacio&&SERVIDOR);if(r.ok)salida()}});
-  var ap=boton("✨ Tomar el diseño de esta dirección",function(){var r=urlOk(ui.value);if(!r.ok||r.vacio)return;ap.disabled=true;msg.className="ok";msg.textContent="Leyendo el sitio…";post("/api/diseno",{url:ui.value.trim()}).then(function(x){msg.className="ok";msg.textContent=(x.mensaje||"Hecho.")+" Recargando con el diseño nuevo…";return guardaYa().catch(function(){}).then(function(){setTimeout(function(){sucio=false;location.reload()},1200)})}).catch(function(e){msg.className="err";msg.textContent=String(e.message||e)}).then(function(){ap.disabled=false})},false,"ap");ap.disabled=true;
+  var ap=boton("✨ Tomar el diseño de esta dirección",function(){var r=urlOk(ui.value);if(!r.ok||r.vacio)return;ap.disabled=true;msg.className="ok";msg.textContent="Leyendo el sitio…";post("/api/diseno",{url:ui.value.trim()}).then(function(x){msg.className="ok";msg.textContent=(x.mensaje||"Hecho.")+" Recargando con el diseño nuevo…";return guardaYa().catch(function(){}).then(function(){setTimeout(function(){location.reload()},1200)})}).catch(function(e){msg.className="err";msg.textContent=String(e.message||e)}).then(function(){ap.disabled=false})},false,"ap");ap.disabled=true;
   m.appendChild(tarjeta("🎨 Diseño","Elige tus colores o, más rápido, pega la dirección de un sitio público que te guste: el plugin toma sus colores, tipografías, tamaño y color del texto. Es solo estético: no se copian logotipos ni imágenes de esa web. Los iconos y los gráficos se tiñen con esa paleta.",[
     el("h3",{text:"Desde una dirección web",style:"margin-top:6px"}),el("label",{for:"durl",text:"Dirección pública (https)"}),ui,msg,
     el("div",{class:"btns"},[ap]),
@@ -273,15 +273,19 @@ function md(){
   return t.join("\n")}
 var ultimoHash="",tAuto=null,SIN_CARGAR=true;
 function estadoPill(t,c){var e=$("estado");if(!e)return;e.style.display=t?"inline-block":"none";e.textContent=t;e.className="auto"+(c?" "+c:"")}
-function guardaYa(){var h=JSON.stringify(limpiaEstado());clearTimeout(tAuto);return post("/api/ajustes",{ajustes:JSON.parse(h),sin_red:true}).then(function(){ultimoHash=h;sucio=false;estadoPill("Autoguardado")})}
-function autoGuarda(){if(!SERVIDOR||SIN_CARGAR)return;if(JSON.stringify(limpiaEstado())===ultimoHash)return;clearTimeout(tAuto);estadoPill("Autoguardando…");tAuto=setTimeout(function(){guardaYa().catch(function(e){estadoPill("No se pudo autoguardar","err")})},1200)}
-function salida(){sucio=true;ring();MD=md();guarda();autoGuarda()}
+function hayCambios(){return JSON.stringify(limpiaEstado())!==ultimoHash}
+function guardaYa(){var h=JSON.stringify(limpiaEstado());clearTimeout(tAuto);estadoPill("Autoguardando…");return post("/api/ajustes",{ajustes:JSON.parse(h),sin_red:true}).then(function(){ultimoHash=h;if(!hayCambios())estadoPill("Autoguardado")})}
+function autoGuarda(){if(!SERVIDOR||SIN_CARGAR)return;clearTimeout(tAuto);if(!hayCambios()){estadoPill("Autoguardado");return}estadoPill("Cambios sin guardar…");tAuto=setTimeout(function(){guardaYa().catch(function(e){estadoPill("No se pudo autoguardar","err")})},1200)}
+function salida(){ring();MD=md();guarda();autoGuarda()}
+function guardaSalida(){if(!SERVIDOR||SIN_CARGAR||!hayCambios())return;var h=JSON.stringify(limpiaEstado());clearTimeout(tAuto);try{fetch("/api/ajustes",{method:"POST",headers:{"Content-Type":"application/json","X-Radar-Token":TOKEN},body:JSON.stringify({ajustes:JSON.parse(h),sin_red:true}),credentials:"same-origin",cache:"no-store",keepalive:true}).then(function(r){if(r.ok){ultimoHash=h;if(!hayCambios())estadoPill("Autoguardado")}})}catch(e){}}
+window.addEventListener("pagehide",guardaSalida);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")guardaSalida()});
 /* ---------- red (solo en el sitio local) ---------- */
 function post(ruta,obj){return fetch(ruta,{method:"POST",headers:{"Content-Type":"application/json","X-Radar-Token":TOKEN},body:JSON.stringify(obj),credentials:"same-origin",cache:"no-store"}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"Error");return j})})}
 /* ---------- recordar en el navegador (opcional, apagado por defecto) ---------- */
 var KEY="radar-innero-ajustes";
 function almacen(){try{return window.localStorage}catch(e){return null}}
-function guarda(){var a=almacen();if(!a||a.getItem(KEY+"-on")!=="1")return;try{a.setItem(KEY,JSON.stringify(limpiaEstado()))}catch(e){}}
+function guarda(){var a=almacen();if(!a||a.getItem(KEY+"-on")!=="1")return;try{var h=JSON.stringify(limpiaEstado());a.setItem(KEY,h);if(!SERVIDOR)ultimoHash=h}catch(e){}}
 function carga(){var a=almacen();if(!a||a.getItem(KEY+"-on")!=="1")return;try{var j=JSON.parse(a.getItem(KEY)||"null");if(j)S=fusiona(nuevo(),j)}catch(e){}}
 function fusiona(b,j){if(!j||typeof j!=="object")return b;
   b.nombre=limpia(j.nombre,40)||b.nombre;b.voz_origen=j.voz_origen==="informe"?"informe":"";["idioma","tono","informe"].forEach(function(k){if(typeof j[k]==="string")b[k]=limpia(j[k],20)});
@@ -315,10 +319,10 @@ TABS.forEach(function(t,i){$("nav").appendChild(el("button",{type:"button",oncli
 function arranque(){
   carga();
   if(SERVIDOR){
-    fetch("/api/ajustes",{headers:{"X-Radar-Token":TOKEN},cache:"no-store",credentials:"same-origin"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){INFORME_QUIEN=j.informe||"";if(j.ajustes)S=fusiona(nuevo(),j.ajustes)}}).catch(function(){}).then(function(){cabecera();go(Math.min(3,Math.max(0,parseInt(location.hash.slice(1),10)||0)));ultimoHash=JSON.stringify(limpiaEstado());SIN_CARGAR=false;sucio=false});return}
-  cabecera();go(Math.min(3,Math.max(0,parseInt(location.hash.slice(1),10)||0)))}
-window.addEventListener("beforeunload",function(e){if(sucio&&cur>0){e.preventDefault();e.returnValue=""}});
-arranque();sucio=false;
+    fetch("/api/ajustes",{headers:{"X-Radar-Token":TOKEN},cache:"no-store",credentials:"same-origin"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){INFORME_QUIEN=j.informe||"";if(j.ajustes)S=fusiona(nuevo(),j.ajustes)}}).catch(function(){}).then(function(){cabecera();go(Math.min(3,Math.max(0,parseInt(location.hash.slice(1),10)||0)));ultimoHash=JSON.stringify(limpiaEstado());SIN_CARGAR=false});return}
+  cabecera();go(Math.min(3,Math.max(0,parseInt(location.hash.slice(1),10)||0)));ultimoHash=JSON.stringify(limpiaEstado());SIN_CARGAR=false}
+window.addEventListener("beforeunload",function(e){if(!SIN_CARGAR&&hayCambios()){e.preventDefault();e.returnValue=""}});
+arranque();
 })();
 </script>
 </body>

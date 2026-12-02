@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.10.4 · 2026-12-02 (el aviso de «cambios sin guardar» solo salta cuando es verdad)
+- **El fallo:** Chrome preguntaba «¿Quieres salir del sitio web?» muchas veces sin motivo en Configuración: solo moverse entre las pestañas del asistente ya marcaba la página como «con cambios», aunque no hubieras tocado nada o el autoguardado ya hubiera terminado. Ahora el aviso compara lo que hay en pantalla con lo último guardado de verdad y solo salta si hay cambios reales sin guardar (también en la primera pestaña, donde antes no protegía).
+- **Guardar al salir:** si cierras o cambias de pestaña justo después de escribir (antes de que el autoguardado termine), la página guarda en ese momento; ya no hace falta esperar un segundo de más.
+- **Aviso de estado fiable:** el indicador de arriba dice «Cambios sin guardar…» mientras espera, «Autoguardando…» mientras guarda, «Autoguardado» solo cuando de verdad se guardó y «No se pudo autoguardar» si falla (y entonces el aviso de salida sí te protege).
+- **Probado:** prueba automática en navegador real sobre el sitio local (9 comprobaciones: navegar por pestañas ya no avisa, editar y deshacer tampoco, con cambios reales sí avisa, al salir guarda y el indicador dice la verdad en cada momento), con capturas revisadas a ojo.
+
 ## 1.10.3 · 2026-12-02 (instalación desde cero: las skills reciben tus datos de verdad)
 - **El fallo:** en una instalación nueva desde GitHub, las carpetas `references/` de las skills no existen (los datos personales no se publican) y las copias solo se escribían donde el fichero ya existía: el informe, la identidad, la voz, los logros, los pendientes y los criterios de noticias no llegaban a las skills. Ahora cada fichero se copia a las skills que lo citan en su `SKILL.md`, creando lo que falte, y también se sincronizan la identidad y los criterios de noticias (antes no se copiaban nunca).
 - **Nuevo paso del arranque:** tras rellenar tus datos, el bootstrap ejecuta `sincronizar_skills.py` para dejar todas las references al día, y sirve para rehacerlo en cualquier momento.
