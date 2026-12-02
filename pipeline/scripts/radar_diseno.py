@@ -42,6 +42,7 @@ ARCHIVO_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.(ttf|otf|woff2?|png|
 MIME = {"ttf": "font/ttf", "otf": "font/otf", "woff": "font/woff", "woff2": "font/woff2",
         "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp", "gif": "image/gif"}
 PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+TAMANO_DEFECTO = 16  # px, tamaño base del texto (14 a 20)
 FUENTE_RESPALDO = {"titulos": ("Outfit", [200, 300, 500]), "texto": ("Manrope", [400, 600, 800])}
 
 # Colores por defecto que aparecen en las plantillas y a qué clave se asignan.
@@ -95,7 +96,9 @@ def cargar():
         v = i_in.get(k)
         img[k] = v if isinstance(v, str) and ARCHIVO_RE.match(v) and (DISENO / "imagenes" / v).is_file() else None
     meta = {k: (str(d.get(k))[:300] if d.get(k) is not None else "") for k in ("nombre", "origen_url", "fecha", "aviso_derechos")}
-    return {"colores": col, "tipografias": tip, "fuentes": fuentes, "imagenes": img, "meta": meta}
+    t = d.get("tamano_texto")
+    tamano = t if isinstance(t, int) and not isinstance(t, bool) and 14 <= t <= 20 else TAMANO_DEFECTO
+    return {"colores": col, "tipografias": tip, "fuentes": fuentes, "imagenes": img, "meta": meta, "tamano_texto": tamano}
 
 
 def data_uri(path):
@@ -111,6 +114,9 @@ def fonts_css(d):
         fmt = {"ttf": "truetype", "otf": "opentype", "woff": "woff", "woff2": "woff2"}[ext]
         out.append(f"@font-face{{font-family:'{f['familia']}';font-weight:{f['peso']};font-display:swap;"
                    f"src:url({data_uri(p)}) format('{fmt}')}}")
+    n = d.get("tamano_texto", TAMANO_DEFECTO)
+    if n != TAMANO_DEFECTO:
+        out.append(f"html{{font-size:{int(n)}px}}")
     return "\n".join(out)
 
 

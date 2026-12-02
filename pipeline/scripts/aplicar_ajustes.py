@@ -35,8 +35,8 @@ ROOT = HERE.parent.parent
 
 LIM = {"sectores": 12, "noticias": 10, "rechazos": 40, "logros": 40, "pendientes": 30, "cadencia": 14, "texto": 4000}
 PAL = ["#46c368", "#a1dfb3", "#ffab30", "#7ea88b", "#2f9b50", "#3b82c4", "#c45a8a", "#8a6bd1", "#d1883b", "#3bb5b0", "#b5b53b", "#d14b4b"]
-COLORES = ("fondo_profundo", "fondo", "acento", "claro", "aviso")
-DEF_COL = {"fondo_profundo": "#07170b", "fondo": "#0e2b15", "acento": "#46c368", "claro": "#a1dfb3", "aviso": "#ffab30"}
+COLORES = ("fondo_profundo", "fondo", "acento", "claro", "aviso", "tinta")
+DEF_COL = {"fondo_profundo": "#07170b", "fondo": "#0e2b15", "acento": "#46c368", "claro": "#a1dfb3", "aviso": "#ffab30", "tinta": "#101010"}
 FUERZA = {"dura": "REGLA DURA", "fuerte": "TENDENCIA FUERTE", "ligera": "PREFERENCIA LIGERA"}
 DIAS = ("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -141,7 +141,12 @@ def validar(raw):
                        "hashtags": _linea(L.get("hashtags"), 200), "sectores": sectores, "cadencia": cad}
     D = raw.get("diseno") if isinstance(raw.get("diseno"), dict) else {}
     col = D.get("colores") if isinstance(D.get("colores"), dict) else {}
-    out["diseno"] = {"colores": {k: _hex(col.get(k), DEF_COL[k]) for k in COLORES}, "url": url_publica(D.get("url"))}
+    try:
+        tam = int(D.get("tamano", 16))
+    except (TypeError, ValueError):
+        tam = 16
+    out["diseno"] = {"colores": {k: _hex(col.get(k), DEF_COL[k]) for k in COLORES}, "url": url_publica(D.get("url")),
+                     "tamano": max(14, min(20, tam))}
     return out
 
 
@@ -175,7 +180,7 @@ def md_ajustes(a, version):
     t = ["# Ajustes de radar-Innero", "", f"Versión del plugin: {version}", "", "## Asistente",
          f"- Nombre de pila: {a['nombre']}", f"- Título del sitio: Radar {a['nombre']}", f"- Idioma: {a['idioma']}", f"- Tono: {a['tono']}", "",
          "## Informe", f"- Origen: {a['informe']}", "", "## Voz", f"- Nombre completo: {_v(v['nombre_completo'])}", f"- Titular: {_v(v['titular'])}",
-         f"- Rechazos: {len(v['rechazos'])}", f"- Logros: {len(v['logros'])}", f"- Pendientes: {len(v['pendientes'])}", "", "## LinkedIn",
+         f"- Rechazos: {sum(1 for r in v['rechazos'] if r['t'].strip())}", f"- Logros: {sum(1 for r in v['logros'] if r['t'].strip())}", f"- Pendientes: {sum(1 for r in v['pendientes'] if r['p'].strip())}", "", "## LinkedIn",
          "- Sectores (%d): %s" % (len(L["sectores"]), ", ".join(f"{s['label']} ({s['noticias']})" for s in L["sectores"])),
          f"- Carrusel de 9 slides: {'sí' if L['carrusel'] else 'no'}", f"- Metricool: {'sí' if L['metricool'] else 'no'}",
          "- Elegir noticias: obligatorio", "- Aprobar borrador: obligatorio", "", "## Diseño",
@@ -339,13 +344,13 @@ def aplicar(raiz, a, red=True, simular=False, log=print):
     plan.append((idn, _con_bloque(base, bloque_identidad(a))))
     # No pisar la voz ya escrita con una plantilla vacía: si no hay datos de voz, se deja como está.
     v = a["voz"]
-    hay_voz = any([v["nucleo"].strip(), any(p.strip() for p in v["prio"]), v["rechazos"], any(x.strip() for x in v["s"].values()),
+    hay_voz = any([v["nucleo"].strip(), any(p.strip() for p in v["prio"]), any(r["t"].strip() for r in v["rechazos"]), any(x.strip() for x in v["s"].values()),
                    any(x.strip() for x in v["quick"].values()), v["muestras"].strip(), v["extra"].strip()])
     if not hay_voz:
         plan = [p for p in plan if p[0].name != "perfil-de-voz.md"]
-    if not v["logros"]:
+    if not any(x["t"].strip() for x in v["logros"]):
         plan = [p for p in plan if p[0].name != "logros.md"]
-    if not v["pendientes"]:
+    if not any(x["p"].strip() for x in v["pendientes"]):
         plan = [p for p in plan if p[0].name != "pendientes.md"]
     for ruta, texto in plan:
         rel = ruta.relative_to(raiz)
@@ -399,15 +404,16 @@ def _diseno(raiz, d, red, log):
     nuevo = {k: d["colores"][k] for k in COLORES}
     if url and url == ultima:
         return out  # el diseño de la dirección manda sobre los selectores de color
-    if all(col.get(k, "").lower() == nuevo[k] for k in COLORES):
+    if all(col.get(k, "").lower() == nuevo[k] for k in COLORES) and dj.get("tamano_texto", 16) == d["tamano"]:
         return out
     col.update(nuevo)
     dj["colores"] = col
+    dj["tamano_texto"] = d["tamano"]
     _copia(raiz, ruta)
     ruta.write_text(json.dumps(dj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     import aplicar_diseno
     aplicar_diseno.aplicar(raiz)
-    out.append("colores aplicados y paneles regenerados")
+    out.append("colores y tamaño de texto aplicados y paneles regenerados")
     return out
 
 

@@ -112,3 +112,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   #nav button .n{font-size:1.05rem}
   .site{flex-wrap:wrap}
 }
+.spider{width:100%;max-width:460px;height:auto;flex:1 1 300px}
+.spider text{font-family:"Outfit",sans-serif}
+.spider .lbl{cursor:pointer;outline:none}
+.spider .lbl:hover text,.spider .lbl:focus text{text-decoration:underline}
+.big2{font-family:"Outfit",system-ui,sans-serif;font-size:1.6rem;font-weight:300;color:var(--bg);margin-bottom:10px}
+pre.vista{margin-top:10px;max-height:220px;overflow:auto;white-space:pre-wrap;background:#fbfefc;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;font-size:.82rem}
+.pill.err{border-color:var(--warn);color:var(--warn)}

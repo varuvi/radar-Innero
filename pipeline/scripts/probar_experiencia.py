@@ -118,6 +118,27 @@ try:
             ok(http(url + "api/borrador", "POST", {"borrador": {"id": "d-../../x", "approved": True}}, cab)[0] == 400, "acepta un id peligroso")
             ok(http(url + "api/borrador", "POST", {"borrador": {"id": "d-2026-09-09-9"}}, cab)[0] == 400, "crea borradores nuevos")
             ok(http(url + "api/borrador", "POST", {"borrador": {"id": "d-2026-01-01-1"}}, {**cab, "Origin": "http://evil.example"})[0] == 403, "acepta otro origen")
+            # 1.2.0: subida de informe, autoguardado sin red, tamaño y color del texto
+            import base64, zipfile, io
+            bio = io.BytesIO()
+            with zipfile.ZipFile(bio, "w") as z:
+                z.writestr("[Content_Types].xml", '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')
+                z.writestr("word/document.xml", '<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Informe de prueba sobre la plataforma de datos. ' + 'Texto de relleno para superar el mínimo. ' * 20 + '</w:t></w:r></w:p></w:body></w:document>')
+            c, b = http(url + "api/informe-archivo", "POST", {"nombre": "informe.docx", "datos": base64.b64encode(bio.getvalue()).decode()}, cab)
+            ok(c == 200 and "plataforma de datos" in b, "no convierte un informe Word subido: %s %s" % (c, b[:120]))
+            ok(http(url + "api/informe-archivo", "POST", {"nombre": "x.exe", "datos": "AAAA"}, cab)[0] == 400, "acepta un tipo de archivo raro")
+            ok(http(url + "api/informe-archivo", "POST", {"nombre": "x.pdf", "datos": "AAAA"}, {"Content-Type": "application/json"})[0] == 403, "informe sin token")
+            ok(http(url + "api/informe-archivo", "POST", {"nombre": "x.pdf", "datos": "AAAA"}, {**cab, "Origin": "http://evil.example"})[0] == 403, "informe con otro origen")
+            c, b = http(url + "api/ajustes", "POST", {"ajustes": {"diseno": {"tamano": 18, "colores": {"tinta": "#202020"}}}, "sin_red": True}, cab)
+            ok(c == 200, "autoguardado sin red falla: %s %s" % (c, b[:120]))
+            c, b = http(url + "api/ajustes", "POST", {"ajustes": {"diseno": {"tamano": 99}}, "sin_red": True}, cab)
+            ok(c in (200, 400), "tamaño fuera de rango rompe el servidor")
+            c, b = http(url + "api/ajustes", "GET", None, cab)
+            ok(c == 200 and '"informe"' in b, "ajustes no informa del informe")
+        pl = (ROOT / "pipeline" / "scripts" / "sitio" / "configuracion.tpl.html").read_text(encoding="utf-8")
+        vis = re.sub(r"<script>.*?</script>", "", pl, flags=re.S)
+        for pat in ["ajustes.md", "datos/", "pipeline/", "python3", "servidor_config", ".py"]:
+            ok(pat not in vis, "jerga visible en el sitio: " + pat)
         ok(http(url + "api/borrador", "POST", {"borrador": {}}, {"Content-Type": "application/json"})[0] == 403, "borrador sin token")
         # una segunda sesión reutiliza el servidor y deja copia de los datos
         r2 = subprocess.run([sys.executable, str(arr), "--hook"], env=env, capture_output=True, text=True, timeout=40)

@@ -188,6 +188,36 @@ def derivar_paleta(cuenta):
     return pal, True
 
 
+# ---------- tamaño y color del texto ----------
+def tamano_base(css):
+    """Tamaño base del texto del sitio en px (14 a 20), o None si no se puede leer."""
+    for m in re.finditer(r"(?:^|[},\s])(?:html|body)\b[^{}]{0,40}\{([^{}]{0,2000})\}", css, re.I):
+        v = re.match(r"\s*([\d.]{1,6})\s*(px|rem|em|%)\b", _decl(m.group(1), "font-size"), re.I)
+        if not v:
+            continue
+        try:
+            n = float(v.group(1))
+        except ValueError:
+            continue
+        u = v.group(2).lower()
+        px = n if u == "px" else n * 16 if u in ("rem", "em") else n * 0.16
+        if 10 <= px <= 28:
+            return int(max(14, min(20, round(px))))
+    return None
+
+
+def color_texto(css, fondo):
+    """Color del texto del cuerpo (hex), si se lee y se distingue bien sobre el fondo de página."""
+    for m in re.finditer(r"(?:^|[},\s])(?:html|body)\b[^{}]{0,40}\{([^{}]{0,2000})\}", css, re.I):
+        v = _decl(m.group(1), "color")
+        h = HEX_RE.search(v)
+        if h:
+            c = _norm_hex(h.group(0))
+            if contraste(c, fondo) >= 7:
+                return c
+    return None
+
+
 # ---------- tipografías ----------
 FF_RE = re.compile(r"@font-face\s*\{([^{}]{1,3000})\}", re.I)
 
@@ -340,6 +370,11 @@ def generar(url, permitir_local=False, raiz=ROOT, log=print):
     log(f"  {len(hojas)} hojas de estilo leídas.")
     cuenta = extraer_colores(css, ex.meta.get("theme-color", ""))
     pal, hay_color = derivar_paleta(cuenta)
+    tam = tamano_base(css)
+    ct = color_texto(css, pal["pagina"]) if hay_color else None
+    if ct:
+        pal["tinta"] = ct
+    log(f"Texto: tamaño {tam or 'sin cambio'}, color {ct or 'sin cambio'}.")
     log("Paleta: " + (", ".join(f"{k} {v}" for k, v in pal.items() if k in ("fondo", "acento", "claro")) if hay_color else "no se encontró un color de marca; se mantiene la paleta actual."))
 
     nuevo = Path(raiz) / "diseno-nuevo.tmp"
@@ -450,8 +485,8 @@ def generar(url, permitir_local=False, raiz=ROOT, log=print):
     d = {"nombre": limpiar_nombre(ex.meta.get("og:site_name") or ex.titulo.split("|")[0].split("-")[0] or host),
          "origen_url": url_final if len(url_final) < 300 else host,
          "fecha": time.strftime("%Y-%m-%d"),
-         "aviso_derechos": "Colores, tipografías e imágenes tomados de un sitio público. Comprueba que tienes derecho a usarlos y a redistribuirlos antes de publicar este plugin.",
-         "colores": pal, "tipografias": tip, "fuentes": fuentes, "imagenes": imagenes}
+         "aviso_derechos": "Colores, tipografías, tamaño y color del texto e imágenes tomados de un sitio público. Comprueba que tienes derecho a usarlos y a redistribuirlos antes de publicar este plugin.",
+         "colores": pal, "tamano_texto": tam or 16, "tipografias": tip, "fuentes": fuentes, "imagenes": imagenes}
     (nuevo / "diseno.json").write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (nuevo / "LEEME.md").write_text((actual / "LEEME.md").read_text(encoding="utf-8") if (actual / "LEEME.md").is_file() else "", encoding="utf-8")
     cambiar(raiz, nuevo)

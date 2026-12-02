@@ -27,6 +27,7 @@ ROOT = HERE.parent.parent
 TOKEN = secrets.token_urlsafe(24)
 BLOQUEO = threading.Lock()
 MAX_CUERPO = 450_000
+MAX_ARCHIVO_B64 = 8_500_000  # solo para /api/informe-archivo: 6 MB de archivo en base64
 ULTIMA_ACTIVIDAD = [time.monotonic()]
 INACTIVO_MAX = 12 * 3600  # sin uso en 12 h, el servidor se cierra solo; la siguiente sesión lo vuelve a arrancar
 ULTIMA_DESCARGA = [0.0]  # una descarga de diseño cada 5 s como mucho (evita que algo local use el servidor para sondear webs)
@@ -103,7 +104,8 @@ class H(http.server.BaseHTTPRequestHandler):
             if not secrets.compare_digest(self.headers.get("X-Radar-Token", ""), TOKEN):
                 return self._json(403, {"error": "Falta el token de esta sesión: recarga la página."})
             import aplicar_ajustes as aj
-            return self._json(200, {"ajustes": aj.leer_actual(ROOT)})
+            import radar_informe as inf0
+            return self._json(200, {"ajustes": aj.leer_actual(ROOT), "informe": inf0.estado(ROOT)["quien"]})
         self._json(404, {"error": "No existe."})
 
     def do_POST(self):
@@ -119,7 +121,8 @@ class H(http.server.BaseHTTPRequestHandler):
             n = int(self.headers.get("Content-Length", "0"))
         except ValueError:
             n = -1
-        if n < 0 or n > MAX_CUERPO:
+        limite = MAX_ARCHIVO_B64 if self.path.split("?")[0] == "/api/informe-archivo" else MAX_CUERPO
+        if n < 0 or n > limite:
             return self._json(413, {"error": "Cuerpo demasiado grande."})
         try:
             datos = json.loads(self.rfile.read(n) or b"{}")
@@ -146,7 +149,7 @@ class H(http.server.BaseHTTPRequestHandler):
                         datos_aj = aj.validar(datos.get("ajustes"))
                     except aj.AjustesError as e:
                         raise ValueError(str(e))
-                    res = aj.aplicar(ROOT, datos_aj, red=True, log=lambda *_: None)
+                    res = aj.aplicar(ROOT, datos_aj, red=datos.get("sin_red") is not True, log=lambda *_: None)
                     return self._json(200, {"mensaje": "Guardado. " + ("; ".join(res).rstrip(".") if res else "Todo estaba ya aplicado") + "."})
                 if ruta == "/api/borrador":
                     return self._json(200, {"mensaje": guardar_borrador(datos.get("borrador"))})
@@ -154,6 +157,18 @@ class H(http.server.BaseHTTPRequestHandler):
                     return self._json(200, {"mensaje": dd.generar(str(datos.get("url", "")), log=lambda *_: None)})
                 if ruta == "/api/diseno-defecto":
                     return self._json(200, {"mensaje": dd.restaurar_defecto()})
+                if ruta == "/api/informe-archivo":
+                    import base64
+                    import binascii
+                    import convertir_informe as ci
+                    try:
+                        crudo = base64.b64decode(str(datos.get("datos", "")), validate=True)
+                        texto = ci.convertir(str(datos.get("nombre", ""))[:120], crudo)
+                    except (binascii.Error, ValueError) as e:  # ConversionError es un ValueError: su texto es para la persona
+                        raise ValueError(str(e) if isinstance(e, ci.ConversionError) else "No he podido leer el archivo.")
+                    q, c = inf.instalar(ROOT, texto)
+                    return self._json(200, {"mensaje": "Informe cargado y convertido. Ya lo usa tu asistente.",
+                                            "palabras": len(texto.split()), "vista": texto[:700]})
                 if ruta == "/api/informe":
                     q, c = inf.instalar(ROOT, datos.get("texto"))
                     return self._json(200, {"mensaje": f"Guardado. Se usa tu informe y se copió a {c} skills."})

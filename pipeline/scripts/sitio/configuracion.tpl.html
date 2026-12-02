@@ -24,8 +24,8 @@ __NAV__
   </svg>
   <div class="hd">
     <h1>Configura tu <b id="hn">Radar Valen</b></h1>
-    <p>Seis pasos. Todo lo que dejes en blanco queda «[por completar]»: nada se inventa.</p>
-    <span class="pill">radar-Innero · versión __VERSION__</span>
+    <p>Cinco pasos. Todo lo que dejes en blanco queda «[por completar]»: nada se inventa.</p>
+    <span class="pill">radar-Innero · versión __VERSION__</span> <span class="pill" id="estado" role="status" aria-live="polite" style="display:none"></span>
   </div>
 </header>
 <div class="pb" role="progressbar" aria-label="Progreso" aria-valuemin="0" aria-valuemax="100" id="pbar"><i id="bar"></i></div>
@@ -46,23 +46,23 @@ function el(tag,at,kids){var e=document.createElement(tag);at=at||{};for(var k i
 function clear(n){while(n.firstChild)n.removeChild(n.firstChild)}
 var sucio=false;var uid=0;function nid(p){return p+(++uid)}
 /* ---------- estado ---------- */
-var DEF={fondo_profundo:"#07170b",fondo:"#0e2b15",acento:"#46c368",claro:"#a1dfb3",aviso:"#ffab30"};
-var NAMES={fondo_profundo:"Fondo profundo",fondo:"Fondo",acento:"Acento",claro:"Claro",aviso:"Aviso"};
+var DEF={fondo_profundo:"#07170b",fondo:"#0e2b15",acento:"#46c368",claro:"#a1dfb3",aviso:"#ffab30",tinta:"#101010"};
+var NAMES={fondo_profundo:"Fondo profundo",fondo:"Fondo",acento:"Acento",claro:"Claro",aviso:"Aviso",tinta:"Color del texto"};
 var PAL=["#46c368","#a1dfb3","#ffab30","#7ea88b","#2f9b50","#3b82c4","#c45a8a","#8a6bd1","#d1883b","#3bb5b0","#b5b53b","#d14b4b"];
 var LIM={sectores:12,noticias:10,rechazos:40,logros:40,pendientes:30,cadencia:14,texto:4000,corto:200};
 function nuevo(){return{
  nombre:"Valen",idioma:"es",tono:"directo",informe:"propio",
  voz:{nombre_completo:"",titular:"",nucleo:"",radar:{que:"",como:"",para_quien:"",para_que:""},
-  prio:["","",""],rechazos:[],s:{s1:"",s2:"",s3:"",s4:"",s5:"",s6:"",s7:""},
-  quick:{siempre:"",nunca:"",firma:"",calibracion:""},muestras:"",logros:[],pendientes:[],extra:""},
+  prio:["","",""],rechazos:[1,2,3].map(function(){return{t:"",f:"fuerte",fmt:""}}),s:{s1:"",s2:"",s3:"",s4:"",s5:"",s6:"",s7:""},
+  quick:{siempre:"",nunca:"",firma:"",calibracion:""},muestras:"",logros:[1,2,3].map(function(){return{t:"",cifra:"",fuente:"",ok:false}}),pendientes:[],extra:""},
  linkedin:{carrusel:true,metricool:false,hashtags:"",
   sectores:[1,2,3,4,5].map(function(n,i){return{id:"sector-"+n,label:["Tecnología","Infraestructura","Liderazgo","Innovación","Sostenibilidad"][i],tag:"S"+n,color:PAL[i],desc:"",noticias:5}}),
   cadencia:[{dia:"Martes",hora:"09:00",formato:""},{dia:"Jueves",hora:"09:00",formato:""}]},
- diseno:{colores:JSON.parse(JSON.stringify(DEF)),url:""}
+ diseno:{colores:JSON.parse(JSON.stringify(DEF)),url:"",tamano:16}
 }}
 var S=nuevo();
 var cur=0,sub=0;
-var TABS=[["👋","Tú"],["📄","Informe"],["🗣️","Voz"],["🔄","LinkedIn"],["🎨","Diseño"],["✅","Guardar"]];
+var TABS=[["👋","Tú"],["📄","Informe"],["🗣️","Voz"],["🔄","LinkedIn"],["🎨","Diseño"]];
 /* ---------- validación ---------- */
 function limpia(s,max){return String(s==null?"":s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,"").slice(0,max||LIM.corto)}
 function hex(c,d){return/^#[0-9a-fA-F]{6}$/.test(c)?c.toLowerCase():d}
@@ -85,79 +85,125 @@ function interruptor(lbl,sub,val,set,off){var id=nid("t");var i=el("input",{type
   return el("div",{class:"row"},[el("div",{},[el("strong",{text:lbl}),el("br"),el("small",{style:"color:var(--soft)",text:sub})]),el("label",{class:"sw"},[i,el("span")])])}
 function boton(t,f,alt,id){return el("button",{type:"button",class:"btn"+(alt?" alt":""),onclick:f,id:id||null,text:t})}
 function tarjeta(h,s,kids){return el("div",{class:"card"},[el("h2",{text:h}),s?el("p",{class:"sub",text:s}):null].concat(kids||[]))}
-function lista(arr,max,pintar,vacioTxt,nuevoFn,addTxt){
+function lista(arr,max,pintar,vacioTxt,nuevoFn,addTxt,min){min=min||0;
   var box=el("div");
-  function r(){clear(box);arr.forEach(function(it,i){var c=el("div",{class:"item"});var x=el("button",{type:"button",class:"x","aria-label":"Quitar",title:"Quitar",text:"✕",onclick:function(){arr.splice(i,1);r();salida()}});c.appendChild(x);pintar(c,it,i);box.appendChild(c)});
+  function r(){clear(box);arr.forEach(function(it,i){var c=el("div",{class:"item"});var x=el("button",{type:"button",class:"x","aria-label":"Quitar",title:"Quitar",text:"✕",onclick:function(){arr.splice(i,1);r();salida()}});if(i>=min)c.appendChild(x);pintar(c,it,i);box.appendChild(c)});
     if(!arr.length&&vacioTxt)box.appendChild(el("p",{class:"hint",text:vacioTxt}));
     var b=boton(arr.length>=max?"Máximo alcanzado":"＋ "+addTxt,function(){if(arr.length<max){arr.push(nuevoFn());r();salida()}},true);if(arr.length>=max)b.disabled=true;box.appendChild(b);
   }
   r();return box}
 /* ---------- pasos ---------- */
+function descarga(){var a=document.createElement("a");var u=URL.createObjectURL(new Blob([MD],{type:"text/markdown"}));a.href=u;a.download="mi-configuracion-radar.md";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000);sucio=false}
+function tarjetaConfig(){
+  var f=el("input",{type:"file",accept:".md,text/markdown,text/plain",id:"imp",style:"display:none","aria-label":"Elegir tu configuración descargada"});
+  f.addEventListener("change",function(){var fi=f.files&&f.files[0],st=$("impm");if(!fi)return;if(fi.size>600000){st.className="err";st.textContent="El archivo es demasiado grande.";return}
+    var r=new FileReader();r.onload=function(){var m=/```json radar-ajustes\n([\s\S]*?)\n```/.exec(String(r.result));
+      try{if(!m)throw 0;S=fusiona(nuevo(),JSON.parse(m[1]));cabecera();pintar();sucio=false;var s2=$("impm");if(s2){s2.className="ok";s2.textContent="✔ Configuración cargada."}}catch(e){st.className="err";st.textContent="No encuentro tu configuración en ese archivo. Usa uno descargado con «Descargar mi configuración»."}};
+    r.onerror=function(){st.className="err";st.textContent="No se pudo leer el archivo."};r.readAsText(fi);f.value=""});
+  var rem=el("input",{type:"checkbox",id:"rem"});var al0=almacen();rem.checked=!!al0&&al0.getItem(KEY+"-on")==="1";rem.disabled=!al0;
+  rem.addEventListener("change",function(){var al=almacen();if(!al)return;if(rem.checked){al.setItem(KEY+"-on","1");guarda()}else{al.removeItem(KEY+"-on");al.removeItem(KEY)}});
+  var kids=[el("p",{class:"sub",text:SERVIDOR?"Tus cambios se guardan solos en este ordenador. Descarga una copia para tenerla aparte o llevarla a otro sitio; cárgala para seguir donde lo dejaste.":"Descarga tu configuración y adjúntala en el chat con «aplica mi configuración»: tu asistente te enseña qué cambiaría y te pide confirmación. Cárgala aquí para seguir donde lo dejaste."}),
+    el("div",{class:"btns"},[f,boton("⬇️ Descargar mi configuración",descarga,false,"dwn"),boton("📂 Cargar mi configuración",function(){f.click()},true,"impb")]),
+    el("p",{id:"impm",role:"status","aria-live":"polite",class:"hint"})];
+  var pv=[];
+  if(!SERVIDOR)pv.push(el("label",{class:"ck"},[rem,el("span",{},[el("b",{text:"Recordar mis respuestas en este navegador"}),el("small",{text:"Apagado por defecto. Guarda una copia en este navegador para no repetir al volver. No lo actives en un ordenador compartido."})])]));
+  pv.push(boton("🗑️ Borrar lo recordado y vaciar el formulario",function(){if(!window.confirm("Se vaciará el formulario. ¿Seguro?"))return;var al=almacen();if(al){al.removeItem(KEY);al.removeItem(KEY+"-on")}S=nuevo();cur=0;sub=0;pintar();salida()},true));
+  kids.push(el("div",{class:"priv"},pv));
+  return tarjeta("📁 Tu configuración","",kids)}
 function p0(m){
   m.appendChild(tarjeta("👋 1 · ¿Cómo te llamas?","Tu asistente se llamará Radar seguido de tu nombre de pila.",[
     campo("Nombre de pila",S.nombre,function(v){S.nombre=limpia(v,40);cabecera()},{max:40,ac:"given-name",ph:"Tu nombre"}),
-    el("div",{class:"tip",style:"margin-top:14px"},[el("b",{text:"¿Ya guardaste tu configuración antes? "}),"Cárgalo y seguirás donde lo dejaste. ",
-      (function(){var f=el("input",{type:"file",accept:".md,text/markdown,text/plain",id:"imp",style:"display:none","aria-label":"Elegir tu configuración guardada"});
-        f.addEventListener("change",function(){var fi=f.files&&f.files[0],st=$("impm");if(!fi)return;if(fi.size>600000){st.className="err";st.textContent="El fichero es demasiado grande.";return}
-          var r=new FileReader();r.onload=function(){var m=/```json radar-ajustes\n([\s\S]*?)\n```/.exec(String(r.result));
-            try{if(!m)throw 0;S=fusiona(nuevo(),JSON.parse(m[1]));cabecera();pintar();sucio=false;var s2=$("impm");if(s2){s2.className="ok";s2.textContent="✔ Ajustes cargados."}}catch(e){st.className="err";st.textContent="No encuentro los datos en ese fichero. Usa un ajustes.md descargado de esta página."}};
-          r.onerror=function(){st.className="err";st.textContent="No se pudo leer el fichero."};r.readAsText(fi)});
-        return el("span",{},[f,boton("📂 Cargar mi configuración",function(){f.click()},true,"impb")])})(),
-      el("p",{id:"impm",role:"status","aria-live":"polite",class:"hint"})]),
     el("div",{class:"big",style:"margin-top:16px"},["Radar ",el("b",{id:"bn",text:nombre()})]),
     el("div",{class:"grid",style:"margin-top:6px"},[
       selector("Idioma de trabajo",[["es","Español"],["en","English"],["ca","Català"]],S.idioma,function(v){S.idioma=v}),
       selector("Tono por defecto",[["directo","Directo y cercano"],["sobrio","Sobrio y profesional"],["calido","Cálido y narrativo"]],S.tono,function(v){S.tono=v})])]));
+  m.appendChild(tarjeta("🕸️ Lo que tu radar sabe de ti","Cada punta es un apartado de «Voz». Cuanto más lo rellenas, más se parece el asistente a ti. Toca un apartado para ir a él.",[
+    el("div",{class:"ringwrap"},[el("div",{id:"ringbox"}),el("div",{style:"flex:1;min-width:230px"},[el("p",{class:"big2",id:"ringtxt"}),el("div",{class:"btns"},[boton("Completar mi voz →",function(){sub=0;go(2)},true)]),el("div",{class:"priv",text:"Privacidad: lo que escribes se queda en tu ordenador. Esta página no lo envía a ningún sitio."})])])]));
+  ring();
+  m.appendChild(tarjetaConfig());
 }
 function selector(lbl,ops,val,set){var id=nid("s");var s=el("select",{id:id});ops.forEach(function(o){var op=el("option",{value:o[0],text:o[1]});if(o[0]===val)op.selected=true;s.appendChild(op)});s.addEventListener("change",function(){set(s.value);salida()});return el("div",{},[el("label",{for:id,text:lbl}),s])}
-var INF={propio:"Se usa tu informe. Si quieres cambiarlo, pégalo en el apartado Informe.",defecto:"Se usará un informe de ejemplo. El asistente te avisará de que no es el tuyo.",pendiente:"El asistente dirá que falta tu informe y no inventará nada de tu RADAR."};
+var INF={propio:"Elige el archivo de tu informe (PDF, Word, Markdown o texto). Yo lo convierto.",defecto:"Se usará un informe de ejemplo. El asistente te avisará de que no es el tuyo.",pendiente:"El asistente dirá que falta tu informe y no inventará nada de tu RADAR."};
+var INFORME_QUIEN="";
+function b64(buf){var u=new Uint8Array(buf),s="",i,n=32768;for(i=0;i<u.length;i+=n)s+=String.fromCharCode.apply(null,u.subarray(i,i+n));return btoa(s)}
+function subirInforme(fi,st,pv){
+  var ext=(/\.([a-z0-9]+)$/i.exec(fi.name)||[,""])[1].toLowerCase();
+  pv.textContent="";pv.style.display="none";
+  if(["pdf","docx","md","markdown","txt"].indexOf(ext)<0){st.className="err";st.textContent="Formato no admitido. Sube un PDF, un documento de Word, Markdown o texto.";return}
+  if(fi.size>6000000){st.className="err";st.textContent="El archivo es demasiado grande (máximo 6 MB).";return}
+  if(!SERVIDOR){st.className="ok";st.textContent="Esta copia no puede guardar archivos por sí sola. Adjunta «"+fi.name+"» en el chat y escribe «usa este informe»: tu asistente lo convierte a Markdown.";return}
+  st.className="ok";st.textContent="Convirtiendo tu informe…";
+  var r=new FileReader();r.onerror=function(){st.className="err";st.textContent="No se pudo leer el archivo."};
+  r.onload=function(){post("/api/informe-archivo",{nombre:fi.name,datos:b64(r.result)}).then(function(x){INFORME_QUIEN="propio";st.className="ok";st.textContent="✔ "+(x.mensaje||"Informe cargado.")+" ("+x.palabras+" palabras)";pv.textContent=String(x.vista||"")+"…";pv.style.display="block"}).catch(function(e){st.className="err";st.textContent=String(e.message||e)})};
+  r.readAsArrayBuffer(fi)}
 function p1(m){
-  var tip=el("div",{class:"tip",text:INF[S.informe]});var g=el("div",{class:"grid",role:"radiogroup","aria-label":"Origen del informe"});
-  [["propio","📎","Tengo mi informe","Lo pego aquí"],["defecto","🧪","Usar el de ejemplo","El asistente avisará"],["pendiente","⏳","Aún no lo tengo","Queda pendiente, sin inventar"]].forEach(function(o){
-    var b=el("button",{type:"button",class:"opt"+(S.informe===o[0]?" on":""),role:"radio","aria-checked":S.informe===o[0]?"true":"false",onclick:function(){S.informe=o[0];[].forEach.call(g.children,function(x){x.classList.remove("on");x.setAttribute("aria-checked","false")});b.classList.add("on");b.setAttribute("aria-checked","true");tip.textContent=INF[o[0]];salida()}},[el("span",{class:"ic",text:o[1]}),el("strong",{text:o[2]}),el("small",{text:o[3]})]);g.appendChild(b)});
-  m.appendChild(tarjeta("📄 2 · Tu informe de Innero Impacto","El plugin se apoya en tu informe. Elige de dónde sale.",[g,tip]));
+  var tip=el("div",{class:"tip",text:INF[S.informe]});var g=el("div",{class:"grid",role:"radiogroup","aria-label":"Origen del informe"});var upl=el("div",{id:"upl"});
+  function pintaUpl(){clear(upl);if(S.informe!=="propio")return;
+    var f=el("input",{type:"file",id:"inf",accept:".pdf,.docx,.md,.markdown,.txt,application/pdf",style:"display:none","aria-label":"Elegir el archivo de tu informe"});
+    var st=el("p",{id:"infm",role:"status","aria-live":"polite",class:"hint"});var pv=el("pre",{id:"infv",class:"vista",style:"display:none"});
+    if(INFORME_QUIEN==="propio"){st.className="ok";st.textContent="✔ Ya hay un informe tuyo cargado. Puedes subir otro para cambiarlo."}
+    f.addEventListener("change",function(){if(f.files&&f.files[0])subirInforme(f.files[0],st,pv);f.value=""});
+    upl.appendChild(el("div",{style:"margin-top:14px"},[f,boton("📎 Elegir el archivo de mi informe",function(){f.click()},false,"infb"),st,pv]))}
+  [["propio","📎","Subir mi informe","PDF, Word o texto: lo convierto yo"],["defecto","🧪","Usar el de ejemplo","El asistente avisará"],["pendiente","⏳","Aún no lo tengo","Queda pendiente, sin inventar"]].forEach(function(o){
+    var b=el("button",{type:"button",class:"opt"+(S.informe===o[0]?" on":""),role:"radio","aria-checked":S.informe===o[0]?"true":"false",onclick:function(){S.informe=o[0];[].forEach.call(g.children,function(x){x.classList.remove("on");x.setAttribute("aria-checked","false")});b.classList.add("on");b.setAttribute("aria-checked","true");tip.textContent=INF[o[0]];pintaUpl();salida()}},[el("span",{class:"ic",text:o[1]}),el("strong",{text:o[2]}),el("small",{text:o[3]})]);g.appendChild(b)});
+  pintaUpl();
+  m.appendChild(tarjeta("📄 2 · Tu informe de Innero Impacto","El asistente se apoya en tu informe. Elige de dónde sale.",[g,tip,upl]));
 }
 var GUIA={s1:"¿Qué crees que otros de tu campo no creen? ¿Qué opinión impopular defenderías?",s2:"¿Cómo abres y cierras una pieza? ¿Qué palabras usas de más, cuáles jamás? ¿Y la puntuación?",s3:"¿Qué te chirría al leer a otros? ¿Qué contenido te parece vacío?",s4:"¿Usas humor? ¿Cómo es tu tono en serio y en confianza? ¿Cómo llevas el desacuerdo?",s5:"¿Cómo organizas las ideas? ¿Listas, encabezados, viñetas? ¿Qué estructuras repites?",s6:"¿Sobre qué nunca escribirías? ¿Qué líneas no cruzas?",s7:"¿Qué te hace desconfiar al instante de un texto?"};
-var NS={s1:"Creencias contrarias",s2:"Mecánica de escritura",s3:"Crímenes estéticos",s4:"Voz y personalidad",s5:"Estructura",s6:"Líneas rojas",s7:"Señales de alarma"};
-var SUBV=["Quién eres","Tres prioridades","Rechazos","Cómo escribes","Tarjeta y muestras","Logros","Pendientes","Otros datos"];
-function voz(){var v=S.voz,n=0,t=0;function c(x){t++;if(String(x||"").trim())n++}
-  c(v.nombre_completo);c(v.nucleo);v.prio.forEach(c);c(v.radar.que);c(v.radar.como);c(v.radar.para_quien);c(v.radar.para_que);Object.keys(v.s).forEach(function(k){c(v.s[k])});Object.keys(v.quick).forEach(function(k){c(v.quick[k])});c(v.muestras);t++;if(v.rechazos.length)n++;t++;if(v.logros.length)n++;return Math.round(n/t*100)}
+var NS={s1:"Lo que piensas distinto en tu campo",s2:"Cómo abres, cierras y puntúas",s3:"Lo que te chirría en otros textos",s4:"Tu tono: humor, seriedad y desacuerdo",s5:"Cómo organizas un texto",s6:"Líneas que no cruzas",s7:"Lo que te hace desconfiar de un texto"};
+var SUBV=["Quién eres","Tres prioridades","Rechazos","Cómo escribes","Límites y ejemplos","Logros","Otros datos"];
+function llena(a){return a.filter(function(x){return String(x||"").trim()}).length}
+function ejes(){var v=S.voz;
+  return [llena([v.nombre_completo,v.titular,v.nucleo,v.radar.que,v.radar.como,v.radar.para_quien,v.radar.para_que])/7,
+    llena(v.prio)/3,
+    Math.min(1,llena(v.rechazos.map(function(r){return r.t}))/3),
+    llena([v.s.s1,v.s.s2,v.s.s4,v.s.s5])/4,
+    llena([v.s.s3,v.s.s6,v.s.s7,v.quick.siempre,v.quick.nunca,v.quick.firma,v.quick.calibracion,v.muestras])/8,
+    Math.min(1,llena(v.logros.map(function(r){return r.t}))/3),
+    llena([v.extra])].map(function(p,i){return{n:SUBV[i],p:Math.round(p*100)}})}
+function voz(){var E=ejes();return Math.round(E.reduce(function(a,e){return a+e.p},0)/E.length)}
+function irSub(k){sub=k;pintar();var s=$("subv");if(s)window.scrollTo(0,Math.max(0,s.getBoundingClientRect().top+(window.pageYOffset||0)-70))}
 function p2(m){
-  var p=voz();
-  var anillo=el("div",{class:"ringwrap"},[
-    el("div",{id:"ringbox"}),
-    el("div",{style:"flex:1;min-width:230px"},[el("p",{class:"sub",text:"Aquí puedes aportar todo lo que el asistente necesita para escribir como tú. El anillo muestra cuánto sabe de ti. Cada campo es opcional; lo que no escribas queda como «[por completar]»."}),
-     el("div",{class:"priv",text:"Privacidad: lo que escribes se queda en tu ordenador. Esta página no lo envía a ningún sitio."})])]);
-  m.appendChild(tarjeta("🗣️ 3 · Tu voz","",[anillo]));
-  var sb=el("div",{class:"sub2",role:"tablist"});SUBV.forEach(function(t,i){sb.appendChild(el("button",{type:"button",role:"tab",class:"chip"+(sub===i?" on":""),"aria-selected":sub===i?"true":"false",onclick:function(){sub=i;pintar()},text:t}))});
-  m.appendChild(sb);ring();
+  m.appendChild(tarjeta("🗣️ 3 · Tu voz","Aquí cuentas cómo escribes y qué te importa. Cada campo es opcional: lo que no escribas queda como «[por completar]». Tu avance se ve en el gráfico de «Tú».",[
+    el("div",{class:"priv",text:"Privacidad: lo que escribes se queda en tu ordenador. Esta página no lo envía a ningún sitio."})]));
+  var sb=el("div",{class:"sub2",role:"tablist",id:"subv"});SUBV.forEach(function(t,i){sb.appendChild(el("button",{type:"button",role:"tab",class:"chip"+(sub===i?" on":""),"aria-selected":sub===i?"true":"false",onclick:function(){sub=i;pintar()},text:t}))});
+  m.appendChild(sb);
   var v=S.voz,c=el("div",{class:"card"});m.appendChild(c);
   var f=[
   function(){c.appendChild(el("h2",{text:"Quién eres"}));c.appendChild(campo("Nombre completo",v.nombre_completo,function(x){v.nombre_completo=limpia(x,80)},{max:80,ac:"name",after:ring}));c.appendChild(campo("Titular profesional",v.titular,function(x){v.titular=limpia(x,160)},{max:160,hint:"Como aparece en tu perfil de LinkedIn.",after:ring}));
     c.appendChild(campo("Tu identidad núcleo, en dos frases",v.nucleo,function(x){v.nucleo=limpia(x,600)},{area:true,rows:3,max:600,after:ring}));
-    c.appendChild(el("h3",{text:"Tu RADAR (si ya lo sabes)",style:"margin-top:18px"}));c.appendChild(el("p",{class:"hint",text:"Si lo dejas en blanco, el asistente lo extrae de tu informe y te pide confirmación."}));
+    c.appendChild(el("h3",{text:"Tu RADAR (si ya lo sabes)",style:"margin-top:18px"}));c.appendChild(el("p",{class:"hint",text:"Si lo dejas en blanco, el asistente lo saca de tu informe y te pide confirmación."}));
     [["que","QUÉ haces"],["como","CÓMO lo haces"],["para_quien","PARA QUIÉN"],["para_que","PARA QUÉ"]].forEach(function(k){c.appendChild(campo(k[1],v.radar[k[0]],function(x){v.radar[k[0]]=limpia(x,600)},{area:true,rows:2,max:600,after:ring}))})},
-  function(){c.appendChild(el("h2",{text:"Si solo recuerdas tres cosas de mí…"}));[0,1,2].forEach(function(i){c.appendChild(campo("Prioridad "+(i+1),v.prio[i],function(x){v.prio[i]=limpia(x,300)},{max:300,after:ring}))})},
-  function(){c.appendChild(el("h2",{text:"Tus rechazos"}));c.appendChild(el("p",{class:"sub",text:"Tu gusto se define por lo que rechazas. Añade frases, palabras o estructuras, con su fuerza y, si puedes, un ejemplo literal."}));
-    c.appendChild(lista(v.rechazos,LIM.rechazos,function(it0,it){it0.appendChild(campo("Qué rechazas",it.t,function(x){it.t=limpia(x,300)},{max:300}));
-      it0.appendChild(el("div",{class:"rw"},[selector("Fuerza",[["dura","REGLA DURA · nunca"],["fuerte","TENDENCIA FUERTE · 70-80%"],["ligera","PREFERENCIA LIGERA"]],it.f,function(x){it.f=x}),campo("Ejemplo literal",it.fmt,function(x){it.fmt=limpia(x,300)},{max:300,ph:"Opcional"})]))},"Aún no hay rechazos.",function(){return{t:"",f:"fuerte",fmt:""}},"Añadir un rechazo"))},
-  function(){c.appendChild(el("h2",{text:"Cómo escribes"}));["s1","s2","s4","s5"].forEach(function(k){c.appendChild(campo(NS[k],v.s[k],function(x){v.s[k]=limpia(x,LIM.texto)},{area:true,hint:GUIA[k],after:ring}))})},
-  function(){c.appendChild(el("h2",{text:"Líneas rojas y alarmas"}));["s3","s6","s7"].forEach(function(k){c.appendChild(campo(NS[k],v.s[k],function(x){v.s[k]=limpia(x,LIM.texto)},{area:true,hint:GUIA[k],after:ring}))});
-    c.appendChild(el("h3",{text:"Tarjeta rápida",style:"margin-top:18px"}));[["siempre","Siempre"],["nunca","Nunca"],["firma","Frases y estructuras de firma"],["calibracion","Calibración: 2-3 frases tuyas literales"]].forEach(function(k){c.appendChild(campo(k[1],v.quick[k[0]],function(x){v.quick[k[0]]=limpia(x,LIM.texto)},{area:true,rows:3,after:ring}))});
-    c.appendChild(campo("Textos tuyos de muestra",v.muestras,function(x){v.muestras=limpia(x,LIM.texto)},{area:true,rows:6,hint:"Pega posts o mensajes tuyos reales. Son la mejor referencia de tu voz.",after:ring}))},
-  function(){c.appendChild(el("h2",{text:"Logros y evidencias"}));c.appendChild(el("p",{class:"sub",text:"Solo lo que sea verdad. Cifras y fechas literales: el asistente nunca las redondea ni las inventa."}));
-    c.appendChild(lista(v.logros,LIM.logros,function(it0,it){it0.appendChild(campo("Logro",it.t,function(x){it.t=limpia(x,400)},{max:400}));it0.appendChild(el("div",{class:"rw"},[campo("Cifra o fecha literal",it.cifra,function(x){it.cifra=limpia(x,100)},{max:100,ph:"Opcional"}),campo("Fuente o prueba",it.fuente,function(x){it.fuente=limpia(x,200)},{ph:"Enlace, documento…"}),interruptor("Lo confirmo","Está verificado",it.ok,function(x){it.ok=x})]))},"Aún no hay logros.",function(){return{t:"",cifra:"",fuente:"",ok:false}},"Añadir un logro"))},
-  function(){c.appendChild(el("h2",{text:"Pendientes"}));c.appendChild(el("p",{class:"sub",text:"Dudas abiertas sobre ti. Un pendiente solo pasa a verificado si escribes la respuesta y marcas «Lo confirmo»."}));
-    c.appendChild(lista(v.pendientes,LIM.pendientes,function(it0,it){it0.appendChild(campo("Pregunta o duda",it.p,function(x){it.p=limpia(x,300)},{max:300}));it0.appendChild(campo("Tu respuesta",it.r,function(x){it.r=limpia(x,600)},{area:true,rows:2,max:600}));it0.appendChild(interruptor("Lo confirmo","La respuesta es verdad y está verificada",it.ok,function(x){it.ok=x}))},"Aún no hay pendientes.",function(){return{p:"",r:"",ok:false}},"Añadir un pendiente"))},
-  function(){c.appendChild(el("h2",{text:"Cualquier otro dato"}));c.appendChild(campo("Lo que el asistente debe saber y no cabe arriba",v.extra,function(x){v.extra=limpia(x,LIM.texto)},{area:true,rows:8,hint:"Contexto, límites, temas vetados, personas, proyectos… En tus palabras."}))}];
+  function(){c.appendChild(el("h2",{text:"Si solo recuerdas tres cosas de mí…"}));c.appendChild(el("p",{class:"sub",text:"Tus tres prioridades, una por campo y de la más importante a la menos."}));[0,1,2].forEach(function(i){c.appendChild(campo("Prioridad "+(i+1),v.prio[i],function(x){v.prio[i]=limpia(x,300)},{max:300,after:ring}))})},
+  function(){c.appendChild(el("h2",{text:"Tus rechazos"}));c.appendChild(el("p",{class:"sub",text:"Tu gusto se define por lo que rechazas. Escribe al menos tres: frases, palabras o estructuras que no quieres ver en un texto tuyo. Añade más si quieres."}));
+    c.appendChild(lista(v.rechazos,LIM.rechazos,function(it0,it,i){it0.appendChild(campo("Rechazo "+(i+1),it.t,function(x){it.t=limpia(x,300)},{max:300,after:ring}));
+      it0.appendChild(el("div",{class:"rw"},[selector("Fuerza",[["dura","REGLA DURA · nunca"],["fuerte","TENDENCIA FUERTE · 70-80%"],["ligera","PREFERENCIA LIGERA"]],it.f,function(x){it.f=x}),campo("Ejemplo literal",it.fmt,function(x){it.fmt=limpia(x,300)},{max:300,ph:"Opcional"})]))},"",function(){return{t:"",f:"fuerte",fmt:""}},"Añadir otro rechazo",3))},
+  function(){c.appendChild(el("h2",{text:"Cómo escribes"}));c.appendChild(el("p",{class:"sub",text:"Responde con tus palabras. Cada pregunta es opcional y no hay respuestas buenas ni malas."}));["s1","s2","s4","s5"].forEach(function(k){c.appendChild(campo(NS[k],v.s[k],function(x){v.s[k]=limpia(x,LIM.texto)},{area:true,hint:GUIA[k],after:ring}))})},
+  function(){c.appendChild(el("h2",{text:"Tus límites y ejemplos"}));c.appendChild(el("p",{class:"sub",text:"Lo que nunca harías, un resumen rápido de tu estilo y textos reales tuyos como referencia."}));["s3","s6","s7"].forEach(function(k){c.appendChild(campo(NS[k],v.s[k],function(x){v.s[k]=limpia(x,LIM.texto)},{area:true,hint:GUIA[k],after:ring}))});
+    c.appendChild(el("h3",{text:"Tu resumen rápido",style:"margin-top:18px"}));[["siempre","Lo que haces siempre"],["nunca","Lo que no haces nunca"],["firma","Frases y fórmulas tuyas"],["calibracion","Dos o tres frases tuyas, tal cual"]].forEach(function(k){c.appendChild(campo(k[1],v.quick[k[0]],function(x){v.quick[k[0]]=limpia(x,LIM.texto)},{area:true,rows:3,after:ring}))});
+    c.appendChild(campo("Textos tuyos de ejemplo",v.muestras,function(x){v.muestras=limpia(x,LIM.texto)},{area:true,rows:6,hint:"Pega posts o mensajes tuyos reales. Son la mejor referencia de tu voz.",after:ring}))},
+  function(){c.appendChild(el("h2",{text:"Logros y evidencias"}));c.appendChild(el("p",{class:"sub",text:"Solo lo que sea verdad. Escribe al menos tres, con cifras y fechas literales: el asistente nunca las redondea ni las inventa. Añade más si quieres."}));
+    c.appendChild(lista(v.logros,LIM.logros,function(it0,it,i){it0.appendChild(campo("Logro "+(i+1),it.t,function(x){it.t=limpia(x,400)},{max:400,after:ring}));it0.appendChild(el("div",{class:"rw"},[campo("Cifra o fecha literal",it.cifra,function(x){it.cifra=limpia(x,100)},{max:100,ph:"Opcional"}),campo("Fuente o prueba",it.fuente,function(x){it.fuente=limpia(x,200)},{ph:"Enlace, documento…"}),interruptor("Lo confirmo","Está verificado",it.ok,function(x){it.ok=x})]))},"",function(){return{t:"",cifra:"",fuente:"",ok:false}},"Añadir otro logro",3))},
+  function(){c.appendChild(el("h2",{text:"Otros datos"}));c.appendChild(campo("Lo que el asistente debe saber y no cabe en otro apartado",v.extra,function(x){v.extra=limpia(x,LIM.texto)},{area:true,rows:8,hint:"Texto libre: contexto, límites, temas vetados, personas, proyectos… En tus palabras.",after:ring}))}];
   f[sub]();
   m.appendChild(avanzaSub());
 }
-function avanzaSub(){return el("div",{class:"nxt"},[sub>0?boton("← "+SUBV[sub-1],function(){sub--;pintar()},true):el("span"),sub<SUBV.length-1?boton(SUBV[sub+1]+" →",function(){sub++;pintar()},true):el("span")])}
-function ring(){var b=$("ringbox");if(!b)return;var p=voz();clear(b);var ns="http://www.w3.org/2000/svg";var s=document.createElementNS(ns,"svg");s.setAttribute("viewBox","0 0 120 120");s.setAttribute("class","ring");s.setAttribute("role","img");s.setAttribute("aria-label","Voz completada al "+p+" por ciento");
-  function ci(a){var c=document.createElementNS(ns,"circle");for(var k in a)c.setAttribute(k,a[k]);return c}
-  s.appendChild(ci({cx:60,cy:60,r:50,fill:"none",stroke:"#dcebe1","stroke-width":12}));s.appendChild(ci({cx:60,cy:60,r:50,fill:"none",stroke:"#46c368","stroke-width":12,"stroke-linecap":"round","stroke-dasharray":314,"stroke-dashoffset":314-314*p/100,transform:"rotate(-90 60 60)"}));
-  var t=document.createElementNS(ns,"text");t.setAttribute("x",60);t.setAttribute("y",68);t.setAttribute("text-anchor","middle");t.setAttribute("font-size",26);t.setAttribute("fill","#0e2b15");t.textContent=p+"%";s.appendChild(t);b.appendChild(s)}
+function avanzaSub(){return el("div",{class:"nxt"},[sub>0?boton("← "+SUBV[sub-1],function(){irSub(sub-1)},true):el("span"),sub<SUBV.length-1?boton(SUBV[sub+1]+" →",function(){irSub(sub+1)},true):el("span")])}
+function ring(){var b=$("ringbox");if(!b)return;var E=ejes(),n=E.length,p=voz();clear(b);var ns="http://www.w3.org/2000/svg";
+  function sv(t,a){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);return e}
+  var cx=230,cy=150,R=95;function pt(i,k){var a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*R*k,cy+Math.sin(a)*R*k]}
+  function poli(k){return E.map(function(e,i){var q=pt(i,k(e));return q[0].toFixed(1)+","+q[1].toFixed(1)}).join(" ")}
+  var s=sv("svg",{viewBox:"0 0 460 300",class:"spider",role:"img","aria-label":"Gráfico de araña de tu voz, completada al "+p+" por ciento"});
+  [.25,.5,.75,1].forEach(function(k){s.appendChild(sv("polygon",{points:poli(function(){return k}),fill:"none",stroke:"#cfe6d6","stroke-width":1}))});
+  E.forEach(function(e,i){var q=pt(i,1);s.appendChild(sv("line",{x1:cx,y1:cy,x2:q[0].toFixed(1),y2:q[1].toFixed(1),stroke:"#cfe6d6","stroke-width":1}))});
+  s.appendChild(sv("polygon",{points:poli(function(e){return Math.max(.04,e.p/100)}),fill:"#46c368","fill-opacity":".3",stroke:"#46c368","stroke-width":2,"stroke-linejoin":"round"}));
+  E.forEach(function(e,i){var q=pt(i,Math.max(.04,e.p/100));s.appendChild(sv("circle",{cx:q[0].toFixed(1),cy:q[1].toFixed(1),r:3.5,fill:"#46c368"}));
+    var l=pt(i,1.2),co=Math.cos(-Math.PI/2+i*2*Math.PI/n);
+    var g=sv("g",{class:"lbl",tabindex:0,role:"button","aria-label":e.n+", "+e.p+" por ciento. Ir a este apartado"});
+    var t=sv("text",{x:l[0].toFixed(1),y:(l[1]+4).toFixed(1),"text-anchor":co>.3?"start":co<-.3?"end":"middle","font-size":12,fill:"#0e2b15"});
+    t.appendChild(document.createTextNode(e.n));var t2=sv("tspan",{x:l[0].toFixed(1),dy:14,"font-size":11,fill:"#587a63"});t2.textContent=e.p+"%";t.appendChild(t2);g.appendChild(t);
+    g.addEventListener("click",function(){sub=i;go(2)});g.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();sub=i;go(2)}});s.appendChild(g)});
+  b.appendChild(s);var tx=$("ringtxt");if(tx)tx.textContent="Tu radar sabe un "+p+"% de ti."}
 function flujo(){var f=$("flow");if(!f)return;clear(f);var L=S.linkedin;var tot=L.sectores.reduce(function(a,s){return a+s.noticias},0);
   [["📰","Batch diario",tot+" noticias en "+L.sectores.length+" sectores"],["👆","Tú eliges","por número","stop"],["✍️","Redactor","post"+(L.carrusel?" + carrusel":"")],["✅","Tú apruebas","borrador","stop"],["🚀",L.metricool?"Metricool":"Publicación",L.metricool?"programada":"manual"],["📈","Aprendizaje","mejora criterios"]].forEach(function(s){f.appendChild(el("div",{class:"st "+(s[3]||"")},[el("span",{class:"ic",text:s[0]}),el("b",{text:s[1]}),el("br"),s[2]]))})}
 function p3(m){
@@ -184,32 +230,37 @@ function p3(m){
   c2.appendChild(lista(L.cadencia,LIM.cadencia,function(it0,it){it0.appendChild(el("div",{class:"rw"},[selector("Día",["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"].map(function(d){return[d,d]}),it.dia,function(x){it.dia=x}),campo("Hora (HH:MM)",it.hora,function(x){it.hora=limpia(x,5)},{max:5,ph:"09:00"}),campo("Formato",it.formato,function(x){it.formato=limpia(x,60)},{max:60,ph:"Texto, carrusel…"})]))},"Sin cadencia definida.",function(){return{dia:"Martes",hora:"09:00",formato:""}},"Añadir un día"));
 }
 function p4(m){
-  var d=S.diseno;var prev=el("div",{class:"prev"},[el("div",{class:"top",id:"pt"},[el("div",{style:"font-size:1.3rem"},["Radar ",el("span",{class:"pn",text:nombre()})]),el("div",{style:"opacity:.8;font-size:.85rem",text:"Así se verá tu cabecera"})]),el("div",{class:"body",id:"pb"},[el("span",{class:"b",id:"b1",text:"Botón principal"}),el("span",{class:"b",id:"b2",text:"Acento"}),el("span",{class:"b",id:"b3",style:"color:#101010",text:"Aviso"})])]);
+  var d=S.diseno;var prev=el("div",{class:"prev"},[el("div",{class:"top",id:"pt"},[el("div",{style:"font-size:1.3rem"},["Radar ",el("span",{class:"pn",text:nombre()})]),el("div",{style:"opacity:.8;font-size:.85rem",text:"Así se verá tu cabecera"})]),el("div",{class:"body",id:"pb"},[el("span",{class:"b",id:"b1",text:"Botón principal"}),el("span",{class:"b",id:"b2",text:"Acento"}),el("span",{class:"b",id:"b3",style:"color:#101010",text:"Aviso"}),el("p",{id:"ptx",style:"margin-top:10px",text:"Así se verá un párrafo de texto con tu tamaño y color."})])]);
   var sw=el("div",{class:"swatches"});Object.keys(DEF).forEach(function(k){var i=el("input",{type:"color",value:d.colores[k],"aria-label":NAMES[k],oninput:function(){d.colores[k]=hex(i.value,DEF[k]);paint();salida()}});sw.appendChild(el("label",{},[i,NAMES[k]]))});
   var msg=el("div",{class:"err",id:"umsg",role:"status","aria-live":"polite"});
+  var tv=el("span",{id:"tamv",text:d.tamano+" px"});
+  var tr=el("input",{type:"range",min:14,max:20,step:1,value:d.tamano,id:"tam","aria-label":"Tamaño del texto",oninput:function(){var x=parseInt(tr.value,10);d.tamano=Math.min(20,Math.max(14,isNaN(x)?16:x));tv.textContent=d.tamano+" px";paint();salida()}});
   var ui=el("input",{type:"text",id:"durl",maxlength:300,placeholder:"https://sitio-que-te-gusta.com",value:d.url,inputmode:"url",autocomplete:"off",oninput:function(){var r=urlOk(ui.value);d.url=r.ok&&!r.vacio?ui.value.trim():(r.vacio?"":d.url);msg.className=r.ok?"ok":"err";msg.textContent=r.ok?(r.vacio?"":"✓ Dirección válida"):r.msg;ap.disabled=!(r.ok&&!r.vacio&&SERVIDOR);if(r.ok)salida()}});
-  var ap=boton("✨ Tomar el diseño de esta dirección",function(){var r=urlOk(ui.value);if(!r.ok||r.vacio)return;ap.disabled=true;msg.className="ok";msg.textContent="Leyendo el sitio…";post("/api/diseno",{url:ui.value.trim()}).then(function(x){msg.className="ok";msg.textContent=x.mensaje||"Hecho."}).catch(function(e){msg.className="err";msg.textContent=String(e.message||e)}).then(function(){ap.disabled=false})},false,"ap");ap.disabled=true;
-  m.appendChild(tarjeta("🎨 5 · Diseño","Elige tus colores o, más rápido, pega la dirección de un sitio público que te guste: el plugin toma sus colores, tipografías e imágenes.",[
+  var ap=boton("✨ Tomar el diseño de esta dirección",function(){var r=urlOk(ui.value);if(!r.ok||r.vacio)return;ap.disabled=true;msg.className="ok";msg.textContent="Leyendo el sitio…";post("/api/diseno",{url:ui.value.trim()}).then(function(x){msg.className="ok";msg.textContent=(x.mensaje||"Hecho.")+" Recargando con el diseño nuevo…";return guardaYa().catch(function(){}).then(function(){setTimeout(function(){sucio=false;location.reload()},1200)})}).catch(function(e){msg.className="err";msg.textContent=String(e.message||e)}).then(function(){ap.disabled=false})},false,"ap");ap.disabled=true;
+  m.appendChild(tarjeta("🎨 5 · Diseño","Elige tus colores o, más rápido, pega la dirección de un sitio público que te guste: el plugin toma sus colores, tipografías, tamaño y color del texto, y sus imágenes y fondos. Los iconos y los gráficos se tiñen con esa paleta.",[
     el("h3",{text:"Desde una dirección web",style:"margin-top:6px"}),el("label",{for:"durl",text:"Dirección pública (https)"}),ui,msg,
     el("div",{class:"btns"},[ap]),
     el("p",{class:"hint",text:SERVIDOR?"Se descarga y se lee como texto: no se ejecuta nada del sitio. Las imágenes del sitio pueden tener derechos de autor.":"Esta copia no puede descargar sitios por sí sola. La dirección queda en tu configuración y el asistente aplica el diseño cuando la guardas."}),
-    el("h3",{text:"O elige los colores a mano",style:"margin-top:20px"}),sw,prev,el("div",{class:"btns"},[boton("Volver al diseño de Innero",function(){d.colores=JSON.parse(JSON.stringify(DEF));pintar();salida()},true)]),
+    el("h3",{text:"O elige los colores a mano",style:"margin-top:20px"}),sw,el("label",{for:"tam",text:"Tamaño del texto"}),el("div",{class:"row"},[tr,tv]),prev,el("div",{class:"btns"},[boton("Volver al diseño de Innero",function(){d.colores=JSON.parse(JSON.stringify(DEF));d.tamano=16;pintar();salida()},true)]),
     el("div",{class:"tip",text:"Logotipo, iconos e imágenes de Innero: permiso de redistribución pendiente de confirmar con Innero."})]));paint();}
-function paint(){var c=S.diseno.colores;var a=$("pt");if(!a)return;a.style.background="linear-gradient(135deg,"+c.fondo_profundo+","+c.fondo+")";$("b1").style.background=c.fondo;$("b2").style.background=c.acento;$("b3").style.background=c.aviso;$("pb").style.background=c.claro+"44"}
+function paint(){var c=S.diseno.colores;var a=$("pt");if(!a)return;a.style.background="linear-gradient(135deg,"+c.fondo_profundo+","+c.fondo+")";$("b1").style.background=c.fondo;$("b2").style.background=c.acento;$("b3").style.background=c.aviso;$("pb").style.background=c.claro+"44";var pt=$("ptx");if(pt){pt.style.fontSize=S.diseno.tamano+"px";pt.style.color=c.tinta}}
 var MD="";
 function limpiaEstado(){
   var o=JSON.parse(JSON.stringify(S));o.nombre=limpia(o.nombre,40).replace(/[^\p{L}\p{N}_ .'\-]/gu,"").trim()||"Valen";
   o.linkedin.sectores.forEach(function(s){delete s.tagManual;s.color=hex(s.color,"#46c368")});
   Object.keys(DEF).forEach(function(k){o.diseno.colores[k]=hex(o.diseno.colores[k],DEF[k])});
-  var u=urlOk(o.diseno.url);o.diseno.url=u.ok&&!u.vacio?o.diseno.url.trim():"";
+  var u=urlOk(o.diseno.url);o.diseno.url=u.ok&&!u.vacio?o.diseno.url.trim():"";o.diseno.tamano=Math.min(20,Math.max(14,parseInt(o.diseno.tamano,10)||16));
   o.version_plugin=VERSION;return o}
 function md(){
   var o=limpiaEstado(),v=o.voz,L=o.linkedin;function h(x){return String(x||"").replace(/\s+/g," ").replace(/`/g,"'").trim()||"[por completar]"}
   var ss=L.sectores.map(function(s){return h(s.label)+" ("+s.noticias+")"}).join(", ");
-  var t=["# Ajustes de radar-Innero","","Versión del plugin: "+VERSION,"","## Asistente","- Nombre de pila: "+o.nombre,"- Título del sitio: Radar "+o.nombre,"- Idioma: "+o.idioma,"- Tono: "+o.tono,"","## Informe","- Origen: "+o.informe,"","## Voz","- Completado: "+voz()+"%","- Nombre completo: "+h(v.nombre_completo),"- Titular: "+h(v.titular),"- Prioridades: "+v.prio.map(h).join(" | "),"- Rechazos: "+v.rechazos.length,"- Logros: "+v.logros.length,"- Pendientes: "+v.pendientes.length,"","## LinkedIn","- Sectores ("+L.sectores.length+"): "+ss,"- Carrusel de 9 slides: "+(L.carrusel?"sí":"no"),"- Metricool: "+(L.metricool?"sí":"no"),"- Elegir noticias: obligatorio","- Aprobar borrador: obligatorio","","## Diseño","- Desde dirección web: "+(o.diseno.url||"no"),"- Colores: "+Object.keys(DEF).map(function(k){return k+" "+o.diseno.colores[k]}).join(", "),"","## Datos completos (los lee el asistente; no lo edites a mano)","","```json radar-ajustes",JSON.stringify(o,null,1).replace(/`/g,"\\u0060").replace(/</g,"\\u003c"),"```",""];
+  var t=["# Ajustes de radar-Innero","","Versión del plugin: "+VERSION,"","## Asistente","- Nombre de pila: "+o.nombre,"- Título del sitio: Radar "+o.nombre,"- Idioma: "+o.idioma,"- Tono: "+o.tono,"","## Informe","- Origen: "+o.informe,"","## Voz","- Completado: "+voz()+"%","- Nombre completo: "+h(v.nombre_completo),"- Titular: "+h(v.titular),"- Prioridades: "+v.prio.map(h).join(" | "),"- Rechazos: "+v.rechazos.length,"- Logros: "+v.logros.length,"- Pendientes: "+v.pendientes.length,"","## LinkedIn","- Sectores ("+L.sectores.length+"): "+ss,"- Carrusel de 9 slides: "+(L.carrusel?"sí":"no"),"- Metricool: "+(L.metricool?"sí":"no"),"- Elegir noticias: obligatorio","- Aprobar borrador: obligatorio","","## Diseño","- Desde dirección web: "+(o.diseno.url||"no"),"- Colores: "+Object.keys(DEF).map(function(k){return k+" "+o.diseno.colores[k]}).join(", "),"- Tamaño del texto: "+o.diseno.tamano+" px","","## Datos completos (los lee el asistente; no lo edites a mano)","","```json radar-ajustes",JSON.stringify(o,null,1).replace(/`/g,"\\u0060").replace(/</g,"\\u003c"),"```",""];
   return t.join("\n")}
-function salida(){sucio=true;ring();MD=md();var o=$("out");if(o)o.textContent=MD;guarda();var m=$("mini");if(m)m.textContent=resumen()}
-function resumen(){return "Voz "+voz()+"% · "+S.linkedin.sectores.length+" sectores · "+S.voz.rechazos.length+" rechazos · "+S.voz.logros.length+" logros"}
+var ultimoHash="",tAuto=null,SIN_CARGAR=true;
+function estadoPill(t,c){var e=$("estado");if(!e)return;e.style.display=t?"inline-block":"none";e.textContent=t;e.className="pill"+(c?" "+c:"")}
+function guardaYa(){var h=JSON.stringify(limpiaEstado());clearTimeout(tAuto);return post("/api/ajustes",{ajustes:JSON.parse(h),sin_red:true}).then(function(){ultimoHash=h;sucio=false;estadoPill("✔ Cambios guardados")})}
+function autoGuarda(){if(!SERVIDOR||SIN_CARGAR)return;if(JSON.stringify(limpiaEstado())===ultimoHash)return;clearTimeout(tAuto);estadoPill("Guardando…");tAuto=setTimeout(function(){guardaYa().catch(function(e){estadoPill("No se pudo guardar: "+String(e.message||e).slice(0,80),"err")})},1200)}
+function salida(){sucio=true;ring();MD=md();guarda();autoGuarda()}
 /* ---------- red (solo en el sitio local) ---------- */
 function post(ruta,obj){return fetch(ruta,{method:"POST",headers:{"Content-Type":"application/json","X-Radar-Token":TOKEN},body:JSON.stringify(obj),credentials:"same-origin",cache:"no-store"}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"Error");return j})})}
 /* ---------- recordar en el navegador (opcional, apagado por defecto) ---------- */
@@ -228,42 +279,28 @@ function fusiona(b,j){if(!j||typeof j!=="object")return b;
   function arr(a,n,f){return Array.isArray(a)?a.slice(0,n).filter(function(x){return x&&typeof x==="object"}).map(f):[]}
   b.voz.rechazos=arr(v.rechazos,LIM.rechazos,function(r){return{t:s(r.t,300),f:["dura","fuerte","ligera"].indexOf(r.f)>=0?r.f:"fuerte",fmt:s(r.fmt,300)}});
   b.voz.logros=arr(v.logros,LIM.logros,function(r){return{t:s(r.t,400),cifra:s(r.cifra,100),fuente:s(r.fuente,200),ok:!!r.ok}});
+  while(b.voz.rechazos.length<3)b.voz.rechazos.push({t:"",f:"fuerte",fmt:""});while(b.voz.logros.length<3)b.voz.logros.push({t:"",cifra:"",fuente:"",ok:false});
   b.voz.pendientes=arr(v.pendientes,LIM.pendientes,function(r){return{p:s(r.p,300),r:s(r.r,600),ok:!!r.ok}});
   var L=j.linkedin||{};b.linkedin.carrusel=L.carrusel!==false;b.linkedin.metricool=!!L.metricool;b.linkedin.hashtags=s(L.hashtags,200);
   if(Array.isArray(L.sectores)&&L.sectores.length){var ids={};b.linkedin.sectores=arr(L.sectores,LIM.sectores,function(r,i){var id=/^sector-\d{1,3}$/.test(r.id)&&!ids[r.id]?r.id:"sector-"+(i+1);ids[id]=1;var n=parseInt(r.noticias,10);return{id:id,label:s(r.label,40)||"Sector",tag:s(r.tag,6),color:hex(r.color,PAL[i%PAL.length]),desc:s(r.desc,200),noticias:Math.min(LIM.noticias,Math.max(1,isNaN(n)?5:n))}})}
   if(Array.isArray(L.cadencia))b.linkedin.cadencia=arr(L.cadencia,LIM.cadencia,function(r){return{dia:s(r.dia,12),hora:/^([01]\d|2[0-3]):[0-5]\d$/.test(r.hora)?r.hora:"09:00",formato:s(r.formato,60)}});
-  var d=j.diseno||{};if(d.colores)Object.keys(DEF).forEach(function(k){b.diseno.colores[k]=hex(d.colores[k],DEF[k])});var u=urlOk(d.url);b.diseno.url=u.ok&&!u.vacio?String(d.url).trim():"";
+  var d=j.diseno||{};if(d.colores)Object.keys(DEF).forEach(function(k){b.diseno.colores[k]=hex(d.colores[k],DEF[k])});var u=urlOk(d.url);b.diseno.url=u.ok&&!u.vacio?String(d.url).trim():"";b.diseno.tamano=Math.min(20,Math.max(14,parseInt(d.tamano,10)||16));
   return b}
-/* ---------- guardar ---------- */
-function p5(m){
-  var res=el("div",{class:"ok",id:"gm",role:"status","aria-live":"polite"});
-  var out=el("pre",{id:"out",tabindex:0,"aria-label":"Texto de tu configuración"});out.textContent=MD;var det=el("details",{},[el("summary",{text:"Ver el texto de tu configuración (para copiar y pegar)"}),out]);
-  var bt=[];
-  if(SERVIDOR)bt.push(boton("💾 Guardar mi configuración",function(){res.className="ok";res.textContent="Guardando…";post("/api/ajustes",{ajustes:limpiaEstado()}).then(function(x){res.className="ok";sucio=false;res.textContent=x.mensaje||"Guardado."}).catch(function(e){res.className="err";res.textContent=String(e.message||e)})},false,"gd"));
-  bt.push(boton("📋 Copiar",function(){var t=MD;function ok(){res.className="ok";res.textContent="✔ Copiado. Pégalo en el chat con «aplica estos ajustes»."}function fb(){var r=document.createRange();r.selectNodeContents(out);var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand("copy");ok()}catch(e){res.className="err";res.textContent="Selecciona el texto y cópialo a mano."}}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb()},!SERVIDOR));
-  bt.push(boton("⬇️ Descargar mi configuración",function(){var a=document.createElement("a");var u=URL.createObjectURL(new Blob([MD],{type:"text/markdown"}));a.href=u;a.download="mi-configuracion-radar.md";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000)},true));
-  var rem=el("input",{type:"checkbox",id:"rem"});var a=almacen();rem.checked=!!a&&a.getItem(KEY+"-on")==="1";rem.disabled=!a;
-  rem.addEventListener("change",function(){var al=almacen();if(!al)return;if(rem.checked){al.setItem(KEY+"-on","1");guarda()}else{al.removeItem(KEY+"-on");al.removeItem(KEY)}});
-  m.appendChild(tarjeta("✅ 6 · Listo: tu configuración","Esto es lo que recordará tu asistente. "+(SERVIDOR?"Pulsa «Guardar» y listo.":"Cópiala o descárgala."),[el("p",{id:"mini",class:"hint",text:resumen()}),det,el("div",{class:"btns"},bt),res,
-    el("div",{class:"tip"},[el("b",{text:"Cómo se aplica. "}),SERVIDOR?"«Guardar» aplica al momento tus sectores, tu voz y tu diseño.":"Pega el texto en el chat con «aplica mi configuración»: el asistente te enseña qué cambiaría y te pide confirmación antes de guardar nada."]),
-    el("div",{class:"priv"},[el("label",{class:"ck"},[rem,el("span",{},[el("b",{text:"Recordar mis respuestas en este navegador"}),el("small",{text:"Apagado por defecto. Guarda una copia en este navegador para no repetir al volver. Tus datos personales quedan en este equipo: no lo actives en un ordenador compartido."})])]),
-      boton("🗑️ Borrar lo recordado y vaciar el formulario",function(){var al=almacen();if(al){al.removeItem(KEY);al.removeItem(KEY+"-on")}S=nuevo();cur=0;sub=0;pintar();salida()},true)])]));
-}
 /* ---------- shell ---------- */
 function nombre(){return S.nombre.trim()||"Valen"}
 function cabecera(){$("hn").textContent="Radar "+nombre();[].forEach.call(document.querySelectorAll(".nm,.pn"),function(n){n.textContent=nombre()});var b=$("bn");if(b)b.textContent=nombre();salida()}
 function go(i){cur=i;pintar();window.scrollTo(0,0);var h=document.querySelector("#main h2");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}}
-function pintar(){var m=$("main");clear(m);[p0,p1,p2,p3,p4,p5][cur](m);
+function pintar(){var m=$("main");var y=window.pageYOffset||0;m.style.minHeight=m.offsetHeight+"px";clear(m);[p0,p1,p2,p3,p4][cur](m);
   if(cur!==2||sub===SUBV.length-1){m.appendChild(el("div",{class:"nxt"},[cur>0?boton("← "+TABS[cur-1][1],function(){go(cur-1)},true):el("span"),cur<TABS.length-1?boton(TABS[cur+1][1]+" →",function(){go(cur+1)}):el("span")]))}
   [].forEach.call($("nav").children,function(b,k){b.classList.toggle("on",k===cur);b.setAttribute("aria-current",k===cur?"step":"false")});
-  var pc=Math.round(cur/(TABS.length-1)*100);$("bar").style.width=pc+"%";$("pbar").setAttribute("aria-valuenow",pc);salida()}
+  var pc=Math.round(cur/(TABS.length-1)*100);$("bar").style.width=pc+"%";$("pbar").setAttribute("aria-valuenow",pc);window.scrollTo(0,y);requestAnimationFrame(function(){m.style.minHeight=""});salida()}
 TABS.forEach(function(t,i){$("nav").appendChild(el("button",{type:"button",onclick:function(){go(i)}},[el("span",{class:"n",text:t[0]}),t[1]]))});
 [].forEach.call(document.querySelectorAll(".site a"),function(a){if(a.dataset.p==="configuracion")a.classList.add("on")});
 function arranque(){
   carga();
   if(SERVIDOR){var m=$("modo");if(m)m.textContent="Sitio local · versión "+VERSION;
-    fetch("/api/ajustes",{headers:{"X-Radar-Token":TOKEN},cache:"no-store",credentials:"same-origin"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.ajustes){S=fusiona(nuevo(),j.ajustes)}}).catch(function(){}).then(function(){cabecera();go(parseInt(location.hash.slice(1),10)||0)});return}
-  cabecera();go(Math.min(5,Math.max(0,parseInt(location.hash.slice(1),10)||0)))}
+    fetch("/api/ajustes",{headers:{"X-Radar-Token":TOKEN},cache:"no-store",credentials:"same-origin"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){INFORME_QUIEN=j.informe||"";if(j.ajustes)S=fusiona(nuevo(),j.ajustes)}}).catch(function(){}).then(function(){cabecera();go(Math.min(4,Math.max(0,parseInt(location.hash.slice(1),10)||0)));ultimoHash=JSON.stringify(limpiaEstado());SIN_CARGAR=false;sucio=false});return}
+  cabecera();go(Math.min(4,Math.max(0,parseInt(location.hash.slice(1),10)||0)))}
 window.addEventListener("beforeunload",function(e){if(sucio&&cur>0){e.preventDefault();e.returnValue=""}});
 arranque();sucio=false;
 })();

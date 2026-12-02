@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.2.0 · 2026-12-02 (correcciones de diseño del sitio de configuración)
+- **Pestaña «Tú»:** nuevo gráfico de araña (radar) con los siete apartados de tu voz, cada uno clicable. Aquí están ahora «Descargar mi configuración» y «Cargar mi configuración». Desaparece la pestaña Guardar: los cambios se guardan solos (indicador «Cambios guardados»).
+- **Informe:** ya no se pega texto. Se elige un archivo (PDF, Word o texto) y se convierte a Markdown en tu ordenador, sin programas externos (límite 6 MB). Los PDF escaneados (solo imagen) no se pueden leer: se avisa y se pide exportar a Word o texto.
+- **Voz:** campos homogéneos (Prioridad 1, 2, 3), al menos tres Rechazos y tres Logros con opción de añadir más, títulos más claros en «Cómo escribes», apartado renombrado «Límites y ejemplos», sin Pendientes (los datos y archivos de pendientes se conservan), «Otros datos» en texto libre. La página ya no salta arriba al pulsar botones.
+- **Diseño desde una dirección web:** además de la paleta toma tipografías, tamaño y color del texto, imágenes y fondos. Los iconos y gráficos se tiñen con la paleta (no se sustituyen por los del sitio). Nuevo control de tamaño del texto (14 a 20).
+- Nueva ruta local de subida de informe: exige el token y el origen del propio sitio, limita tamaños y no ejecuta programas.
+- Pruebas ampliadas en `probar_experiencia.py`.
+
 ## 1.1.1 · 2026-12-02 (icono y catálogo para instalar desde GitHub)
 - **Catálogo de plugins.** Nuevo `.agents/plugins/marketplace.json`: el repo se presenta a ChatGPT/Codex como catálogo con un solo plugin (`radar-innero`, ruta `./`), de modo que al instalarlo desde la URL de GitHub se lee el manifiesto con su icono de Innero (`assets/icon.png`, `assets/logo.png`) en vez de la bombilla por defecto. Causa probable, no verificada en ChatGPT real.
 - Sin cambios en skills, sitio ni datos.
