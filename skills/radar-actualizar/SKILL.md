@@ -1,6 +1,6 @@
 ---
 name: radar-actualizar
-description: Actualiza la identidad profesional sintética de la persona usuaria (identidad.md, logros.md, perfil-de-voz.md y pendientes.md) cuando trae material nuevo: un texto, una transcripción, un post, una novedad, un feedback. Propone cambios exactos; con su visto bueno, genera el fichero md completo actualizado para que la persona usuaria lo guarde y lo resuba al plugin.
+description: Actualiza la identidad profesional sintética de la persona usuaria (identidad.md, logros.md, perfil-de-voz.md y pendientes.md) cuando trae material nuevo o pide «completar mi voz»: un texto, una transcripción, un post, una novedad, un feedback. Propone cambios exactos; con su visto bueno, genera el fichero md completo actualizado para que la persona usuaria lo guarde y lo resuba al plugin.
 ---
 
 # radar-actualizar
@@ -13,7 +13,7 @@ description: Actualiza la identidad profesional sintética de la persona usuaria
 - Resultado que gane con ser visual: usa /visualize. En respuestas largas, pregunta con AskUserQuestion si quiere una versión visualmente mejorada (con /visualize, o una página visual si no existe).
 - Con terminal (Claude Code, Codex) y el sitio sin arrancar: `python3 pipeline/scripts/arrancar_sitio.py`, sin mencionar comandos. Solo mientras trabaja: nada de servicios ni arranque con el equipo.
 
-> Informe por defecto: si `references/informe-innero-impacto.md` empieza con «INFORME POR DEFECTO», no es el informe de la persona usuaria. Dilo la primera vez ("estoy usando un informe de ejemplo; carga el tuyo en tu sitio de configuración, apartado Informe") y no lo trates como suyo.
+> Informe por defecto: si `references/informe-innero-impacto.md` empieza con «INFORME POR DEFECTO», no es el informe de la persona usuaria. Dilo la primera vez ("estoy usando un informe de ejemplo; carga el tuyo en tu sitio de configuración, pestaña Tú") y no lo trates como suyo.
 
 Mantiene al día `identidad.md`, `logros.md`, `perfil-de-voz.md` y `pendientes.md` en el flujo del asistente (ChatGPT o Claude). Todo en español de España.
 
@@ -27,6 +27,16 @@ Cuando la persona pegue o adjunte la configuración que copió de su sitio (inte
 2. Enséñale qué cambiaría (internamente: guarda el fichero en `datos/00-ajustes/ajustes.md` y ejecuta `python3 pipeline/scripts/aplicar_ajustes.py --comprobar`). Resume en lenguaje llano: sectores (cuántos y cuáles, con sus noticias por día), voz, logros, pendientes y diseño (si hay dirección web, di cuál).
 3. Pídele el sí con AskUserQuestion (aplicar / revisar antes / no aplicar). Con su sí explícito, ejecuta `python3 pipeline/scripts/aplicar_ajustes.py`. Si hay una dirección web de diseño, solo se descarga con ese comando (nunca por tu cuenta). Lo que sobrescribe queda en `datos/00-ajustes/copias/`.
 4. Informa de lo escrito y de lo que no se pudo (por ejemplo, un sitio de diseño inaccesible). Los logros y pendientes sin «Lo confirmo» quedan como [por confirmar].
+
+## Completar mi voz desde el informe
+
+Cuando la persona diga «completa mi voz», «completar mi voz» o «completa mi voz con mi informe»:
+
+1. **Sin informe suyo, pídelo.** Mira si `references/informe-innero-impacto.md` es el de la persona (no empieza con «INFORME POR DEFECTO» ni es la plantilla vacía). Si no lo es, no inventes nada: pregúntale con AskUserQuestion («cargarlo en tu sitio de configuración, pestaña Tú» / «adjuntarlo aquí en el chat» / «ahora no») y espera. Si lo adjunta, conviértelo a texto con `python3 pipeline/scripts/convertir_informe.py` y cárgalo con `configurar_informe.py` sin hablar de ficheros.
+2. **Con informe suyo, deduce solo lo que el informe dice.** Para cada apartado de la voz (quién eres, tres prioridades, rechazos, cómo escribes, límites y ejemplos, logros) propón texto escrito con sus palabras o con una cita corta del informe. Si el informe no lo dice, déjalo en blanco: nada de rellenar por parecer razonable. Mínimo que debes intentar llenar: quién eres, prioridades, rechazos, cómo escribes y límites y ejemplos; si no hay base en el informe, di cuáles quedan vacíos y por qué.
+3. **Enséñale la propuesta por apartados**, cada punto con la frase del informe de donde sale, y pide el sí con AskUserQuestion (usar todo / revisar apartado por apartado / no usar). Dile claramente que es una primera versión que cambiará en la pestaña Voz.
+4. **Con su sí**, guarda la propuesta en un archivo temporal con la forma de `voz` de la configuración (campos `nombre_completo`, `titular`, `nucleo`, `radar`, `prio`, `rechazos` con `t`, `f` y `fmt`, `s`, `quick`, `muestras`, `logros` con `t`, `cifra` y `fuente`, `extra`) y ejecuta `python3 pipeline/scripts/aplicar_ajustes.py --voz-desde-informe ese-archivo`. Eso solo rellena lo vacío, no pisa nada que la persona haya escrito, deja los logros por confirmar y marca la voz como «primera versión sacada de tu informe». Si no puedes ejecutar (ChatGPT en la nube), dale el texto por apartados para que lo pegue en su sitio de configuración.
+5. Cierra diciendo qué has rellenado y qué no, y pregunta con AskUserQuestion qué quiere hacer ahora (revisar la voz en su sitio de configuración, completar lo que falta contándotelo, o seguir).
 
 ## Cuándo usarla
 

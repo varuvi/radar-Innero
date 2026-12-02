@@ -93,9 +93,10 @@ def validar(raw):
         raise AjustesError("El bloque de datos no es un objeto JSON.")
     v = raw.get("voz") if isinstance(raw.get("voz"), dict) else {}
     out = {"version_plugin": _linea(raw.get("version_plugin"), 20),
-           "nombre": re.sub(r"[^\w .'\-]", "", _linea(raw.get("nombre"), 40), flags=re.U).strip() or "Valen",
+           "nombre": re.sub(r"[^\w .'\-]", "", _linea(raw.get("nombre"), 40), flags=re.U).strip(),
            "idioma": raw.get("idioma") if raw.get("idioma") in ("es", "en", "ca") else "es",
            "tono": raw.get("tono") if raw.get("tono") in ("directo", "sobrio", "calido") else "directo",
+           "voz_origen": "informe" if raw.get("voz_origen") == "informe" else "",
            "informe": raw.get("informe") if raw.get("informe") in ("propio", "defecto", "pendiente") else "propio"}
     rad = v.get("radar") if isinstance(v.get("radar"), dict) else {}
     pr = v.get("prio") if isinstance(v.get("prio"), list) else []
@@ -178,8 +179,8 @@ def md_ajustes(a, version):
     v, L = a["voz"], a["linkedin"]
     j = json.dumps(a, ensure_ascii=False, indent=1).replace("`", "\\u0060").replace("<", "\\u003c")
     t = ["# Ajustes de radar-Innero", "", f"Versión del plugin: {version}", "", "## Asistente",
-         f"- Nombre de pila: {a['nombre']}", f"- Título del sitio: Radar {a['nombre']}", f"- Idioma: {a['idioma']}", f"- Tono: {a['tono']}", "",
-         "## Informe", f"- Origen: {a['informe']}", "", "## Voz", f"- Nombre completo: {_v(v['nombre_completo'])}", f"- Titular: {_v(v['titular'])}",
+         f"- Nombre de pila: {a['nombre']}", f"- Título del sitio: {('Radar ' + a['nombre']).strip()}", f"- Idioma: {a['idioma']}", f"- Tono: {a['tono']}", "",
+         "## Informe", f"- Origen: {a['informe']}", "", "## Voz", "- Origen: " + ("primera versión sacada del informe (sin revisar)" if a.get("voz_origen") == "informe" else "escrita por la persona"), f"- Nombre completo: {_v(v['nombre_completo'])}", f"- Titular: {_v(v['titular'])}",
          f"- Rechazos: {sum(1 for r in v['rechazos'] if r['t'].strip())}", f"- Logros: {sum(1 for r in v['logros'] if r['t'].strip())}", f"- Pendientes: {sum(1 for r in v['pendientes'] if r['p'].strip())}", "", "## LinkedIn",
          "- Sectores (%d): %s" % (len(L["sectores"]), ", ".join(f"{s['label']} ({s['noticias']})" for s in L["sectores"])),
          f"- Carrusel de 9 slides: {'sí' if L['carrusel'] else 'no'}", f"- Metricool: {'sí' if L['metricool'] else 'no'}",
@@ -417,7 +418,56 @@ def _diseno(raiz, d, red, log):
     return out
 
 
+def fusionar_voz(actual, propuesta):
+    """Mezcla una propuesta de voz sacada del informe con lo que ya hay. Nunca pisa lo que la persona escribió:
+    solo rellena campos vacíos y añade rechazos y logros nuevos. Marca la voz como primera versión del informe."""
+    base = validar(actual if isinstance(actual, dict) else {})
+    prop = validar({"voz": propuesta if isinstance(propuesta, dict) else {}})["voz"]
+    v = base["voz"]
+    for x in prop["logros"]:
+        x["ok"] = False  # lo sacado de un informe queda por confirmar hasta que la persona lo confirme
+    for k in ("nombre_completo", "titular", "nucleo", "muestras", "extra"):
+        if not v[k].strip() and prop[k].strip():
+            v[k] = prop[k]
+    for k in v["radar"]:
+        if not v["radar"][k].strip():
+            v["radar"][k] = prop["radar"][k]
+    for i in range(3):
+        if not v["prio"][i].strip():
+            v["prio"][i] = prop["prio"][i]
+    for k in v["s"]:
+        if not v["s"][k].strip():
+            v["s"][k] = prop["s"][k]
+    for k in v["quick"]:
+        if not v["quick"][k].strip():
+            v["quick"][k] = prop["quick"][k]
+    for campo, clave, tope in (("rechazos", "t", LIM["rechazos"]), ("logros", "t", LIM["logros"])):
+        previos = {x[clave].strip().lower() for x in v[campo] if x[clave].strip()}
+        nuevos = [x for x in prop[campo] if x[clave].strip() and x[clave].strip().lower() not in previos]
+        lista = v[campo]
+        for x in nuevos:
+            hueco = next((i for i, y in enumerate(lista) if not y[clave].strip()), None)
+            if hueco is not None:
+                lista[hueco] = x
+            elif len(lista) < tope:
+                lista.append(x)
+    base["voz_origen"] = "informe"
+    return base
+
+
 def main():
+    if "--voz-desde-informe" in sys.argv:
+        try:
+            ruta_p = Path(sys.argv[sys.argv.index("--voz-desde-informe") + 1])
+            if not ruta_p.is_file() or ruta_p.stat().st_size > 200_000:
+                sys.exit("No encuentro la propuesta de voz (o es demasiado grande).")
+            prop = json.loads(ruta_p.read_text(encoding="utf-8"))
+            nuevo = fusionar_voz(leer_actual(ROOT), prop)
+            res = aplicar(ROOT, nuevo, red=False, simular="--comprobar" in sys.argv)
+        except (AjustesError, ValueError) as e:
+            sys.exit(f"No se aplicó nada: {e}")
+        print("\n".join(res) if res else "Sin cambios.")
+        return
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
     ruta = Path(a[0]) if a else ROOT / "datos" / "00-ajustes" / "ajustes.md"
     if not ruta.is_file() or ruta.stat().st_size > 400_000:

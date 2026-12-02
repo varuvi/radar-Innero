@@ -38,12 +38,12 @@ def build(root, vacio=False, token=None):
     tpl = dis.aplicar_plantilla((HERE / "panel-linkedin.template.html").read_text(encoding="utf-8"), dis.cargar())
     js = (HERE / "panel-linkedin.panel.js.txt").read_text(encoding="utf-8")
     if vacio:
-        news, drafts, nombre = {}, [], "Valen"
+        news, drafts, nombre = {}, [], ""
         cfg = json.loads((ROOT / "pipeline" / "sample-data" / "sectores.json.example").read_text(encoding="utf-8")) if (ROOT / "pipeline" / "sample-data" / "sectores.json.example").is_file() else {"sectores": []}
     else:
         news = rc.load_news(root)
         drafts = [{k: v for k, v in d.items() if k != "_path"} for d in rc.load_drafts(root)]
-        nombre = rc.safe_name(rc.read_nombre(root)) or "Valen"
+        nombre = rc.safe_name(rc.read_nombre(root))
         cfg = rc.load_sectors(root) or {"sectores": []}
     # Sustitución en una sola pasada: el contenido insertado nunca se vuelve a analizar como marcador.
     js = js.replace('"__NOMBRE__"', js_json(nombre)).replace('"__RADAR_TOKEN__"', js_json(token or ""))

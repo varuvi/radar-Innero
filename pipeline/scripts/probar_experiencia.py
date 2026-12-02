@@ -135,6 +135,20 @@ try:
             ok(c in (200, 400), "tamaño fuera de rango rompe el servidor")
             c, b = http(url + "api/ajustes", "GET", None, cab)
             ok(c == 200 and '"informe"' in b, "ajustes no informa del informe")
+        # 1.3.0: icono de pestaña, voz desde el informe sin pisar lo escrito, nombre vacío al empezar
+        for pg in ("", "configuracion.html", "noticias.html", "pipeline.html"):
+            c, b = http(url + pg)
+            ok(c == 200 and 'rel="icon"' in b, "la página %r no lleva icono de pestaña" % pg)
+        c, b = http(url + "favicon.ico")
+        ok(c == 200 and len(b) > 100, "no sirve el icono de pestaña")
+        sys.path.insert(0, str(HERE))
+        import aplicar_ajustes as _aj
+        base = _aj.validar({"voz": {"prio": ["Mi prioridad", "", ""], "logros": [{"t": "Mío", "ok": True}]}})
+        fus = _aj.fusionar_voz(base, {"prio": ["Otra", "Segunda"], "logros": [{"t": "Del informe", "ok": True}], "rechazos": [{"t": "Humo"}]})
+        ok(fus["voz"]["prio"][0] == "Mi prioridad" and fus["voz"]["prio"][1] == "Segunda", "la voz del informe pisa lo escrito")
+        ok(fus["voz_origen"] == "informe", "no marca la voz como primera versión")
+        ok(fus["voz"]["logros"][0]["ok"] is True and any(x["t"] == "Del informe" and x["ok"] is False for x in fus["voz"]["logros"]), "logros del informe mal marcados")
+        ok(_aj.validar({})["nombre"] == "", "el nombre no empieza vacío")
         pl = (ROOT / "pipeline" / "scripts" / "sitio" / "configuracion.tpl.html").read_text(encoding="utf-8")
         vis = re.sub(r"<script>.*?</script>", "", pl, flags=re.S)
         for pat in ["ajustes.md", "datos/", "pipeline/", "python3", "servidor_config", ".py"]:

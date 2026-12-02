@@ -1,6 +1,6 @@
 {
   "name": "radar-innero",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Identidad profesional sintética a partir de tu informe de Innero Impacto (método RADAR): escribe con tu voz, te aconseja, mantiene tus ficheros al día y mueve tu pipeline de LinkedIn de la noticia al post, siempre con tu aprobación.",
   "author": {
     "name": "Valentin Ruiz",

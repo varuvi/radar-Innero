@@ -93,13 +93,17 @@ class H(http.server.BaseHTTPRequestHandler):
         import construir_sitio as cs
         html = "text/html; charset=utf-8"
         if ruta in ("/", "/index.html"):
-            return self._enviar(200, cs.index(ROOT), html)
+            return self._enviar(200, cs.con_icono(cs.index(ROOT)), html)
         if ruta == "/configuracion.html":
-            return self._enviar(200, cs.configuracion(ROOT, fuentes=True, token=TOKEN), html)
+            return self._enviar(200, cs.con_icono(cs.configuracion(ROOT, fuentes=True, token=TOKEN)), html)
         if ruta == "/noticias.html":
-            return self._enviar(200, cs.noticias(ROOT, token=TOKEN), html)
+            return self._enviar(200, cs.con_icono(cs.noticias(ROOT, token=TOKEN)), html)
         if ruta == "/pipeline.html":
-            return self._enviar(200, cs.pipeline(ROOT), html)
+            return self._enviar(200, cs.con_icono(cs.pipeline(ROOT)), html)
+        if ruta == "/favicon.ico":
+            import base64
+            f = Path(__file__).parent / "sitio" / "favicon.png"
+            return self._enviar(200, f.read_bytes(), "image/png") if f.is_file() else self._json(404, {"error": "No existe."})
         if ruta == "/api/ajustes":
             if not secrets.compare_digest(self.headers.get("X-Radar-Token", ""), TOKEN):
                 return self._json(403, {"error": "Falta el token de esta sesión: recarga la página."})

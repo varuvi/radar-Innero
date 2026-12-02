@@ -85,8 +85,8 @@ def read_nombre(root):
     if p.is_file():
         m = re.search(r"^\s*-?\s*\**Nombre de pila\**\s*:\s*(.+?)\s*$", p.read_text(encoding="utf-8"), re.M | re.I)
         if m and m.group(1).strip() and "[por completar]" not in m.group(1):
-            return safe_name(m.group(1)) or "Valen"
-    return "Valen"
+            return safe_name(m.group(1))
+    return ""
 
 
 def read_version(root):
@@ -99,7 +99,7 @@ def read_version(root):
 
 
 def titulo(root):
-    return "Radar " + read_nombre(root)
+    return ("Radar " + read_nombre(root)).strip()
 
 
 def load_sectors(root):

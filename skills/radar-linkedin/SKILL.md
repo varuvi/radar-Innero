@@ -13,7 +13,7 @@ description: Pipeline completo de LinkedIn del profesional que aporta el informe
 - Resultado que gane con ser visual: usa /visualize. En respuestas largas, pregunta con AskUserQuestion si quiere una versión visualmente mejorada (con /visualize, o una página visual si no existe).
 - Con terminal (Claude Code, Codex) y el sitio sin arrancar: `python3 pipeline/scripts/arrancar_sitio.py`, sin mencionar comandos. Solo mientras trabaja: nada de servicios ni arranque con el equipo.
 
-> Informe por defecto: si `references/informe-innero-impacto.md` empieza con «INFORME POR DEFECTO», no es el informe de la persona usuaria. Dilo la primera vez ("estoy usando un informe de ejemplo; carga el tuyo en tu sitio de configuración, apartado Informe") y no lo trates como suyo.
+> Informe por defecto: si `references/informe-innero-impacto.md` empieza con «INFORME POR DEFECTO», no es el informe de la persona usuaria. Dilo la primera vez ("estoy usando un informe de ejemplo; carga el tuyo en tu sitio de configuración, pestaña Tú") y no lo trates como suyo.
 
 Coordina el pipeline de LinkedIn de principio a fin, con dos paradas obligatorias del profesional: elegir las noticias y aprobar el borrador. Todo en español de España. Nada se publica ni se programa sin su OK explícito.
 

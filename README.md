@@ -89,7 +89,7 @@ Pasos: `git init && git add . && git commit -m "radar-Innero <versión>"`, crea 
 
 El plugin trabaja con el informe de Innero Impacto de quien lo instala. Si no has cargado el tuyo, usa `defecto/informe-innero-impacto.md` y las skills te avisan de que no es el tuyo.
 
-- Carga el tuyo desde el panel (sección Informe) o con `python3 pipeline/scripts/configurar_informe.py tu-informe.md`. Se guarda en `datos/05-fuentes/` y se copia a las `references/` de las skills.
+- Carga el tuyo desde el panel (pestaña Tú) o con `python3 pipeline/scripts/configurar_informe.py tu-informe.md`. Se guarda en `datos/05-fuentes/` y se copia a las `references/` de las skills.
 - `python3 pipeline/scripts/configurar_informe.py --defecto` vuelve al de por defecto; `--estado` dice cuál se usa.
 
 ## Sistema de diseño (carpeta aparte)

@@ -13,7 +13,7 @@ description: Redacta borradores de LinkedIn (post de 800-1500 caracteres y carru
 - Resultado que gane con ser visual: usa /visualize. En respuestas largas, pregunta con AskUserQuestion si quiere una versión visualmente mejorada (con /visualize, o una página visual si no existe).
 - Con terminal (Claude Code, Codex) y el sitio sin arrancar: `python3 pipeline/scripts/arrancar_sitio.py`, sin mencionar comandos. Solo mientras trabaja: nada de servicios ni arranque con el equipo.
 
-> Informe por defecto: si `references/informe-innero-impacto.md` empieza con «INFORME POR DEFECTO», no es el informe de la persona usuaria. Dilo la primera vez ("estoy usando un informe de ejemplo; carga el tuyo en tu sitio de configuración, apartado Informe") y no lo trates como suyo.
+> Informe por defecto: si `references/informe-innero-impacto.md` empieza con «INFORME POR DEFECTO», no es el informe de la persona usuaria. Dilo la primera vez ("estoy usando un informe de ejemplo; carga el tuyo en tu sitio de configuración, pestaña Tú") y no lo trates como suyo.
 
 Adaptación de la skill `linkedin-pipeline-redactor` del repositorio linkedin-pipeline, de Alfonso Sainz de Baranda (Growth4U), licencia MIT. Se mantienen su estructura, su lógica y sus recomendaciones; cambian el entorno (ChatGPT o Claude, en lugar del Cowork original: AskUserQuestion en ambos, sin montajes de Cowork) y la identidad (todo sale de los ficheros del profesional y de su informe Innero).
 

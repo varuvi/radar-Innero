@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.3.0 · 2026-12-02 (Tú lo reúne todo, voz desde el informe, icono)
+- **Tú:** nombre de pila, idioma y tono directamente, sin título ni cartel «Radar + nombre». Al empezar todo está a cero (el nombre también: ya no hay ninguno por defecto). Debajo, el gráfico de araña con su porcentaje y el estado del informe: aquí se carga el informe, o se pulsa «Completar mi voz a mano». La pestaña Informe desaparece (quedan Tú, Voz, LinkedIn y Diseño).
+- **Voz desde el informe:** al decir «completa mi voz con mi informe», el asistente pide el informe si falta y, si está, propone una primera versión de quién eres, prioridades, rechazos, cómo escribes, límites y ejemplos y logros, solo con lo que el informe dice y con la frase de origen. Con tu sí, se guarda sin pisar lo que ya escribiste, los logros quedan por confirmar y el sitio avisa «Primera versión sacada de tu informe: revísala y cámbiala». Nada de contenido personal viaja en GitHub: la voz sale del informe de quien instala.
+- **Icono de pestaña** en las cuatro páginas del sitio (incrustado, sin cargar nada externo).
+- Pruebas ampliadas.
+
 ## 1.2.0 · 2026-12-02 (correcciones de diseño del sitio de configuración)
 - **Pestaña «Tú»:** nuevo gráfico de araña (radar) con los siete apartados de tu voz, cada uno clicable. Aquí están ahora «Descargar mi configuración» y «Cargar mi configuración». Desaparece la pestaña Guardar: los cambios se guardan solos (indicador «Cambios guardados»).
 - **Informe:** ya no se pega texto. Se elige un archivo (PDF, Word o texto) y se convierte a Markdown en tu ordenador, sin programas externos (límite 6 MB). Los PDF escaneados (solo imagen) no se pueden leer: se avisa y se pide exportar a Word o texto.

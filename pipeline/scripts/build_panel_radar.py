@@ -30,7 +30,7 @@ def build(token=""):
     tpl = (HERE / "panel-radar.template.html").read_text(encoding="utf-8")
     d = dis.cargar()
     try:
-        nombre = rc.safe_name(rc.read_nombre(ROOT)) or "Valen"
+        nombre = rc.safe_name(rc.read_nombre(ROOT))
     except Exception:
         nombre = "Valen"
     meta = d["meta"]

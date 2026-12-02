@@ -32,6 +32,20 @@ TPL = HERE / "sitio"
 PAGINAS = ("index", "configuracion", "noticias", "pipeline")
 
 
+def _icono():
+    """Icono de pestaña como imagen incrustada (los sitios no cargan nada externo)."""
+    import base64
+    f = TPL / "favicon.png"
+    d = base64.b64encode(f.read_bytes()).decode() if f.is_file() else ""
+    return f'<link rel="icon" type="image/png" href="data:image/png;base64,{d}">' if d else ""
+
+
+def con_icono(h):
+    if 'rel="icon"' in h:
+        return h
+    return h.replace("</head>", _icono() + "</head>", 1) if "</head>" in h else h
+
+
 def e(s):
     return html.escape(str(s if s is not None else ""), quote=True)
 
@@ -82,7 +96,7 @@ def index(root, vacio=False, fuentes=True):
     d = dis.cargar()
     version = rc.read_version(root)
     cfg, news, drafts = _estado(root, vacio)
-    nombre = "Valen" if vacio else (rc.safe_name(rc.read_nombre(root)) or "Valen")
+    nombre = "" if vacio else rc.safe_name(rc.read_nombre(root))
     sect = cfg.get("sectores", []) if isinstance(cfg.get("sectores"), list) else []
     n_news = sum(len(v.get("items", [])) for k, v in news.items() if k != "_meta" and isinstance(v, dict) and isinstance(v.get("items"), list))
     meta = news.get("_meta", {}) if isinstance(news.get("_meta"), dict) else {}
@@ -159,7 +173,7 @@ def construir(root=ROOT, vacio=False, destino=None):
     root = Path(root)
     out = Path(destino) if destino else root / ("sitio" if vacio else "sitio-local")
     out.mkdir(exist_ok=True)
-    paginas = {"index.html": index(root, vacio), "configuracion.html": configuracion(root), "pipeline.html": pipeline(root, vacio), "noticias.html": noticias(root, vacio)}
+    paginas = {"index.html": con_icono(index(root, vacio)), "configuracion.html": con_icono(configuracion(root)), "pipeline.html": con_icono(pipeline(root, vacio)), "noticias.html": con_icono(noticias(root, vacio))}
     for n, h in paginas.items():
         (out / n).write_text(h, encoding="utf-8")
     return {n: len(h) // 1024 for n, h in paginas.items()}
