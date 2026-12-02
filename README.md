@@ -18,7 +18,7 @@ Pensado para cualquier persona que tenga su informe de Innero Impacto, y para fu
 | `.codex-plugin/plugin.json` | Manifiesto para ChatGPT/Codex: versión, autor, enlaces e icono (`assets/`) |
 | `hooks/hooks.json` | Claude Code: al abrir sesión deja en marcha tu sitio local y recuerda preguntar al menos cada 10 minutos |
 | `.claude-plugin/plugin.json` | Manifiesto del plugin para Claude (nombre, versión y nombre de pila que se pide al activarlo) |
-| `panel-radar.html` | Tu sitio local: tu RADAR, el pipeline, tu voz y Ajustes (nombre editable) |
+| `.claude-plugin/marketplace.json` | Marketplace de Claude: instala el plugin desde GitHub con la dirección del repo |
 | `sitio/` | El sitio del plugin, genérico: `index.html` (inicio), `configuracion.html`, `noticias.html` y `pipeline.html`. Tu versión con tus datos se genera en `sitio-local/` con `construir_sitio.py` y se sirve en local con `servidor_config.py` (guarda directamente en tus ficheros). `configuracion.html` sirve también como artifact (Claude) o sitio (ChatGPT) |
 | `panel-linkedin.html` | Pool de noticias, Calendario de 7 días y borradores con aprobación |
 | `datos/` | Tus ficheros md, la única fuente de verdad |
@@ -28,7 +28,7 @@ Pensado para cualquier persona que tenga su informe de Innero Impacto, y para fu
 
 ## Nombre del asistente
 
-El asistente se llama **Radar** seguido del nombre de pila de quien lo instala (por ejemplo, Radar Valen). El nombre es una variable de la instalación: el asistente lo obtiene al instalar el plugin, del nombre o usuario de quien lo instala cuando la plataforma lo permite (en Claude Code se pide al activar el plugin; en ChatGPT puede salir de la memoria o del perfil), y si no, lo pregunta en el primer arranque. El zip trae "Valen" por defecto. Se guarda en `datos/00-ajustes/ajustes.md`, que leen las skills y los paneles, y se cambia cuando quieras en el sitio local (`panel-radar.html`, Ajustes).
+El asistente se llama **Radar** seguido del nombre de pila de quien lo instala (por ejemplo, Radar Valen). El nombre es una variable de la instalación: el asistente lo obtiene al instalar el plugin, del nombre o usuario de quien lo instala cuando la plataforma lo permite (en Claude Code se pide al activar el plugin; en ChatGPT puede salir de la memoria o del perfil), y si no, lo pregunta en el primer arranque. El zip trae "Valen" por defecto. Se guarda en `datos/00-ajustes/ajustes.md`, que leen las skills y los paneles, y se cambia cuando quieras en tu sitio de configuración.
 
 ## El pipeline de LinkedIn
 
@@ -49,7 +49,6 @@ tus sectores     →    por número      →    posiciones, 4 preguntas  y aprue
 radar-Innero/
 ├── .claude-plugin/plugin.json  ← manifiesto para Claude (claude.ai, Cowork, Claude Code)
 ├── README.md · LICENSE · NOTICE.md · CHANGELOG.md · BOOTSTRAP_PROMPT.md
-├── panel-radar.html            ← tu panel RADAR local (personal, no se publica)
 ├── sitio/                      ← el sitio del plugin (genérico) · sitio-local/ = el tuyo (no se publica)
 ├── panel-linkedin.html         ← panel del pipeline con tus datos (no se publica)
 ├── diseno/                     ← sistema de diseño (colores, tipografías, imágenes), editable a mano
@@ -61,7 +60,7 @@ radar-Innero/
 │   └── 06-linkedin/            ← sectores.json, criterios, calendario, news/, drafts/, registro
 ├── pipeline/                   ← scripts/ · scheduled-tasks/ · config/ · sample-data/
 ├── docs/                       ← guías de ChatGPT y de Claude, diseño Innero
-├── plantilla/                  ← estructura vacía, con panel-linkedin.html genérico
+├── plantilla/                  ← estructura vacía de datos/, para empezar de cero
 └── skills/                     ← seis skills, cada una con sus references/
 ```
 
@@ -79,7 +78,7 @@ Arranque rápido con un asistente: pega el contenido de `BOOTSTRAP_PROMPT.md` en
 
 El repo nace listo para publicar:
 
-- `.gitignore` excluye lo personal: `datos/`, los paneles con tus datos, los certificados, `.env` y las salidas del pipeline. Lo público es la estructura, las skills, los scripts, la plantilla, el panel genérico y la documentación.
+- `.gitignore` excluye lo personal: `datos/`, los paneles con tus datos, los certificados, `.env` y las salidas del pipeline. Lo público es la estructura, las skills, los scripts, la plantilla, el sitio genérico y la documentación.
 - `LICENSE` es MIT, con el copyright de Alfonso Sainz de Baranda (linkedin-pipeline). Créditos completos en `NOTICE.md`. La metodología RADAR es de Arancha Ruiz Bachs / Innero: este repo no la distribuye, solo se apoya en el informe que cada persona ya tiene.
 - `CHANGELOG.md` lleva la historia de versiones.
 
@@ -94,9 +93,9 @@ El plugin trabaja con el informe de Innero Impacto de quien lo instala. Si no ha
 
 ## Sistema de diseño (carpeta aparte)
 
-El diseño vive en `diseno/`, fuera del núcleo: `diseno.json` (paleta, tipografías, imágenes), `fuentes/` e `imagenes/`. Por defecto es el de Innero. Se puede editar a mano y regenerar los paneles con `python3 pipeline/scripts/aplicar_diseno.py`; ver `diseno/LEEME.md`.
+El diseño vive en `diseno/`, fuera del núcleo: `diseno.json` (paleta, tipografías, imágenes), `fuentes/` e `imagenes/`. Por defecto es el de Innero. Se puede editar a mano y regenerar el sitio y el panel con `python3 pipeline/scripts/aplicar_diseno.py`; ver `diseno/LEEME.md`.
 
-Para cambiarlo con una dirección web, abre el sitio de configuración (`python3 pipeline/scripts/servidor_config.py`, solo en tu ordenador), sección Diseño, y pega la URL de un sitio público: lee sus colores, tipografía y tamaño de texto (nunca logotipos ni imágenes) y regenera los paneles. Por terminal: `python3 pipeline/scripts/disenar_desde_url.py <url>`; `--defecto` vuelve al de Innero. La descarga es segura (solo sitios públicos, límites de tamaño y tiempo, nada se ejecuta; ver `pipeline/scripts/radar_web.py`) y la copia anterior queda en `diseno-copias/`.
+Para cambiarlo con una dirección web, abre el sitio de configuración (`python3 pipeline/scripts/servidor_config.py`, solo en tu ordenador), sección Diseño, y pega la URL de un sitio público: lee sus colores, tipografía y tamaño de texto (nunca logotipos ni imágenes) y regenera el sitio y el panel. Por terminal: `python3 pipeline/scripts/disenar_desde_url.py <url>`; `--defecto` vuelve al de Innero. La descarga es segura (solo sitios públicos, límites de tamaño y tiempo, nada se ejecuta; ver `pipeline/scripts/radar_web.py`) y la copia anterior queda en `diseno-copias/`.
 
 ## Privacidad y protección de datos
 - Tus datos (voz, identidad, logros, pendientes, borradores, ajustes y copias) viven solo en `datos/` y `sitio-local/`, ambos fuera de Git. El repo público lleva únicamente contenido genérico.

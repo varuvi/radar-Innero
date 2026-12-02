@@ -11,8 +11,8 @@ Pipeline de LinkedIn adaptado de **linkedin-pipeline**, de Alfonso Sainz de Bara
 | Skills (`skills/`) | Plugin de ChatGPT (creado con @plugin-creator) | El asistente "Radar <nombre>": identidad, voz, consejo, pipeline de LinkedIn |
 | Tareas programadas (`pipeline/scheduled-tasks/`) | Tareas programadas de ChatGPT (Scheduled) | Batch diario (07:08) y publicador (08:00) |
 | Scripts (`pipeline/scripts/`) | Tu ordenador (o el sandbox de ChatGPT) | Carruseles, paneles, informe y publicación en Metricool |
-| Sitio local (`panel-radar.html`) | Tu ordenador | Tu RADAR, el pipeline, Ajustes y créditos |
-| Panel de LinkedIn (`panel-linkedin.html`) | Tu ordenador | Elegir noticias, revisar y aprobar borradores, calendario |
+| El sitio del plugin (`sitio/`; tu copia con tus datos se genera en `sitio-local/`) | Tu ordenador | Inicio, tu configuración (nombre, informe, voz, sectores y diseño), las noticias y el pipeline |
+| Panel de LinkedIn (`panel-linkedin.html`) | Tu ordenador | Elegir noticias, revisar y aprobar borradores, calendario (el mismo panel es la página Noticias del sitio) |
 | `datos/` | Tu ordenador | La versión buena de tus ficheros |
 
 Los GPT personalizados se retiran el 11 de diciembre de 2026 (FAQ oficial de OpenAI; algunos espacios Enterprise con aplazamiento aprobado tienen hasta el 28 de febrero de 2027). El camino de ChatGPT son los plugins con skills. Las skills de ChatGPT siguen el mismo formato SKILL.md que las de Claude, así que este plugin sirve en ambas plataformas.
@@ -71,6 +71,7 @@ Se conservan: la clasificación en 7 tipos, el resumen del artículo con su enla
 
 - El asistente no encuentra ficheros: confirma que `datos/` y `pipeline/` están en el espacio de trabajo y, si hace falta, indícale la ruta.
 - Los scripts no encuentran la carpeta: define `RADAR_FOLDER` con la ruta del plugin.
+- El sitio muestra una versión antigua: la versión aparece arriba en cada página («radar-Innero · versión X.Y.Z») y debe coincidir con la primera entrada del CHANGELOG. Si no coincide, regenera el sitio con `python3 pipeline/scripts/construir_sitio.py` y vuelve a abrirlo.
 - El sitio de configuración no está en marcha: ChatGPT no tiene hooks al instalar. Con Codex, el asistente lo crea y lo arranca al empezar (`python3 pipeline/scripts/arrancar_sitio.py --abrir`), solo mientras trabajas y sin servicios del sistema ni arranque con el equipo. Si no puede ejecutar nada, lo abre como artifact o sitio (`sitio/configuracion.html`).
 
 Fuentes oficiales consultadas (1 dic 2026): help.openai.com (Plugins en ChatGPT, FAQ de retirada de GPT personalizados, Tareas programadas, Memoria), learn.chatgpt.com (Plugins, Build plugins, Skills & Plugins), developers.openai.com/plugins (empaquetado).

@@ -4,7 +4,7 @@ servidor_config.py — Sitio de configuración local de radar-Innero.
 
 Uso: python3 servidor_config.py [--puerto 8765]
 Sirve el sitio del plugin en http://127.0.0.1:<puerto>/ (solo desde tu ordenador): inicio, configuración,
-noticias, pipeline y el panel RADAR. Atiende estas acciones: guardar tus ajustes (sectores, voz, diseño) en tus
+noticias y pipeline. Atiende estas acciones: guardar tus ajustes (sectores, voz, diseño) en tus
 ficheros, cambiar el diseño con una dirección web, cargar tu informe de Innero Impacto y volver a los valores por defecto.
 
 Seguridad: escucha solo en 127.0.0.1; rechaza cualquier petición cuyo Host no sea 127.0.0.1 o localhost

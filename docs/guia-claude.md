@@ -12,8 +12,8 @@ Pipeline de LinkedIn adaptado de **linkedin-pipeline**, de Alfonso Sainz de Bara
 | Skills (`skills/`) | Dentro del plugin; también subibles sueltas | Se cargan cuando la tarea encaja con su descripción |
 | Tareas programadas (`pipeline/scheduled-tasks/`) | Tareas programadas de Cowork o rutinas de Claude Code | Batch diario (07:08) y publicador (08:00) |
 | Scripts (`pipeline/scripts/`) | Tu ordenador (o el sandbox de Claude) | Carruseles, paneles, informe y publicación en Metricool |
-| Sitio local (`panel-radar.html`) | Tu ordenador | Tu RADAR, el pipeline, Ajustes y créditos |
-| Panel de LinkedIn (`panel-linkedin.html`) | Tu ordenador | Elegir noticias, revisar y aprobar borradores, calendario |
+| El sitio del plugin (`sitio/`; tu copia con tus datos se genera en `sitio-local/`) | Tu ordenador | Inicio, tu configuración (nombre, informe, voz, sectores y diseño), las noticias y el pipeline |
+| Panel de LinkedIn (`panel-linkedin.html`) | Tu ordenador | Elegir noticias, revisar y aprobar borradores, calendario (el mismo panel es la página Noticias del sitio) |
 | `datos/` | Tu ordenador | La versión buena de tus ficheros |
 
 El plugin lleva el manifiesto `.claude-plugin/plugin.json` que pide Claude: el mismo zip sirve para claude.ai, Cowork y Claude Code. Las skills siguen la especificación abierta Agent Skills, así que el mismo `SKILL.md` funciona en Claude y en ChatGPT.
@@ -25,7 +25,7 @@ El plugin lleva el manifiesto `.claude-plugin/plugin.json` que pide Claude: el m
 
 ## Instalación en claude.ai y Cowork (recomendada)
 
-1. **Sube el plugin.** En claude.ai abre Customize > Plugins, selecciona Add > Upload plugin y elige el zip `radar-Innero-<versión>.zip`. Vale tanto el zip con la carpeta `radar-Innero/` dentro como con el contenido en raíz; el manifiesto está en `.claude-plugin/plugin.json`. El plugin queda guardado en tu cuenta: sus skills están disponibles en el chat, en Cowork y (al iniciar la siguiente sesión) en Claude Code.
+1. **Sube el plugin.** En claude.ai abre Customize > Plugins, selecciona Add > Upload plugin y elige el zip `radar-Innero-<versión>.zip`. Otra opción: Add > Add marketplace con la dirección del repo en GitHub (el repo ya es un marketplace: lleva `.claude-plugin/marketplace.json`) e instala el plugin desde ahí. Vale tanto el zip con la carpeta `radar-Innero/` dentro como con el contenido en raíz; el manifiesto está en `.claude-plugin/plugin.json`. El plugin queda guardado en tu cuenta: sus skills están disponibles en el chat, en Cowork y (al iniciar la siguiente sesión) en Claude Code.
 2. **Revisa las skills.** Abre el plugin instalado y comprueba que aparecen las seis skills. Las skills que subes tú no las revisa Anthropic: léelas antes de activarlas.
 3. **Prepara `datos/` en tu ordenador.** Descomprime el zip en una carpeta tuya. Copia `plantilla/datos/` como tu `datos/` si empiezas de cero. Convierte tu informe de Innero Impacto a Markdown y cárgalo desde el panel (sección Informe) o con `python3 pipeline/scripts/configurar_informe.py tu-informe.md`; si no tienes uno, el plugin usa el informe por defecto de `defecto/` y te lo avisa.
 4. **Pon tu nombre.** En claude.ai el nombre no se pide al instalar: el asistente te lo pregunta en el primer arranque (el BOOTSTRAP_PROMPT lo cubre) y lo guarda en `datos/00-ajustes/ajustes.md`. También puedes escribirlo en Ajustes del sitio local. El valor que trae el zip por defecto es "Valen".
@@ -38,7 +38,7 @@ Tres caminos documentados:
 
 - **Sesión de prueba:** `claude --plugin-dir ./radar-Innero` arranca una sesión con el plugin cargado desde tu copia de trabajo.
 - **Para siempre:** copia la carpeta (con su `.claude-plugin/plugin.json`) a `~/.claude/skills/`; Claude Code la carga al arrancar como plugin `@skills-dir`.
-- **Marketplace de equipo:** sube la carpeta a un repositorio Git y añádelo como marketplace (`/plugin` o Add marketplace con la URL del repo).
+- **Marketplace:** este repo ya es un marketplace (lleva `.claude-plugin/marketplace.json`): añádelo con `/plugin marketplace add varuvi/radar-Innero` (o Add marketplace con la URL del repo) e instala el plugin desde ahí.
 
 Al activar el plugin, Claude Code te pide "Tu nombre de pila" (lo declara el manifiesto, con "Valen" por defecto): escribe tu nombre y después confírmalo en el primer arranque para que quede guardado en `datos/00-ajustes/ajustes.md`, que es lo que leen las skills y los paneles.
 
@@ -77,6 +77,7 @@ El pipeline original de Alfonso Sainz de Baranda corría en Cowork con artifacts
 - El asistente no encuentra ficheros: confirma que `datos/` y `pipeline/` están en el espacio de trabajo y, si hace falta, indícale la ruta.
 - Los scripts no encuentran la carpeta: define `RADAR_FOLDER` con la ruta del plugin.
 - El plugin no se instala: comprueba que el zip tiene `.claude-plugin/plugin.json` en la raíz o dentro de una única carpeta de primer nivel, y que no supera los límites (200 MB sin comprimir, 5.000 ficheros; este plugin ocupa unos 5 MB).
+- El sitio muestra una versión antigua: la versión aparece arriba en cada página («radar-Innero · versión X.Y.Z») y debe coincidir con la primera entrada del CHANGELOG. Si no coincide, regenera el sitio con `python3 pipeline/scripts/construir_sitio.py` y vuelve a abrirlo. En Claude Code el sitio se regenera solo al abrir cada sesión.
 - El sitio de configuración no está en marcha: en Claude Code se arranca solo al abrir una sesión (`hooks/hooks.json`). Si no, ejecuta `python3 pipeline/scripts/arrancar_sitio.py --abrir`. En claude.ai y Cowork no hay hooks: el asistente abre `sitio/configuracion.html` como artifact. No se instala ningún servicio del sistema ni se arranca con el ordenador.
 
 Fuentes oficiales consultadas (1 dic 2026): claude.com/docs/skills/overview y /skills/how-to, claude.com/docs/cowork/guide/plugins, claude.com/docs/plugins/build y /plugins/platform-support, code.claude.com/docs/en/plugins (overview, manifest-reference, loading, publish), support.claude.com (tareas programadas de Cowork).

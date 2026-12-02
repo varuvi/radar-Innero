@@ -2,7 +2,8 @@
 """probar_experiencia.py - Prueba de funcionamiento y de experiencia de uso, sin red y sin tocar tus datos.
 
 Trabaja sobre una copia temporal del plugin. Comprueba: hooks válidos, skills con las reglas de conversación,
-lenguaje sin jerga en el sitio, recordatorio de preguntas cada 10 minutos, sitio local que arranca y responde,
+lenguaje sin jerga en el sitio, vías de instalación completas y sin páginas viejas sueltas, recordatorio de preguntas
+cada 10 minutos, sitio local que arranca y responde,
 guardado de borradores con sus límites de seguridad y copia/restauración de datos.
 Uso: python3 pipeline/scripts/probar_experiencia.py   (sale con 1 si algo falla)"""
 import json
@@ -61,6 +62,28 @@ for f in (HERE / "sitio").glob("*.tpl.html"):
         if jerga.search(linea) and not linea.lstrip().startswith(("//", "var ", "function")):
             fallos.append(f"{f.name}: jerga visible: {linea.strip()[:90]}")
 ok(not re.search(r"ajustes\.md|carpeta del plugin", (HERE / "panel-linkedin.template.html").read_text(encoding="utf-8")), "panel de noticias: jerga visible")
+
+# 3b. Instalación: vías de instalación completas, sin páginas viejas sueltas y versiones visibles coherentes
+ver = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]
+for p in (".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", ".codex-plugin/plugin.json",
+          ".agents/plugins/marketplace.json", "BOOTSTRAP_PROMPT.md"):
+    ok((ROOT / p).is_file(), f"falta {p} (sin él una vía de instalación no funciona)")
+if (ROOT / ".claude-plugin" / "marketplace.json").is_file():
+    mk = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+    ok(bool(mk.get("name")) and bool(mk.get("owner", {}).get("name")), "marketplace de Claude sin nombre o sin autor")
+    ok(any(pl.get("name") and str(pl.get("source", "")).startswith("./") for pl in mk.get("plugins", [])),
+       "marketplace de Claude sin plugin con origen local")
+for p in ("pipeline/scripts/build_panel_radar.py", "pipeline/scripts/radar_panel_datos.py",
+          "pipeline/scripts/panel-radar.template.html", "plantilla/panel-linkedin.html"):
+    ok(not (ROOT / p).exists(), f"sigue {p} (panel viejo: al instalar se abre una versión antigua)")
+for f in sorted(ROOT.rglob("*.html")):
+    if ".git" in f.parts or "sitio-local" in f.parts or f.name in ("panel-linkedin.html", "panel-radar.html"):
+        continue
+    rel = f.relative_to(ROOT)
+    ok(rel.parts[0] in ("sitio", "pipeline"), f"{rel}: página HTML suelta fuera del sitio (al instalar puede abrirse vieja)")
+    if rel.parts[0] == "sitio":
+        ok(f"radar-Innero · versión {ver}" in f.read_text(encoding="utf-8"), f"{rel} no muestra la versión {ver}")
+ok("versión" in (ROOT / "BOOTSTRAP_PROMPT.md").read_text(encoding="utf-8"), "el prompt de arranque no pide comprobar la versión")
 
 # 4. Recordatorio de preguntas
 import ritmo_preguntas as rp

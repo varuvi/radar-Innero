@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.6.0 · 2026-12-02 (todas las vías de instalación abren el sitio actual)
+- **Causa del «portal de configuración antiguo»:** el repo publicaba páginas sueltas y viejas (`plantilla/panel-linkedin.html`, de la 1.1.0 y sin versión visible) y los restos del panel RADAR retirado en la 1.2.0 (`build_panel_radar.py`, `radar_panel_datos.py`, `panel-radar.template.html`). Al instalar con el zip y el prompt de arranque, el asistente podía abrir una de esas páginas en vez del sitio. Se borran todas: la puerta es siempre el sitio (inicio, configuración, noticias y pipeline).
+- **Prompt de arranque:** nuevo paso que comprueba la versión: la que aparece arriba de cada página («radar-Innero · versión X.Y.Z») tiene que coincidir con la última del repositorio; si no, el asistente regenera el sitio y lo abre de nuevo. Además: abrir siempre el sitio, nunca una página suelta del repositorio.
+- **Marketplace de Claude:** nuevo `.claude-plugin/marketplace.json`, así el repo se puede añadir como marketplace en claude.ai (Customize > Plugins > Add marketplace) y en Claude Code (`/plugin marketplace add`), igual que ya pasaba con ChatGPT/Codex.
+- **Documentación al día:** README, guías de ChatGPT y Claude y LEEME de diseño ya no nombran el panel RADAR retirado, explican cómo reconocer la versión del sitio y la guía de Claude suma la vía marketplace. Las guías de diseño ya no decían que se copian imágenes de otra web (desde la 1.4.0 nunca se copian).
+- `aplicar_diseno.py` ya no regenera el panel viejo: reconstruye el sitio (el tuyo y el genérico) y el panel de noticias.
+- Pruebas nuevas: vías de instalación presentes y marketplace válido, ninguna página HTML suelta fuera del sitio, las cuatro páginas del sitio muestran la versión actual y el comprobador de versión no deja publicar una página vieja.
+
 ## 1.5.0 · 2026-12-02 (un solo indicador de versión y de autoguardado)
 - **Faldón unificado:** en todas las páginas, un único indicador «radar-Innero · versión X.Y.Z» arriba a la derecha de la barra, con el mismo estilo. Se quitan las repeticiones (cabecera de cada página, pie y «Sitio local · versión»).
 - **Autoguardado:** el aviso dice «Autoguardado» (antes «se guarda solo» o «Cambios guardados») y en Configuración tiene el mismo estilo que en Noticias.

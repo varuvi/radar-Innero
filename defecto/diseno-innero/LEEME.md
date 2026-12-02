@@ -12,7 +12,7 @@ diseno/
 ## Editar a mano
 
 1. Cambia un color en `diseno.json` (clave `colores`, formato `#rrggbb`), una tipografía (`tipografias` y `fuentes`) o sustituye un fichero de `imagenes/` por otro con el mismo nombre.
-2. Ejecuta `python3 pipeline/scripts/aplicar_diseno.py`. Regenera `panel-radar.html` y `panel-linkedin.html`. Los carruseles (`render_carousel.py`) leen este diseño directamente.
+2. Ejecuta `python3 pipeline/scripts/aplicar_diseno.py`. Regenera el sitio (`sitio/` y `sitio-local/`) y `panel-linkedin.html`. Los carruseles (`render_carousel.py`) leen este diseño directamente.
 3. Todo lo que se lee de `diseno.json` se valida: un color mal escrito o un fichero que falta vuelve al valor por defecto, no rompe nada.
 
 Colores: `fondo_profundo` (cabeceras), `fondo` (secciones oscuras), `acento` (marca y estados OK), `claro` (texto sobre oscuro), `pagina` (fondo claro), `borde`, `texto_suave`, `aviso`, `tinta`.
@@ -20,6 +20,6 @@ Imágenes: `logo` (cabecera y pie), `hero` (cabecera del sitio), `dial` y `hoja`
 
 ## Cambiar de diseño con una dirección web
 
-En el sitio de configuración (`python3 pipeline/scripts/servidor_config.py`), sección Diseño: pega la dirección de un sitio público. O por terminal: `python3 pipeline/scripts/disenar_desde_url.py https://ejemplo.com`. Toma colores, tipografía e imágenes del sitio, guarda la copia anterior en `diseno-copias/` y regenera los paneles. `--defecto` vuelve al diseño de Innero.
+En el sitio de configuración (`python3 pipeline/scripts/servidor_config.py`), sección Diseño: pega la dirección de un sitio público. O por terminal: `python3 pipeline/scripts/disenar_desde_url.py https://ejemplo.com`. Toma colores, tipografía, tamaño y color del texto del sitio (nunca logotipos ni imágenes), guarda la copia anterior en `diseno-copias/` y regenera el sitio y el panel. `--defecto` vuelve al diseño de Innero.
 
 Solo se toman colores, tipografías, tamaño y color del texto: nunca logotipos ni imágenes de otra web. Las tipografías pueden tener derechos. `diseno.json` guarda de dónde salen (`origen_url`, `aviso_derechos`).
