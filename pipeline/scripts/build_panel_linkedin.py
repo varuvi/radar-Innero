@@ -33,7 +33,7 @@ def js_json(obj):
             .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
 
 
-def build(root, vacio=False):
+def build(root, vacio=False, token=None):
     # Diseño (colores, tipografías, imágenes) de la carpeta diseno/, antes de insertar datos o noticias.
     tpl = dis.aplicar_plantilla((HERE / "panel-linkedin.template.html").read_text(encoding="utf-8"), dis.cargar())
     js = (HERE / "panel-linkedin.panel.js.txt").read_text(encoding="utf-8")
@@ -46,7 +46,7 @@ def build(root, vacio=False):
         nombre = rc.safe_name(rc.read_nombre(root)) or "Valen"
         cfg = rc.load_sectors(root) or {"sectores": []}
     # Sustitución en una sola pasada: el contenido insertado nunca se vuelve a analizar como marcador.
-    js = js.replace('"__NOMBRE__"', js_json(nombre))
+    js = js.replace('"__NOMBRE__"', js_json(nombre)).replace('"__RADAR_TOKEN__"', js_json(token or ""))
     subs = {
         "__PANEL_JS__": js,
         "__NOMBRE__": nombre,

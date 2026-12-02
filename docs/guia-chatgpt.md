@@ -59,7 +59,7 @@ Tu aprobación es siempre explícita: ni el asistente ni las tareas ponen `appro
 | Original | Esta versión |
 |---|---|
 | Claude en Cowork, artifacts, montajes `/sessions/*/mnt` | ChatGPT o Claude con skills; carpeta del plugin en cualquier ruta (`RADAR_FOLDER` opcional) |
-| AskUserQuestion con botones | Preguntas numeradas, opciones A a D y una E libre |
+| AskUserQuestion con botones | Se mantiene AskUserQuestion en ChatGPT y en Claude. Siempre se pregunta al menos cada 10 minutos |
 | Aviso por mensaje directo de Slack | Notificación de la tarea programada de ChatGPT (o de Cowork) |
 | Carrusel con Playwright y Chromium | Pillow, sin navegador |
 | Marca del autor, clientes y sectores fijos | Tu RADAR, tu voz y tus sectores, desde tus ficheros |
@@ -71,6 +71,6 @@ Se conservan: la clasificación en 7 tipos, el resumen del artículo con su enla
 
 - El asistente no encuentra ficheros: confirma que `datos/` y `pipeline/` están en el espacio de trabajo y, si hace falta, indícale la ruta.
 - Los scripts no encuentran la carpeta: define `RADAR_FOLDER` con la ruta del plugin.
-- El panel no guarda: usa Chrome o Edge y vuelve a pulsar "Abrir carpeta del plugin".
+- El sitio de configuración no está en marcha: ChatGPT no tiene hooks al instalar. Con Codex, el asistente lo crea y lo arranca al empezar (`python3 pipeline/scripts/arrancar_sitio.py --abrir`), solo mientras trabajas y sin servicios del sistema ni arranque con el equipo. Si no puede ejecutar nada, lo abre como artifact o sitio (`sitio/configuracion.html`).
 
 Fuentes oficiales consultadas (1 dic 2026): help.openai.com (Plugins en ChatGPT, FAQ de retirada de GPT personalizados, Tareas programadas, Memoria), learn.chatgpt.com (Plugins, Build plugins, Skills & Plugins), developers.openai.com/plugins (empaquetado).

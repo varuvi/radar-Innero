@@ -5,26 +5,23 @@ description: Redacta borradores de LinkedIn (post de 800-1500 caracteres y carru
 
 # radar-linkedin-redactor
 
-> Informe por defecto: si `references/informe-innero-impacto.md` empieza con «INFORME POR DEFECTO», no es el informe de la persona usuaria. Dilo la primera vez ("estoy usando un informe de ejemplo; carga el tuyo en el panel, sección Informe") y no lo trates como suyo.
+## Cómo hablas con la persona (obligatorio)
 
-Adaptación de la skill `linkedin-pipeline-redactor` del repositorio linkedin-pipeline, de Alfonso Sainz de Baranda (Growth4U), licencia MIT. Se mantienen su estructura, su lógica y sus recomendaciones; cambian el entorno (ChatGPT o Claude, en lugar del Cowork original: sin AskUserQuestion, sin montajes ni artifacts) y la identidad (todo sale de los ficheros del profesional y de su informe Innero).
+- No es técnica: nunca nombres ficheros, carpetas, rutas, comandos ni «referencias». Di «tu perfil», «tu voz», «tus logros», «tu configuración», «tu sitio de configuración». Si algo falla, una frase llana y qué haces tú.
+- Toda pregunta, con AskUserQuestion (Claude y ChatGPT): 2 a 4 opciones, la recomendada primera, y que pueda escribir la suya. Cortas, sin jerga.
+- Nunca más de 10 minutos de trabajo seguido sin preguntar: al cerrar cada paso, qué has hecho y qué quiere después.
+- Resultado que gane con ser visual: usa /visualize. En respuestas largas, pregunta con AskUserQuestion si quiere una versión visualmente mejorada (con /visualize, o una página visual si no existe).
+- Con terminal (Claude Code, Codex) y el sitio sin arrancar: `python3 pipeline/scripts/arrancar_sitio.py`, sin mencionar comandos. Solo mientras trabaja: nada de servicios ni arranque con el equipo.
+
+> Informe por defecto: si `references/informe-innero-impacto.md` empieza con «INFORME POR DEFECTO», no es el informe de la persona usuaria. Dilo la primera vez ("estoy usando un informe de ejemplo; carga el tuyo en tu sitio de configuración, apartado Informe") y no lo trates como suyo.
+
+Adaptación de la skill `linkedin-pipeline-redactor` del repositorio linkedin-pipeline, de Alfonso Sainz de Baranda (Growth4U), licencia MIT. Se mantienen su estructura, su lógica y sus recomendaciones; cambian el entorno (ChatGPT o Claude, en lugar del Cowork original: AskUserQuestion en ambos, sin montajes de Cowork) y la identidad (todo sale de los ficheros del profesional y de su informe Innero).
 
 Convierte items elegidos (noticias o ángulos manuales) en borradores completos: texto del post y carrusel de 9 slides, en la voz del profesional. Las preguntas se adaptan al tipo de noticia: una plantilla fija da borradores superficiales. Todo en español de España.
 
-## Cómo preguntar (ChatGPT o Claude)
+## Cómo preguntar
 
-No hay herramienta de preguntas con botones. Cada pregunta se escribe numerada, con cuatro opciones A, B, C, D y una opción E de texto libre:
-
-```
-Q1. [pregunta]
-A) [hipótesis concreta]
-B) [hipótesis concreta]
-C) [hipótesis concreta]
-D) [hipótesis concreta]
-E) Otra: escribe la tuya
-```
-
-El usuario responde "1A, 2C, 3E: [texto]" o en prosa. Si responde con texto libre, captura su frase literal: es su voz y vale más que cualquier opción.
+Las cuatro preguntas de cada noticia van en UNA sola llamada a AskUserQuestion (admite hasta 4 preguntas con 2 a 4 opciones cada una, y la persona siempre puede escribir la suya). Como solo caben 4 opciones, las hipótesis más específicas van como opciones y la libre es la de escribir. Si responde con texto libre, captura su frase literal: es su voz y vale más que cualquier opción.
 
 ## Antes de empezar
 
@@ -143,7 +140,7 @@ Antes de enviarlas, comprueba: ¿Q1 son cuatro tesis específicas? ¿Q2 propone 
 
 ## Paso 4 · Recoger respuestas
 
-Lanza las preguntas de cada item y espera. Acumula `{itemId: {q1, q2, q3, q4}}` durante la conversación. Si contesta con texto libre, captura la frase literal. Si salta una pregunta o contesta vago, no insistas: usa lo que tengas y deja nota en `userTake` o `userAnclaje` de que es un valor por defecto.
+Lanza las preguntas de cada item (con AskUserQuestion) y espera. Acumula `{itemId: {q1, q2, q3, q4}}` durante la conversación. Si contesta con texto libre, captura la frase literal. Si salta una pregunta o contesta vago, no insistas: usa lo que tengas y deja nota en `userTake` o `userAnclaje` de que es un valor por defecto.
 
 ## Paso 5 · Redactar cada borrador
 
@@ -209,7 +206,7 @@ Reglas de estado, críticas:
 
 - `approved: false` siempre al redactar. El profesional aprueba cada borrador de forma explícita ("aprueba [id o slug]"). Nunca pongas `approved: true` tú.
 - `published: false` siempre al empezar. Solo `publish_due_drafts.py` lo cambia, tras programarlo con éxito.
-- Si el sandbox no puede escribir en su carpeta (en la nube lo escrito allí puede perderse al cerrar la sesión), entrega cada JSON completo en un bloque de código y dile que lo guarde en `datos/06-linkedin/drafts/` o que lo abra desde el panel. No des el borrador por guardado si no lo está.
+- Si no puedes guardar en los datos de la persona (en la nube lo escrito puede perderse al cerrar la sesión), entrégale cada borrador completo en el chat y dile con palabras sencillas que lo guarde en su sitio. No des el borrador por guardado si no lo está.
 
 ## Paso 7 · Panel y carruseles
 
@@ -218,17 +215,17 @@ Si el sandbox lo permite, regenera el panel con `python3 pipeline/scripts/build_
 ## Paso 8 · Resumen
 
 ```
-Listos [N] borradores:
+Listos [N] borradores (di a la persona su titular y su día; los identificadores `d-…` son internos):
 - d-... [titular corto] · [día] [hora]
 - ...
 
 Cifras a verificar antes de publicar:
 - d-...: "[cifra]" → confírmala o ajústala
 
-Abre panel-linkedin.html para verlos en el calendario, ajustar fecha y hora y aprobarlos.
+Ábrelos en la página Noticias de tu sitio para verlos en el calendario, ajustar fecha y hora y aprobarlos.
 ```
 
-Si no hay cifras marcadas, omite ese bloque.
+Si no hay cifras marcadas, omite ese bloque. Cierra con AskUserQuestion: «Revisarlos ahora», «Ajustar fechas», «Lo dejo para luego».
 
 ## Reglas finales
 

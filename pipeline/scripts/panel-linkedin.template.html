@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>__TITULO__ · Pipeline de LinkedIn</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -215,7 +215,7 @@ __DISENO_FONTS__
   <div class="brand"><h1 id="brandTitle">__TITULO__</h1><div class="kick">Pipeline de LinkedIn</div></div>
   <div class="hactions">
     <button class="hbtn" id="btnNombre" type="button">Cambiar nombre</button>
-    <button class="hbtn primary" id="btnCarpeta" type="button">Abrir carpeta del plugin</button>
+    <button class="hbtn primary" id="btnCarpeta" type="button">Conectar mi carpeta de Radar</button>
     <span class="save-ind" id="saveInd">datos embebidos</span>
   </div>
 </header>
@@ -345,7 +345,7 @@ function renderPool() {
     document.getElementById("metaStatus").textContent = "Batch del " + _fmtDate(META.generatedAt) + " · " + META.totalItems + " noticias";
     document.getElementById("metaInfo").innerHTML = (META.sectors || []).map(s => "<code>" + _esc(s.id) + ":" + _esc(s.count) + "</code>").join(" · ");
   } else {
-    document.getElementById("metaStatus").textContent = "Sin batch todavía. Pide en el chat «lanza el batch de noticias» o abre tu carpeta del plugin para cargar el último.";
+    document.getElementById("metaStatus").textContent = "Sin batch todavía. Pídele a tu asistente «lanza el batch de noticias».";
     document.getElementById("metaInfo").innerHTML = "";
   }
 

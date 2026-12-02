@@ -138,9 +138,9 @@ def pipeline(root, vacio=False, fuentes=True):
     return _sub(t, subs)
 
 
-def noticias(root, vacio=False):
+def noticias(root, vacio=False, token=None):
     import build_panel_linkedin as bp
-    h = bp.build(root, vacio)
+    h = bp.build(root, vacio, token)
     version = rc.read_version(root)
     d = dis.cargar()
     css = "<style>" + _css(d, False).split("/* panel */")[0] + "</style>"

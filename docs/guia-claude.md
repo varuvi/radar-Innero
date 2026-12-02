@@ -44,6 +44,10 @@ Al activar el plugin, Claude Code te pide "Tu nombre de pila" (lo declara el man
 
 Valida el manifiesto con `claude plugin validate ./radar-Innero` antes de distribuirlo.
 
+## Sitio de configuración y preguntas (Claude Code)
+
+El plugin trae dos hooks (`hooks/hooks.json`). Al abrir una sesión, el primero crea tus datos si faltan, genera tu sitio y lo deja en marcha en `http://127.0.0.1:8765/` (solo en tu ordenador; se abre en el navegador la primera vez y se cierra solo tras 12 horas sin uso). El segundo recuerda al asistente que pregunte con AskUserQuestion si lleva más de 10 minutos sin hacerlo mientras trabajas con una skill de Radar. Requieren `python3` instalado. Tus datos se copian al directorio de datos del plugin en cada sesión y se restauran si una actualización deja la carpeta vacía.
+
 ## Tareas programadas
 
 - **Cowork:** crea tareas programadas (Scheduled) con los prompts de `pipeline/scheduled-tasks/`; corren en la nube aunque tu equipo esté apagado.
@@ -66,13 +70,13 @@ Igual que en ChatGPT: `render_carousel.py` (Pillow) y, opcional, Metricool con c
 
 ## Qué cambia respecto al original (Cowork)
 
-El pipeline original de Alfonso Sainz de Baranda corría en Cowork con artifacts y montajes. Esta versión funciona en Claude y en ChatGPT por igual: carpeta del plugin en cualquier ruta (`RADAR_FOLDER` opcional), preguntas numeradas con opciones A a D y una E libre, carruseles con Pillow (sin navegador) y tu RADAR, tu voz y tus sectores desde tus ficheros.
+El pipeline original de Alfonso Sainz de Baranda corría en Cowork con artifacts y montajes. Esta versión funciona en Claude y en ChatGPT por igual: carpeta del plugin en cualquier ruta (`RADAR_FOLDER` opcional), AskUserQuestion en ambos, carruseles con Pillow (sin navegador) y tu RADAR, tu voz y tus sectores desde tus ficheros.
 
 ## Si algo no funciona
 
 - El asistente no encuentra ficheros: confirma que `datos/` y `pipeline/` están en el espacio de trabajo y, si hace falta, indícale la ruta.
 - Los scripts no encuentran la carpeta: define `RADAR_FOLDER` con la ruta del plugin.
 - El plugin no se instala: comprueba que el zip tiene `.claude-plugin/plugin.json` en la raíz o dentro de una única carpeta de primer nivel, y que no supera los límites (200 MB sin comprimir, 5.000 ficheros; este plugin ocupa unos 5 MB).
-- El panel no guarda: usa Chrome o Edge y vuelve a pulsar "Abrir carpeta del plugin".
+- El sitio de configuración no está en marcha: en Claude Code se arranca solo al abrir una sesión (`hooks/hooks.json`). Si no, ejecuta `python3 pipeline/scripts/arrancar_sitio.py --abrir`. En claude.ai y Cowork no hay hooks: el asistente abre `sitio/configuracion.html` como artifact. No se instala ningún servicio del sistema ni se arranca con el ordenador.
 
 Fuentes oficiales consultadas (1 dic 2026): claude.com/docs/skills/overview y /skills/how-to, claude.com/docs/cowork/guide/plugins, claude.com/docs/plugins/build y /plugins/platform-support, code.claude.com/docs/en/plugins (overview, manifest-reference, loading, publish), support.claude.com (tareas programadas de Cowork).

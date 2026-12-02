@@ -123,7 +123,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </style>
 </head>
 <body>
-<nav class="site" aria-label="Sitio del plugin"><b>Radar <span class="nm">Valen</span></b><a href="index.html" data-p="index">Inicio</a><a href="configuracion.html" data-p="configuracion" class="on" aria-current="page">Configuración</a><a href="noticias.html" data-p="noticias">Noticias</a><a href="pipeline.html" data-p="pipeline">Pipeline</a><span class="modo" id="modo">versión 1.0.9</span></nav>
+<nav class="site" aria-label="Sitio del plugin"><b>Radar <span class="nm">Valen</span></b><a href="index.html" data-p="index">Inicio</a><a href="configuracion.html" data-p="configuracion" class="on" aria-current="page">Configuración</a><a href="noticias.html" data-p="noticias">Noticias</a><a href="pipeline.html" data-p="pipeline">Pipeline</a><span class="modo" id="modo">versión 1.1.0</span></nav>
 
 <header>
   <svg class="radar" viewBox="0 0 150 150" aria-hidden="true">
@@ -140,18 +140,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   <div class="hd">
     <h1>Configura tu <b id="hn">Radar Valen</b></h1>
     <p>Seis pasos. Todo lo que dejes en blanco queda «[por completar]»: nada se inventa.</p>
-    <span class="pill">radar-Innero · versión 1.0.9</span>
+    <span class="pill">radar-Innero · versión 1.1.0</span>
   </div>
 </header>
 <div class="pb" role="progressbar" aria-label="Progreso" aria-valuemin="0" aria-valuemax="100" id="pbar"><i id="bar"></i></div>
 <nav id="nav" aria-label="Pasos"></nav>
 <main id="main"></main>
-<div class="foot">radar-Innero 1.0.9 · Autor: Valentin Ruiz · Método RADAR: Arancha Ruiz Bachs / Innero Impacto</div>
+<div class="foot">radar-Innero 1.1.0 · Autor: Valentin Ruiz · Método RADAR: Arancha Ruiz Bachs / Innero Impacto</div>
 
 <script>
 (function(){
 "use strict";
-var VERSION="1.0.9";
+var VERSION="1.1.0";
 var $=function(i){return document.getElementById(i)};
 var tokenMeta=document.querySelector('meta[name="radar-token"]');
 var TOKEN=tokenMeta?tokenMeta.getAttribute("content"):"";
@@ -211,13 +211,13 @@ function lista(arr,max,pintar,vacioTxt,nuevoFn,addTxt){
 function p0(m){
   m.appendChild(tarjeta("👋 1 · ¿Cómo te llamas?","Tu asistente se llamará Radar seguido de tu nombre de pila.",[
     campo("Nombre de pila",S.nombre,function(v){S.nombre=limpia(v,40);cabecera()},{max:40,ac:"given-name",ph:"Tu nombre"}),
-    el("div",{class:"tip",style:"margin-top:14px"},[el("b",{text:"¿Ya tienes un ajustes.md? "}),"Cárgalo y seguirás donde lo dejaste. ",
-      (function(){var f=el("input",{type:"file",accept:".md,text/markdown,text/plain",id:"imp",style:"display:none","aria-label":"Elegir ajustes.md"});
+    el("div",{class:"tip",style:"margin-top:14px"},[el("b",{text:"¿Ya guardaste tu configuración antes? "}),"Cárgalo y seguirás donde lo dejaste. ",
+      (function(){var f=el("input",{type:"file",accept:".md,text/markdown,text/plain",id:"imp",style:"display:none","aria-label":"Elegir tu configuración guardada"});
         f.addEventListener("change",function(){var fi=f.files&&f.files[0],st=$("impm");if(!fi)return;if(fi.size>600000){st.className="err";st.textContent="El fichero es demasiado grande.";return}
           var r=new FileReader();r.onload=function(){var m=/```json radar-ajustes\n([\s\S]*?)\n```/.exec(String(r.result));
             try{if(!m)throw 0;S=fusiona(nuevo(),JSON.parse(m[1]));cabecera();pintar();sucio=false;var s2=$("impm");if(s2){s2.className="ok";s2.textContent="✔ Ajustes cargados."}}catch(e){st.className="err";st.textContent="No encuentro los datos en ese fichero. Usa un ajustes.md descargado de esta página."}};
           r.onerror=function(){st.className="err";st.textContent="No se pudo leer el fichero."};r.readAsText(fi)});
-        return el("span",{},[f,boton("📂 Cargar ajustes.md",function(){f.click()},true,"impb")])})(),
+        return el("span",{},[f,boton("📂 Cargar mi configuración",function(){f.click()},true,"impb")])})(),
       el("p",{id:"impm",role:"status","aria-live":"polite",class:"hint"})]),
     el("div",{class:"big",style:"margin-top:16px"},["Radar ",el("b",{id:"bn",text:nombre()})]),
     el("div",{class:"grid",style:"margin-top:6px"},[
@@ -225,10 +225,10 @@ function p0(m){
       selector("Tono por defecto",[["directo","Directo y cercano"],["sobrio","Sobrio y profesional"],["calido","Cálido y narrativo"]],S.tono,function(v){S.tono=v})])]));
 }
 function selector(lbl,ops,val,set){var id=nid("s");var s=el("select",{id:id});ops.forEach(function(o){var op=el("option",{value:o[0],text:o[1]});if(o[0]===val)op.selected=true;s.appendChild(op)});s.addEventListener("change",function(){set(s.value);salida()});return el("div",{},[el("label",{for:id,text:lbl}),s])}
-var INF={propio:"Deja tu informe en datos/05-fuentes/ y dile al asistente que lo lea.",defecto:"Se usará defecto/informe-innero-impacto.md. Las skills avisarán de que no es tu informe.",pendiente:"Las skills dirán que falta el informe y no inventarán nada de tu RADAR."};
+var INF={propio:"Se usa tu informe. Si quieres cambiarlo, pégalo en el apartado Informe.",defecto:"Se usará un informe de ejemplo. El asistente te avisará de que no es el tuyo.",pendiente:"El asistente dirá que falta tu informe y no inventará nada de tu RADAR."};
 function p1(m){
   var tip=el("div",{class:"tip",text:INF[S.informe]});var g=el("div",{class:"grid",role:"radiogroup","aria-label":"Origen del informe"});
-  [["propio","📎","Tengo mi informe","Lo subo a datos/05-fuentes/"],["defecto","🧪","Usar el de ejemplo","El asistente avisará"],["pendiente","⏳","Aún no lo tengo","Queda pendiente, sin inventar"]].forEach(function(o){
+  [["propio","📎","Tengo mi informe","Lo pego aquí"],["defecto","🧪","Usar el de ejemplo","El asistente avisará"],["pendiente","⏳","Aún no lo tengo","Queda pendiente, sin inventar"]].forEach(function(o){
     var b=el("button",{type:"button",class:"opt"+(S.informe===o[0]?" on":""),role:"radio","aria-checked":S.informe===o[0]?"true":"false",onclick:function(){S.informe=o[0];[].forEach.call(g.children,function(x){x.classList.remove("on");x.setAttribute("aria-checked","false")});b.classList.add("on");b.setAttribute("aria-checked","true");tip.textContent=INF[o[0]];salida()}},[el("span",{class:"ic",text:o[1]}),el("strong",{text:o[2]}),el("small",{text:o[3]})]);g.appendChild(b)});
   m.appendChild(tarjeta("📄 2 · Tu informe de Innero Impacto","El plugin se apoya en tu informe. Elige de dónde sale.",[g,tip]));
 }
@@ -242,7 +242,7 @@ function p2(m){
   var anillo=el("div",{class:"ringwrap"},[
     el("div",{id:"ringbox"}),
     el("div",{style:"flex:1;min-width:230px"},[el("p",{class:"sub",text:"Aquí puedes aportar todo lo que el asistente necesita para escribir como tú. El anillo muestra cuánto sabe de ti. Cada campo es opcional; lo que no escribas queda como «[por completar]»."}),
-     el("div",{class:"priv",text:"Privacidad: lo que escribes se queda en tu navegador y en tu fichero ajustes.md. Esta página no lo envía a ningún sitio."})])]);
+     el("div",{class:"priv",text:"Privacidad: lo que escribes se queda en tu ordenador. Esta página no lo envía a ningún sitio."})])]);
   m.appendChild(tarjeta("🗣️ 3 · Tu voz","",[anillo]));
   var sb=el("div",{class:"sub2",role:"tablist"});SUBV.forEach(function(t,i){sb.appendChild(el("button",{type:"button",role:"tab",class:"chip"+(sub===i?" on":""),"aria-selected":sub===i?"true":"false",onclick:function(){sub=i;pintar()},text:t}))});
   m.appendChild(sb);ring();
@@ -279,7 +279,7 @@ function p3(m){
   var L=S.linkedin;
   m.appendChild(tarjeta("🔄 4 · Tu pipeline de LinkedIn","De la noticia al post. Las dos paradas naranja no se pueden quitar: tú decides siempre.",[el("div",{class:"flow",id:"flow"}),
     interruptor("Carrusel de 9 slides","Además del texto del post",L.carrusel,function(v){L.carrusel=v}),
-    interruptor("Programar con Metricool","Opcional. Las credenciales van en pipeline/config/.env, nunca aquí",L.metricool,function(v){L.metricool=v}),
+    interruptor("Programar con Metricool","Opcional. Tus claves nunca se escriben aquí ni en el chat: el asistente te guía",L.metricool,function(v){L.metricool=v}),
     interruptor("Tú eliges las noticias","Parada obligatoria",true,function(){},true),interruptor("Tú apruebas el borrador","Parada obligatoria. Nada se publica sin tu OK",true,function(){},true),
     campo("Hashtags habituales",L.hashtags,function(v){L.hashtags=limpia(v,200)},{max:200,ph:"#ejemplo #otro",hint:"Opcional."})]));flujo();
   var c=el("div",{class:"card"});m.appendChild(c);c.appendChild(el("h2",{text:"Tus sectores"}));
@@ -307,7 +307,7 @@ function p4(m){
   m.appendChild(tarjeta("🎨 5 · Diseño","Elige tus colores o, más rápido, pega la dirección de un sitio público que te guste: el plugin toma sus colores, tipografías e imágenes.",[
     el("h3",{text:"Desde una dirección web",style:"margin-top:6px"}),el("label",{for:"durl",text:"Dirección pública (https)"}),ui,msg,
     el("div",{class:"btns"},[ap]),
-    el("p",{class:"hint",text:SERVIDOR?"Se descarga y se lee como texto: no se ejecuta nada del sitio. Las imágenes del sitio pueden tener derechos de autor.":"Esta copia no puede descargar sitios por sí sola. La dirección queda en tus ajustes y el asistente aplica el diseño al guardarlos (o abre el sitio local con servidor_config.py y pulsa aquí)."}),
+    el("p",{class:"hint",text:SERVIDOR?"Se descarga y se lee como texto: no se ejecuta nada del sitio. Las imágenes del sitio pueden tener derechos de autor.":"Esta copia no puede descargar sitios por sí sola. La dirección queda en tu configuración y el asistente aplica el diseño cuando la guardas."}),
     el("h3",{text:"O elige los colores a mano",style:"margin-top:20px"}),sw,prev,el("div",{class:"btns"},[boton("Volver al diseño de Innero",function(){d.colores=JSON.parse(JSON.stringify(DEF));pintar();salida()},true)]),
     el("div",{class:"tip",text:"Logotipo, iconos e imágenes de Innero: permiso de redistribución pendiente de confirmar con Innero."})]));paint();}
 function paint(){var c=S.diseno.colores;var a=$("pt");if(!a)return;a.style.background="linear-gradient(135deg,"+c.fondo_profundo+","+c.fondo+")";$("b1").style.background=c.fondo;$("b2").style.background=c.acento;$("b3").style.background=c.aviso;$("pb").style.background=c.claro+"44"}
@@ -352,15 +352,15 @@ function fusiona(b,j){if(!j||typeof j!=="object")return b;
 /* ---------- guardar ---------- */
 function p5(m){
   var res=el("div",{class:"ok",id:"gm",role:"status","aria-live":"polite"});
-  var out=el("pre",{id:"out",tabindex:0,"aria-label":"Contenido de ajustes.md"});out.textContent=MD;
+  var out=el("pre",{id:"out",tabindex:0,"aria-label":"Texto de tu configuración"});out.textContent=MD;var det=el("details",{},[el("summary",{text:"Ver el texto de tu configuración (para copiar y pegar)"}),out]);
   var bt=[];
-  if(SERVIDOR)bt.push(boton("💾 Guardar en mi carpeta del plugin",function(){res.className="ok";res.textContent="Guardando…";post("/api/ajustes",{ajustes:limpiaEstado()}).then(function(x){res.className="ok";sucio=false;res.textContent=x.mensaje||"Guardado."}).catch(function(e){res.className="err";res.textContent=String(e.message||e)})},false,"gd"));
+  if(SERVIDOR)bt.push(boton("💾 Guardar mi configuración",function(){res.className="ok";res.textContent="Guardando…";post("/api/ajustes",{ajustes:limpiaEstado()}).then(function(x){res.className="ok";sucio=false;res.textContent=x.mensaje||"Guardado."}).catch(function(e){res.className="err";res.textContent=String(e.message||e)})},false,"gd"));
   bt.push(boton("📋 Copiar",function(){var t=MD;function ok(){res.className="ok";res.textContent="✔ Copiado. Pégalo en el chat con «aplica estos ajustes»."}function fb(){var r=document.createRange();r.selectNodeContents(out);var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand("copy");ok()}catch(e){res.className="err";res.textContent="Selecciona el texto y cópialo a mano."}}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb()},!SERVIDOR));
-  bt.push(boton("⬇️ Descargar ajustes.md",function(){var a=document.createElement("a");var u=URL.createObjectURL(new Blob([MD],{type:"text/markdown"}));a.href=u;a.download="ajustes.md";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000)},true));
+  bt.push(boton("⬇️ Descargar mi configuración",function(){var a=document.createElement("a");var u=URL.createObjectURL(new Blob([MD],{type:"text/markdown"}));a.href=u;a.download="mi-configuracion-radar.md";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000)},true));
   var rem=el("input",{type:"checkbox",id:"rem"});var a=almacen();rem.checked=!!a&&a.getItem(KEY+"-on")==="1";rem.disabled=!a;
   rem.addEventListener("change",function(){var al=almacen();if(!al)return;if(rem.checked){al.setItem(KEY+"-on","1");guarda()}else{al.removeItem(KEY+"-on");al.removeItem(KEY)}});
-  m.appendChild(tarjeta("✅ 6 · Listo: tus ajustes","Este es el fichero que leen las skills. "+(SERVIDOR?"Guárdalo directamente en tu carpeta del plugin.":"Cópialo o descárgalo."),[el("p",{id:"mini",class:"hint",text:resumen()}),out,el("div",{class:"btns"},bt),res,
-    el("div",{class:"tip"},[el("b",{text:"Cómo se aplica. "}),SERVIDOR?"«Guardar» escribe ajustes.md, tus sectores, tu voz y tu diseño en la carpeta; las skills y los paneles lo usan al instante.":"En Claude o ChatGPT, pega el texto en el chat con «aplica estos ajustes»: el asistente ejecuta aplicar_ajustes.py (sectores, voz, diseño) y te pide confirmación. En local: guarda el fichero en datos/00-ajustes/ y ejecuta python3 pipeline/scripts/aplicar_ajustes.py."]),
+  m.appendChild(tarjeta("✅ 6 · Listo: tu configuración","Esto es lo que recordará tu asistente. "+(SERVIDOR?"Pulsa «Guardar» y listo.":"Cópiala o descárgala."),[el("p",{id:"mini",class:"hint",text:resumen()}),det,el("div",{class:"btns"},bt),res,
+    el("div",{class:"tip"},[el("b",{text:"Cómo se aplica. "}),SERVIDOR?"«Guardar» aplica al momento tus sectores, tu voz y tu diseño.":"Pega el texto en el chat con «aplica mi configuración»: el asistente te enseña qué cambiaría y te pide confirmación antes de guardar nada."]),
     el("div",{class:"priv"},[el("label",{class:"ck"},[rem,el("span",{},[el("b",{text:"Recordar mis respuestas en este navegador"}),el("small",{text:"Apagado por defecto. Guarda una copia en este navegador para no repetir al volver. Tus datos personales quedan en este equipo: no lo actives en un ordenador compartido."})])]),
       boton("🗑️ Borrar lo recordado y vaciar el formulario",function(){var al=almacen();if(al){al.removeItem(KEY);al.removeItem(KEY+"-on")}S=nuevo();cur=0;sub=0;pintar();salida()},true)])]));
 }

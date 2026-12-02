@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""probar_experiencia.py - Prueba de funcionamiento y de experiencia de uso, sin red y sin tocar tus datos.
+
+Trabaja sobre una copia temporal del plugin. Comprueba: hooks válidos, skills con las reglas de conversación,
+lenguaje sin jerga en el sitio, recordatorio de preguntas cada 10 minutos, sitio local que arranca y responde,
+guardado de borradores con sus límites de seguridad y copia/restauración de datos.
+Uso: python3 pipeline/scripts/probar_experiencia.py   (sale con 1 si algo falla)"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+sys.path.insert(0, str(HERE))
+fallos = []
+
+
+def ok(cond, msg):
+    if not cond:
+        fallos.append(msg)
+
+
+def http(url, metodo="GET", cuerpo=None, cab=None):
+    req = urllib.request.Request(url, method=metodo, data=json.dumps(cuerpo).encode() if cuerpo is not None else None, headers=cab or {})
+    try:
+        with urllib.request.urlopen(req, timeout=5) as r:
+            return r.status, r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode("utf-8", "replace")
+
+
+# 1. Hooks
+h = json.loads((ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
+for ev in ("SessionStart", "UserPromptSubmit", "PostToolUse"):
+    ok(ev in h, f"falta el hook {ev}")
+    for g in h.get(ev, []):
+        for x in g["hooks"]:
+            m = re.search(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^\"]+)", x["command"])
+            ok(bool(m) and (ROOT / m.group(1)).is_file(), f"el hook {ev} apunta a un script que no existe")
+
+# 2. Skills: reglas de conversación
+for s in sorted((ROOT / "skills").glob("*/SKILL.md")):
+    t = s.read_text(encoding="utf-8")
+    ok("Cómo hablas con la persona (obligatorio)" in t, f"{s.parent.name}: falta el bloque de conversación")
+    ok("AskUserQuestion" in t and "10 minutos" in t, f"{s.parent.name}: falta AskUserQuestion o la regla de 10 minutos")
+
+# 3. Lenguaje del sitio (lo que ve la persona): sin nombres de fichero ni comandos
+jerga = re.compile(r"ajustes\.md|datos/|pipeline/|python3|servidor_config|\.py\b|skills?\b|references/", re.I)
+for f in (HERE / "sitio").glob("*.tpl.html"):
+    t = f.read_text(encoding="utf-8")
+    t = re.sub(r"<script>.*?</script>", lambda m: "\n".join(re.findall(r'"([^"\n]{12,})"', m.group(0))), t, flags=re.S)
+    for linea in t.splitlines():
+        if jerga.search(linea) and not linea.lstrip().startswith(("//", "var ", "function")):
+            fallos.append(f"{f.name}: jerga visible: {linea.strip()[:90]}")
+ok(not re.search(r"ajustes\.md|carpeta del plugin", (HERE / "panel-linkedin.template.html").read_text(encoding="utf-8")), "panel de noticias: jerga visible")
+
+# 4. Recordatorio de preguntas
+import ritmo_preguntas as rp
+d, a = rp.decidir("PostToolUse", {"tool_name": "Skill", "tool_input": {"skill": "radar-espejo"}}, {}, 1000)
+ok(a is None and d["activo"] == 1000, "ritmo: no marca la skill de radar")
+d, a = rp.decidir("PostToolUse", {"tool_name": "Bash"}, d, 1000 + 601)
+ok(a and "AskUserQuestion" in a, "ritmo: debe avisar tras 10 minutos")
+d, a = rp.decidir("PostToolUse", {"tool_name": "Bash"}, d, 1000 + 700)
+ok(a is None, "ritmo: no debe avisar dos veces seguidas")
+d, a = rp.decidir("PostToolUse", {"tool_name": "AskUserQuestion"}, d, 1000 + 800)
+d, a = rp.decidir("PostToolUse", {"tool_name": "Bash"}, d, 1000 + 900)
+ok(a is None, "ritmo: tras preguntar no debe avisar")
+d, a = rp.decidir("UserPromptSubmit", {}, {"activo": 0, "pregunta": 0}, 99999)
+ok(a is None, "ritmo: sin skill de radar en uso no debe avisar")
+
+# 5. Sitio local en una copia temporal
+tmp = Path(tempfile.mkdtemp(prefix="radar-prueba-"))
+srv = None
+try:
+    copia = tmp / "plugin"
+    shutil.copytree(ROOT, copia, ignore=lambda d, n: [x for x in n if x in (".git", "sitio-local", "__pycache__") or (x == "datos" and Path(d) == ROOT)])
+    env = {**os.environ, "CLAUDE_PLUGIN_DATA": str(tmp / "data")}
+    for k in ("RADAR_FOLDER", "LINKEDIN_PIPELINE_FOLDER"):
+        env.pop(k, None)
+    arr = copia / "pipeline" / "scripts" / "arrancar_sitio.py"
+    r = subprocess.run([sys.executable, str(arr), "--hook"], env=env, capture_output=True, text=True, timeout=40)
+    ok(r.returncode == 0, "arrancar_sitio falla")
+    try:
+        sal = json.loads(r.stdout)
+        url = re.search(r"http://127\.0\.0\.1:\d+/", sal["systemMessage"]).group(0)
+    except Exception:  # noqa: BLE001
+        fallos.append("arrancar_sitio no devuelve la dirección: " + r.stdout[:120])
+        url = None
+    ok((copia / "datos" / "01-identidad").is_dir(), "no crea los datos desde la plantilla")
+    ok((copia / "sitio-local" / "configuracion.html").is_file(), "no genera sitio-local")
+    if url:
+        ok(http(url + "api/estado")[0] == 200, "el sitio no responde")
+        for pg in ("", "configuracion.html", "noticias.html", "pipeline.html"):
+            c, b = http(url + pg)
+            ok(c == 200 and "Radar" in b, f"página {pg or 'inicio'} no carga")
+        ok(http(url + "panel-radar.html")[0] == 404, "panel antiguo sigue expuesto")
+        ok(http(url + "api/ajustes")[0] == 403, "ajustes sin token debe dar 403")
+        # guardado de borradores
+        dd = copia / "datos" / "06-linkedin" / "drafts"
+        dd.mkdir(parents=True, exist_ok=True)
+        (dd / "d-2026-01-01-1.json").write_text(json.dumps({"id": "d-2026-01-01-1", "approved": False, "published": False, "date": None, "post": "x"}), encoding="utf-8")
+        tok = re.search(r'RADAR_TOKEN = "([^"]+)"', http(url + "noticias.html")[1])
+        ok(bool(tok), "noticias.html no lleva token de sesión")
+        if tok:
+            cab = {"X-Radar-Token": tok.group(1), "Content-Type": "application/json"}
+            c, _ = http(url + "api/borrador", "POST", {"borrador": {"id": "d-2026-01-01-1", "approved": True, "published": True, "nuevo": 1, "date": "2026-02-03"}}, cab)
+            j = json.loads((dd / "d-2026-01-01-1.json").read_text(encoding="utf-8"))
+            ok(c == 200 and j["approved"] is True and j["date"] == "2026-02-03", "no guarda la aprobación")
+            ok(j["published"] is False and "nuevo" not in j, "el guardado cambió published o añadió campos")
+            ok(http(url + "api/borrador", "POST", {"borrador": {"id": "d-../../x", "approved": True}}, cab)[0] == 400, "acepta un id peligroso")
+            ok(http(url + "api/borrador", "POST", {"borrador": {"id": "d-2026-09-09-9"}}, cab)[0] == 400, "crea borradores nuevos")
+            ok(http(url + "api/borrador", "POST", {"borrador": {"id": "d-2026-01-01-1"}}, {**cab, "Origin": "http://evil.example"})[0] == 403, "acepta otro origen")
+        ok(http(url + "api/borrador", "POST", {"borrador": {}}, {"Content-Type": "application/json"})[0] == 403, "borrador sin token")
+        # una segunda sesión reutiliza el servidor y deja copia de los datos
+        r2 = subprocess.run([sys.executable, str(arr), "--hook"], env=env, capture_output=True, text=True, timeout=40)
+        ok(url in r2.stdout, "la segunda sesión no reutiliza el servidor")
+        ok((tmp / "data" / "copia-de-tus-datos" / "06-linkedin").is_dir(), "no guarda copia de tus datos")
+        shutil.rmtree(copia / "datos")
+        subprocess.run([sys.executable, str(arr), "--hook"], env=env, capture_output=True, text=True, timeout=40)
+        ok((copia / "datos" / "06-linkedin" / "drafts" / "d-2026-01-01-1.json").is_file(), "no restaura los datos tras una actualización")
+finally:
+    try:
+        est = json.loads((tmp / "plugin" / "datos" / "00-ajustes" / ".sitio.json").read_text(encoding="utf-8"))
+        subprocess.run(["pkill", "-f", f"servidor_config.py --puerto {est['puerto']}"], timeout=5)
+    except Exception:  # noqa: BLE001
+        pass
+    time.sleep(0.3)
+    shutil.rmtree(tmp, ignore_errors=True)
+
+for f in fallos:
+    print("FALLO:", f)
+print("Experiencia: " + ("FALLA" if fallos else "todo correcto"))
+sys.exit(1 if fallos else 0)

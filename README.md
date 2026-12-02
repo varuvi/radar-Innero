@@ -16,6 +16,7 @@ Pensado para cualquier persona que tenga su informe de Innero Impacto, y para fu
 | `skills/radar-linkedin-redactor` | Post y carrusel de 9 slides con tu voz, tras cuatro preguntas por noticia |
 | `pipeline/` | Scripts (carruseles, panel, Metricool), tareas programadas y ejemplos |
 | `.codex-plugin/plugin.json` | Manifiesto para ChatGPT/Codex: versión, autor, enlaces e icono (`assets/`) |
+| `hooks/hooks.json` | Claude Code: al abrir sesión deja en marcha tu sitio local y recuerda preguntar al menos cada 10 minutos |
 | `.claude-plugin/plugin.json` | Manifiesto del plugin para Claude (nombre, versión y nombre de pila que se pide al activarlo) |
 | `panel-radar.html` | Tu sitio local: tu RADAR, el pipeline, tu voz y Ajustes (nombre editable) |
 | `sitio/` | El sitio del plugin, genérico: `index.html` (inicio), `configuracion.html`, `noticias.html` y `pipeline.html`. Tu versión con tus datos se genera en `sitio-local/` con `construir_sitio.py` y se sirve en local con `servidor_config.py` (guarda directamente en tus ficheros). `configuracion.html` sirve también como artifact (Claude) o sitio (ChatGPT) |
@@ -102,7 +103,9 @@ Para cambiarlo con una dirección web, abre el sitio de configuración (`python3
 - La web de configuración no envía nada a ningún servidor: sin red, sin analítica, sin recursos externos. «Recordar en este navegador» está apagado por defecto.
 - `aplicar_ajustes.py` guarda copias previas en `datos/00-ajustes/copias/` (carpeta solo para tu usuario, las 8 últimas de cada fichero). Bórralas cuando quieras.
 - Antes de subir a GitHub ejecuta `python3 pipeline/scripts/comprobar_privacidad.py`: avisa de ficheros personales, teléfonos, correos y tokens. Con `--hook` se instala como pre-commit y lo hace solo.
-- Para borrar todo lo tuyo: elimina `datos/`, `sitio-local/` y los paneles `panel-*.html`.
+- El sitio local solo escucha en tu ordenador (127.0.0.1), no manda nada fuera, no instala servicios y se cierra solo tras 12 horas sin uso.
+- En Claude Code, cada sesión guarda una copia de `datos/` en el directorio de datos del plugin (`~/.claude/plugins/data/`, solo para tu usuario) para recuperarla tras una actualización. El recordatorio de preguntas guarda solo tres marcas de hora, sin texto.
+- Para borrar todo lo tuyo: elimina `datos/`, `sitio-local/`, los paneles `panel-*.html` y esa copia.
 
 ## Aviso
 

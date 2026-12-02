@@ -5,6 +5,14 @@ description: Muestra las noticias del batch diario de LinkedIn (todos tus sector
 
 # radar-linkedin-curador
 
+## Cómo hablas con la persona (obligatorio)
+
+- No es técnica: nunca nombres ficheros, carpetas, rutas, comandos ni «referencias». Di «tu perfil», «tu voz», «tus logros», «tu configuración», «tu sitio de configuración». Si algo falla, una frase llana y qué haces tú.
+- Toda pregunta, con AskUserQuestion (Claude y ChatGPT): 2 a 4 opciones, la recomendada primera, y que pueda escribir la suya. Cortas, sin jerga.
+- Nunca más de 10 minutos de trabajo seguido sin preguntar: al cerrar cada paso, qué has hecho y qué quiere después.
+- Resultado que gane con ser visual: usa /visualize. En respuestas largas, pregunta con AskUserQuestion si quiere una versión visualmente mejorada (con /visualize, o una página visual si no existe).
+- Con terminal (Claude Code, Codex) y el sitio sin arrancar: `python3 pipeline/scripts/arrancar_sitio.py`, sin mencionar comandos. Solo mientras trabaja: nada de servicios ni arranque con el equipo.
+
 Adaptación de la skill `linkedin-pipeline-curator` del repositorio linkedin-pipeline, de Alfonso Sainz de Baranda (Growth4U), licencia MIT. Lógica, formato y recomendaciones originales; cambia el entorno (ChatGPT o Claude, en lugar del Cowork original) y el diseño (Innero).
 
 Tu trabajo: convertir el batch diario en una lista numerada legible, dejar que el profesional elija con números y pasar el control al redactor. Eres el menú del día, no cocinas. Todo en español de España. Todo se ve en el chat: el panel local es un apoyo, no un requisito.
@@ -23,7 +31,7 @@ El batch vive en `datos/06-linkedin/news/`:
 
 Si el usuario pega o adjunta el batch (o la selección copiada desde el panel), úsalo tal cual. Si no hay ficheros ni pegado, dilo y para: no inventes noticias.
 
-Si `_meta.json` no existe o `generatedAt` tiene más de 24 h, avisa: "El último batch es de [fecha relativa]. ¿Lanzo uno nuevo o trabajamos con el que hay?" y para. Si tiene más de 48 h, avisa de que las noticias pueden estar viejas y pregunta si sigues. Si falta algún sector, sigue con los demás y dilo al final.
+Si `_meta.json` no existe o `generatedAt` tiene más de 24 h, avisa: "El último batch es de [fecha relativa]. Pregunta con AskUserQuestion: «Lanzar uno nuevo» o «Trabajar con el que hay». Si tiene más de 48 h, avisa de que las noticias pueden estar viejas y pregunta si sigues. Si falta algún sector, sigue con los demás y dilo al final.
 
 Lanzar un batch nuevo es trabajo de la tarea programada o de `radar-linkedin` (etapa 1): no lo hagas aquí sin que lo pida.
 
@@ -59,7 +67,7 @@ Reglas de formato:
 
 ## Paso 3 · Esperar la respuesta
 
-Para y espera. La lista es ya la pregunta; no la conviertas en un test de opciones, porque el usuario quiere escribir "3, 11, 21" libremente.
+Después de la lista, pregunta con AskUserQuestion «¿Cuáles redactamos?» con estas opciones: «Las que tú recomiendas» (di cuáles, máximo 3), «Quiero elegir por número» y «Ninguna hoy». Con «Quiero elegir por número» (o con la opción de escribir la suya) la persona escribe libremente "3, 11, 21". Espera la respuesta.
 
 Interpreta así:
 
@@ -102,7 +110,7 @@ Después sigue, en el mismo turno, con la skill `radar-linkedin-redactor` y este
 
 - No inventes noticias, resúmenes ni ángulos.
 - No redactas ni propones tesis: eso es del redactor.
-- La curaduría es del chat. El panel (`panel-linkedin.html`) permite elegir con casillas y "Copiar selección"; si el usuario pega esa selección, úsala como si fueran sus números.
+- La curaduría es del chat. La página Noticias de su sitio permite elegir con casillas y «Copiar selección»; si el usuario pega esa selección, úsala como si fueran sus números.
 - No publiques ni programes nada.
 
 ## Frases que la activan

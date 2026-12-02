@@ -1,5 +1,15 @@
 # Cambios
 
+## 1.1.0 · 2026-12-02 (experiencia para personas no técnicas)
+- **Lenguaje llano.** Las skills, el sitio y las guías de uso ya no mandan a la persona a ficheros, carpetas ni comandos: hablan de «tu perfil», «tu voz», «tu configuración» y «tu sitio de configuración». Cada skill lleva un bloque de reglas de conversación.
+- **AskUserQuestion siempre**, en Claude y en ChatGPT, también para elegir noticias, aprobar cambios y cerrar cada paso. Las cuatro preguntas del redactor van en una sola llamada.
+- **Pregunta al menos cada 10 minutos.** Regla en las skills y, en Claude Code, un hook que avisa al asistente si pasan 10 minutos de trabajo con una skill de Radar sin preguntar (`pipeline/scripts/ritmo_preguntas.py`). Guarda solo tres marcas de tiempo.
+- **Sitio embebido y arrancado en local.** Nuevo `hooks/hooks.json` y `pipeline/scripts/arrancar_sitio.py`: al abrir sesión crea los datos si faltan, genera el sitio, lo arranca en 127.0.0.1 (se abre solo la primera vez) y lo cierra tras 12 h sin uso. Sin servicios del sistema ni arranque con el equipo. En ChatGPT con Codex lo arranca el asistente con el mismo script. Copia de tus datos en el directorio de datos del plugin y restauración tras una actualización.
+- **La página Noticias guarda sola** fechas, textos y aprobaciones (`/api/borrador`): sin elegir carpetas ni descargar ficheros. Solo cambia borradores que ya existen y nunca toca `published`.
+- Se retira el panel antiguo `panel-radar.html` del servidor (el sitio cubre todo). La configuración se llama «mi configuración» y su texto queda plegado.
+- **/visualize** para resultados visuales y, en respuestas largas, pregunta si quiere una versión visualmente mejorada.
+- Nuevo `pipeline/scripts/probar_experiencia.py`: prueba de hooks, skills, lenguaje del sitio, ritmo de preguntas, servidor local, guardado y restauración.
+
 ## 1.0.9 · 2026-12-01 (icono de Innero y enlaces del plugin)
 - **Icono correcto.** El `icono-innero.png` anterior (160 px) era el dibujo del radar, no el logo. Ahora el icono es el de innero.pro (512x512, cuadrado): `assets/icon.png` (compositor) y `assets/logo.png` (ficha). Mismo permiso pendiente con Innero que el resto de imágenes (ver `NOTICE.md`).
 - **Manifiesto de ChatGPT/Codex nuevo:** `.codex-plugin/plugin.json` con `interface` (nombre, descripcion, `composerIcon`, `logo`, `websiteURL`, color) siguiendo la documentación de OpenAI. El icono es el mismo en escritorio y móvil: no hay campo distinto por dispositivo.

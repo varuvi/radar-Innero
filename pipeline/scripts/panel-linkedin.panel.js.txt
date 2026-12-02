@@ -2,6 +2,7 @@
 // Adaptado del artifact de linkedin-pipeline (Alfonso Sainz de Baranda · Growth4U, MIT).
 var NOMBRE = "__NOMBRE__";
 var dirH = null;
+var RADAR_TOKEN = "__RADAR_TOKEN__";
 (function(){ try { var n = localStorage.getItem('radar-nombre'); if (n) NOMBRE = String(n).replace(/[^\w .'\-\u00C0-\u024F]/g, '').slice(0, 40) || NOMBRE; } catch (e) {} })();
 function nombrePila() { return NOMBRE; }
 function brandTitle() { return 'Radar ' + NOMBRE; }
@@ -20,7 +21,7 @@ function renderCadencia() {
   var c = (CONFIG && CONFIG.cadencia) || [];
   document.getElementById('cadencia').innerHTML = c.length
     ? c.map(function(x){ return _esc(x.dia) + ' <strong style="color:var(--navy)">' + _esc(x.hora) + '</strong>' + (x.formato ? ' · ' + _esc(x.formato) : ''); }).join('<br>')
-    : 'Sin cadencia definida. Se fija en <code>datos/06-linkedin/sectores.json</code>.';
+    : 'Sin cadencia definida. La eliges en tu sitio de configuración.';
 }
 function renderSel() {
   var bar = document.getElementById('selbar'); var arr = Array.from(selected).sort(function(a, b){ return a - b; });
@@ -103,12 +104,20 @@ async function persistDraft(d, msg) {
   if (!/^d-[A-Za-z0-9][A-Za-z0-9._-]{0,60}$/.test(String(d.id))) { toast('Id de borrador no válido: no se guarda.'); return; }
   updatePublishBtn(); renderBacklog(); renderWeek(); renderStats();
   var clean = Object.assign({}, d); delete clean._path; var text = JSON.stringify(clean, null, 2);
+  if (RADAR_TOKEN) {
+    try {
+      var r = await fetch('/api/borrador', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Radar-Token': RADAR_TOKEN }, body: JSON.stringify({ borrador: clean }), credentials: 'same-origin', cache: 'no-store' });
+      var x = await r.json();
+      toast(r.ok ? msg + ' y guardado.' : 'No se pudo guardar: ' + (x.error || 'error'));
+    } catch (e) { toast('No se pudo guardar. Recarga la página e inténtalo de nuevo.'); }
+    return;
+  }
   if (dirH) {
     try { await writeFile('datos/06-linkedin/drafts/' + d.id + '.json', text); toast(msg + ' y guardado en tu carpeta.'); return; }
     catch (e) { toast('No se pudo guardar en la carpeta: ' + e.message); }
   }
   var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = d.id + '.json'; document.body.appendChild(a); a.click(); a.remove();
-  toast(msg + '. Guarda el fichero descargado en datos/06-linkedin/drafts/ (o abre la carpeta del plugin en Chrome/Edge para guardar solo).');
+  toast(msg + '. Se ha descargado el borrador: guárdalo en la carpeta de borradores de tu Radar, o abre este sitio desde tu ordenador para que se guarde solo.');
 }
 document.getElementById('edDate').addEventListener('change', function(){ var d = DRAFTS.find(function(x){ return x.id === currentDraftId; }); if (d) { d.date = this.value || null; if (d.date) d.day = new Date(d.date + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'long' }); persistDraft(d, 'Fecha actualizada'); } });
 document.getElementById('edTime').addEventListener('change', function(){ var d = DRAFTS.find(function(x){ return x.id === currentDraftId; }); if (d) { d.time = this.value || null; persistDraft(d, 'Hora actualizada'); } });
@@ -128,3 +137,9 @@ document.getElementById('btnNombre').addEventListener('click', async function() 
     } catch (e) { toast('Nombre cambiado, pero no se pudo guardar en disco: ' + e.message); }
   } else toast('Nombre cambiado en este navegador. Abre la carpeta del plugin para guardarlo en datos/00-ajustes/ajustes.md.');
 });
+
+// ---- sitio local: guardado automático, sin carpetas ni descargas ----
+if (RADAR_TOKEN) {
+  ['btnCarpeta', 'btnNombre'].forEach(function(i){ var e = document.getElementById(i); if (e) e.style.display = 'none'; });
+  setInd('se guarda solo');
+}

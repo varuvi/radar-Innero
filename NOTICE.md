@@ -8,7 +8,7 @@ El pipeline de LinkedIn de este plugin (estructura de dos skills, clasificación
 
 - Repositorio original: https://github.com/Growth4U-systems/linkedin-pipeline
 - Licencia: MIT. Copyright (c) 2026 Alfonso Sainz de Baranda · Growth4U Systems.
-- Cambios de esta versión: adaptación de Cowork a ChatGPT y Claude (skills en lugar de artifacts, sin Slack ni montajes de Cowork, preguntas numeradas en lugar de AskUserQuestion), scripts en Python con Pillow en lugar de Playwright, voz y criterios tomados del RADAR de cada persona, nombre del asistente obtenido en la instalación y editable, y diseño de Innero.
+- Cambios de esta versión: adaptación de Cowork a ChatGPT y Claude (skills en lugar de artifacts, sin Slack ni montajes de Cowork, AskUserQuestion en Claude y en ChatGPT), scripts en Python con Pillow en lugar de Playwright, voz y criterios tomados del RADAR de cada persona, nombre del asistente obtenido en la instalación y editable, y diseño de Innero.
 
 La licencia MIT original exige conservar el aviso de copyright y el texto de la licencia; ambos están en `LICENSE`.
 

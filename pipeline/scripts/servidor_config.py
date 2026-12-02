@@ -14,9 +14,11 @@ Se cierra con Ctrl+C.
 """
 import http.server
 import json
+import os
 import secrets
 import sys
 import threading
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -25,7 +27,31 @@ ROOT = HERE.parent.parent
 TOKEN = secrets.token_urlsafe(24)
 BLOQUEO = threading.Lock()
 MAX_CUERPO = 450_000
+ULTIMA_ACTIVIDAD = [time.monotonic()]
+INACTIVO_MAX = 12 * 3600  # sin uso en 12 h, el servidor se cierra solo; la siguiente sesión lo vuelve a arrancar
 ULTIMA_DESCARGA = [0.0]  # una descarga de diseño cada 5 s como mucho (evita que algo local use el servidor para sondear webs)
+
+
+def guardar_borrador(nuevo):
+    """Guarda los cambios que la persona hace en un borrador que YA existe (fecha, hora, texto, aprobación).
+    No crea borradores, no toca `published` (solo lo cambia el publicador) y valida id, fecha y hora."""
+    import radar_common as rc
+    if not rc.valid_draft(nuevo):
+        raise ValueError("Borrador no válido.")
+    ruta = rc.pipeline_dirs(ROOT)["drafts"] / (nuevo["id"] + ".json")
+    if not ruta.is_file():
+        raise ValueError("Ese borrador no existe.")
+    if "approved" in nuevo and not isinstance(nuevo["approved"], bool):
+        raise ValueError("Borrador no válido.")
+    actual = json.loads(ruta.read_text(encoding="utf-8"))
+    for k, v in nuevo.items():
+        if k in ("id", "published") or k not in actual:  # solo cambia campos que ya existen
+            continue
+        actual[k] = v
+    tmp = ruta.parent / (nuevo["id"] + ".json.tmp")
+    tmp.write_text(json.dumps(actual, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, ruta)
+    return "Guardado."
 
 
 class H(http.server.BaseHTTPRequestHandler):
@@ -60,17 +86,17 @@ class H(http.server.BaseHTTPRequestHandler):
         if not self._host_ok():
             return self._json(403, {"error": "Host no permitido."})
         ruta = self.path.split("?")[0]
+        if ruta == "/api/estado":  # sin datos personales: solo sirve para saber que este servidor es el de radar-Innero
+            return self._json(200, {"radar": "radar-innero"})
+        ULTIMA_ACTIVIDAD[0] = time.monotonic()
         import construir_sitio as cs
         html = "text/html; charset=utf-8"
-        if ruta in ("/panel-radar.html",):
-            import build_panel_radar
-            return self._enviar(200, build_panel_radar.build(TOKEN), html)
         if ruta in ("/", "/index.html"):
             return self._enviar(200, cs.index(ROOT), html)
         if ruta == "/configuracion.html":
             return self._enviar(200, cs.configuracion(ROOT, fuentes=True, token=TOKEN), html)
         if ruta == "/noticias.html":
-            return self._enviar(200, cs.noticias(ROOT), html)
+            return self._enviar(200, cs.noticias(ROOT, token=TOKEN), html)
         if ruta == "/pipeline.html":
             return self._enviar(200, cs.pipeline(ROOT), html)
         if ruta == "/api/ajustes":
@@ -83,6 +109,7 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._host_ok():
             return self._json(403, {"error": "Host no permitido."})
+        ULTIMA_ACTIVIDAD[0] = time.monotonic()
         origen = self.headers.get("Origin")
         if origen and origen.split("://")[-1].split(":")[0] not in ("127.0.0.1", "localhost"):
             return self._json(403, {"error": "Origen no permitido."})
@@ -121,6 +148,8 @@ class H(http.server.BaseHTTPRequestHandler):
                         raise ValueError(str(e))
                     res = aj.aplicar(ROOT, datos_aj, red=True, log=lambda *_: None)
                     return self._json(200, {"mensaje": "Guardado. " + ("; ".join(res).rstrip(".") if res else "Todo estaba ya aplicado") + "."})
+                if ruta == "/api/borrador":
+                    return self._json(200, {"mensaje": guardar_borrador(datos.get("borrador"))})
                 if ruta == "/api/diseno":
                     return self._json(200, {"mensaje": dd.generar(str(datos.get("url", "")), log=lambda *_: None)})
                 if ruta == "/api/diseno-defecto":
@@ -143,6 +172,16 @@ def main():
     if "--puerto" in sys.argv:
         puerto = int(sys.argv[sys.argv.index("--puerto") + 1])
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", puerto), H)
+
+    def vigilante():
+        while True:
+            time.sleep(60)
+            if time.monotonic() - ULTIMA_ACTIVIDAD[0] > INACTIVO_MAX:
+                srv.shutdown()
+                return
+    threading.Thread(target=vigilante, daemon=True).start()
+    if "--silencioso" in sys.argv:
+        sys.stdout = sys.stderr = open(os.devnull, "w")
     print(f"Sitio de configuración: http://127.0.0.1:{puerto}/  (Ctrl+C para cerrar)")
     try:
         srv.serve_forever()
