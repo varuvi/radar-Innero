@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.5.0 · 2026-12-02 (un solo indicador de versión y de autoguardado)
+- **Faldón unificado:** en todas las páginas, un único indicador «radar-Innero · versión X.Y.Z» arriba a la derecha de la barra, con el mismo estilo. Se quitan las repeticiones (cabecera de cada página, pie y «Sitio local · versión»).
+- **Autoguardado:** el aviso dice «Autoguardado» (antes «se guarda solo» o «Cambios guardados») y en Configuración tiene el mismo estilo que en Noticias.
+- La barra ya no lleva ningún nombre propio por defecto: sale el de pila de quien configura (o nada).
+- Prueba nueva: la versión sale una sola vez por página.
+
 ## 1.4.0 · 2026-12-02 (el diseño desde una web es solo estético)
 - **Diseño desde una dirección web:** ahora solo toma colores, tipografías, tamaño y color del texto. Ya no copia logotipos, imágenes ni fondos de esa web (antes se incrustaba su logo en la cabecera de Noticias). Los logotipos e imágenes siempre son los de Innero y los iconos se tiñen con la paleta nueva. Para quitar un logo ajeno de un diseño anterior: «Volver al diseño de Innero» o aplicar de nuevo la dirección.
 - Prueba nueva que comprueba que ninguna imagen de la web de origen entra en el diseño.

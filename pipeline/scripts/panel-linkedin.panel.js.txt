@@ -141,5 +141,5 @@ document.getElementById('btnNombre').addEventListener('click', async function() 
 // ---- sitio local: guardado automático, sin carpetas ni descargas ----
 if (RADAR_TOKEN) {
   ['btnCarpeta', 'btnNombre'].forEach(function(i){ var e = document.getElementById(i); if (e) e.style.display = 'none'; });
-  setInd('se guarda solo');
+  setInd('Autoguardado');
 }

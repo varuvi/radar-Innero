@@ -60,8 +60,8 @@ def _css(d, fuentes):
     return css
 
 
-def _nav(version, activa, modo=""):
-    n = (TPL / "nav.html").read_text(encoding="utf-8").replace("__VERSION_LABEL__", e(modo or f"versión {version}"))
+def _nav(version, activa, nombre=""):
+    n = (TPL / "nav.html").read_text(encoding="utf-8").replace("__VERSION_LABEL__", e(version)).replace("__NOMBRE_NAV__", e(nombre))
     return n.replace(f'data-p="{activa}"', f'data-p="{activa}" class="on" aria-current="page"')
 
 
@@ -69,12 +69,16 @@ def _sub(texto, subs):
     return re.sub("|".join(map(re.escape, subs)), lambda m: subs[m.group(0)], texto)
 
 
-def configuracion(root, fuentes=False, token=None):
+def _nombre(root, vacio):
+    return "" if vacio else (rc.safe_name(rc.read_nombre(root)) or "")
+
+
+def configuracion(root, fuentes=False, token=None, vacio=False):
     d = dis.cargar()
     version = rc.read_version(root)
     t = (TPL / "configuracion.tpl.html").read_text(encoding="utf-8")
     meta = f'<meta name="radar-token" content="{e(token)}">' if token else ""
-    subs = {"__CSS__": _css(d, fuentes), "__NAV__": _nav(version, "configuracion", "Sitio local" if token else ""), "__VERSION__": version}
+    subs = {"__CSS__": _css(d, fuentes), "__NAV__": _nav(version, "configuracion", _nombre(root, vacio)), "__VERSION__": version}
     t = _sub(t, subs)
     if meta:
         t = t.replace("<title>", meta + "<title>", 1)
@@ -109,7 +113,7 @@ def index(root, vacio=False, fuentes=True):
     cards = "".join(f'<a class="hub" href="{u}"><span class="ic">{i}</span><h2>{e(h)}</h2><p>{e(p)}</p><span class="go">Abrir →</span></a>' for u, i, h, p in tarjetas)
     sec = "".join(f'<span class="chip on" style="background:{e(s.get("color", "#46c368"))};border-color:{e(s.get("color", "#46c368"))}">{e(s.get("label", ""))} · {e(s.get("noticias", cfg.get("noticias_por_sector", 5)))}</span>' for s in sect if isinstance(s, dict)) or '<span class="hint">Aún sin sectores: configúralos en Configuración.</span>'
     t = (TPL / "index.tpl.html").read_text(encoding="utf-8")
-    subs = {"__CSS__": _css(d, fuentes) + "\n" + (TPL / "hub.css").read_text(encoding="utf-8"), "__NAV__": _nav(version, "index"), "__VERSION__": version,
+    subs = {"__CSS__": _css(d, fuentes) + "\n" + (TPL / "hub.css").read_text(encoding="utf-8"), "__NAV__": _nav(version, "index", _nombre(root, vacio)), "__VERSION__": version,
             "__NOMBRE__": e(nombre), "__CARDS__": cards, "__SECTORES__": sec, "__GEN__": gen}
     return _sub(t, subs)
 
@@ -147,7 +151,7 @@ def pipeline(root, vacio=False, fuentes=True):
               ("Publicar aprobados", "pipeline/scheduled-tasks/02-publicar-aprobados.md", "Solo programa lo que tú has aprobado.")]
     th = "".join(f'<li><b>{e(a)}</b><br><small>{e(c)}</small><br><code>{e(b)}</code></li>' for a, b, c in tareas)
     t = (TPL / "pipeline.tpl.html").read_text(encoding="utf-8")
-    subs = {"__CSS__": _css(d, fuentes) + "\n" + (TPL / "hub.css").read_text(encoding="utf-8"), "__NAV__": _nav(version, "pipeline"), "__VERSION__": version,
+    subs = {"__CSS__": _css(d, fuentes) + "\n" + (TPL / "hub.css").read_text(encoding="utf-8"), "__NAV__": _nav(version, "pipeline", _nombre(root, vacio)), "__VERSION__": version,
             "__PASOS__": ph, "__CONTADORES__": caja, "__TABLA__": tabla, "__CADENCIA__": cadh, "__TAREAS__": th}
     return _sub(t, subs)
 
@@ -159,7 +163,7 @@ def noticias(root, vacio=False, token=None):
     d = dis.cargar()
     css = "<style>" + _css(d, False).split("/* panel */")[0] + "</style>"
     extra = "<style>body{padding-top:0}.site{position:sticky;top:0;z-index:50}</style>"
-    nav = _nav(version, "noticias")
+    nav = _nav(version, "noticias", _nombre(root, vacio))
     return re.sub(r"<body([^>]*)>", lambda m: "<body" + m.group(1) + ">" + extra + _solo_nav_css() + nav, h, count=1)
 
 
@@ -173,7 +177,7 @@ def construir(root=ROOT, vacio=False, destino=None):
     root = Path(root)
     out = Path(destino) if destino else root / ("sitio" if vacio else "sitio-local")
     out.mkdir(exist_ok=True)
-    paginas = {"index.html": con_icono(index(root, vacio)), "configuracion.html": con_icono(configuracion(root)), "pipeline.html": con_icono(pipeline(root, vacio)), "noticias.html": con_icono(noticias(root, vacio))}
+    paginas = {"index.html": con_icono(index(root, vacio)), "configuracion.html": con_icono(configuracion(root, vacio=vacio)), "pipeline.html": con_icono(pipeline(root, vacio)), "noticias.html": con_icono(noticias(root, vacio))}
     for n, h in paginas.items():
         (out / n).write_text(h, encoding="utf-8")
     return {n: len(h) // 1024 for n, h in paginas.items()}

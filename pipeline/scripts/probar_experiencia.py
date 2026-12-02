@@ -149,6 +149,10 @@ try:
         ok(fus["voz_origen"] == "informe", "no marca la voz como primera versión")
         ok(fus["voz"]["logros"][0]["ok"] is True and any(x["t"] == "Del informe" and x["ok"] is False for x in fus["voz"]["logros"]), "logros del informe mal marcados")
         ok(_aj.validar({})["nombre"] == "", "el nombre no empieza vacío")
+        for pg in ("", "configuracion.html", "noticias.html", "pipeline.html"):
+            c, b = http(url + pg)
+            ok(b.count("radar-Innero · versión") == 1, "la versión no sale exactamente una vez en %r (sale %d)" % (pg, b.count("radar-Innero · versión")))
+            ok("Sitio local" not in b and "se guarda solo" not in b, "texto de estado antiguo en %r" % pg)
         pl = (ROOT / "pipeline" / "scripts" / "sitio" / "configuracion.tpl.html").read_text(encoding="utf-8")
         vis = re.sub(r"<script>.*?</script>", "", pl, flags=re.S)
         for pat in ["ajustes.md", "datos/", "pipeline/", "python3", "servidor_config", ".py"]:
