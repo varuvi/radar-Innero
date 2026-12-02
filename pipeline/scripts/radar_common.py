@@ -144,13 +144,16 @@ def guardar_marca_logo(root, datos_b64):
         raise ValueError("Falta Pillow en este ordenador (pip install pillow).")
     try:
         im = Image.open(io.BytesIO(crudo))
+        if im.format not in ("PNG", "JPEG", "WEBP"):
+            raise ValueError("Vale un PNG, un JPEG o un WebP; ese formato no.")
+        # dimensiones ANTES de decodificar: una imagen trucada y enorme no se llega a abrir
+        if im.width * im.height > 8_000_000 or min(im.width, im.height) < 8:
+            raise ValueError("La imagen es demasiado grande o demasiado pequeña para un logotipo.")
         im.load()
+    except ValueError:
+        raise
     except Exception:  # noqa: BLE001
         raise ValueError("Ese archivo no es una imagen que pueda leer. Vale un PNG, un JPEG o un WebP.")
-    if im.format not in ("PNG", "JPEG", "WEBP"):
-        raise ValueError("Vale un PNG, un JPEG o un WebP; ese formato no.")
-    if im.width * im.height > 8_000_000 or min(im.width, im.height) < 8:
-        raise ValueError("La imagen es demasiado grande o demasiado pequeña para un logotipo.")
     im = im.convert("RGBA")
     if im.height > 512:
         im = im.resize((max(1, int(im.width * 512 / im.height)), 512), Image.LANCZOS)

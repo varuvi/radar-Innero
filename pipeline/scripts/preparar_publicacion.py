@@ -71,7 +71,10 @@ def _elegir(drafts, objetivo, target):
         if not sel:
             p = Path(objetivo)
             if p.is_file():
-                sel = [json.loads(p.read_text(encoding="utf-8"))]
+                d = json.loads(p.read_text(encoding="utf-8"))
+                if not rc.valid_draft(d):
+                    sys.exit(f"El borrador {objetivo} no tiene un id válido: no lo preparo.")
+                sel = [d]
         if not sel:
             sys.exit(f"No encuentro el borrador {objetivo}")
         return sel, []

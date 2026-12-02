@@ -307,6 +307,19 @@ def _prueba_marca_carrusel():
                 ok(False, "aceptó un archivo que no es una imagen válida")
             except ValueError:
                 pass
+        b2 = io.BytesIO()
+        Image.new("RGB", (4000, 3000), (1, 2, 3)).save(b2, "PNG")
+        try:
+            rc4.guardar_marca_logo(tmp4, base64.b64encode(b2.getvalue()).decode())
+            ok(False, "aceptó una imagen gigante como logotipo")
+        except ValueError:
+            pass
+        (tmp4 / "datos" / "06-linkedin").mkdir(parents=True, exist_ok=True)
+        mal = tmp4 / "mal.json"
+        mal.write_text(json.dumps({"id": "d-../../x", "date": "2026-01-06", "approved": True, "postText": "t", "slides": [{"type": "cover", "title": "t"}]}), encoding="utf-8")
+        import subprocess as sp
+        r4 = sp.run([sys.executable, str(ROOT / "pipeline" / "scripts" / "preparar_publicacion.py"), str(mal)], cwd=tmp4, capture_output=True, text=True)
+        ok(r4.returncode != 0 and "no tiene un id válido" in (r4.stderr + r4.stdout), "preparó un borrador suelto con id inválido")
         (tmp4 / "datos" / "00-ajustes" / "ajustes.md").write_text('```json radar-ajustes\n{"marca":{"nombre":"Marca Prueba"}}\n```\n', encoding="utf-8")
         marca = rc4.marca_carrusel(tmp4)
         ok(marca["nombre"] == "Marca Prueba" and marca["logo"], "no leyó la marca guardada")

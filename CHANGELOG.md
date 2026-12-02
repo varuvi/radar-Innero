@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.10.2 · 2026-12-02 (repaso de control: dos retoques de seguridad)
+- **Logotipo del carrusel:** el tamaño de la imagen se comprueba antes de decodificarla, así una imagen trucada y enorme no se llega a abrir. Siguen valiendo solo PNG, JPEG o WebP, guardados solo en tu equipo.
+- **Preparación de publicación:** un borrador suelto pasado a mano con un id que no cumple el formato se rechaza en vez de prepararse. Los borradores de tu carpeta ya estaban validados.
+
 ## 1.10.1 · 2026-12-02 (tareas programadas con nombre propio y texto al día)
 - **Nombres sugeridos:** las fichas de las dos tareas programadas proponen ahora un nombre («Radar [tu nombre]: noticias diarias» y «Radar [tu nombre]: publicar aprobados») para que las reconozcas en la lista de tu plataforma. Antes no indicaban nombre y cada asistente ponía el suyo, y parecía que faltaban tareas.
 - **Al actualizar el plugin:** el arranque te pregunta si quieres el texto nuevo de cada tarea ya creada y te lo da listo para pegar editándola (las tareas programadas no se actualizan solas cuando cambia el plugin). Las guías de ChatGPT y Claude lo recuerdan.
