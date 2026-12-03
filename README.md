@@ -1,5 +1,7 @@
 # radar-Innero · Tu identidad profesional y tu pipeline de LinkedIn
 
+[English](README_EN.md) | **Español**
+
 Un plugin para **ChatGPT** y **Claude** que convierte tu **informe de Innero Impacto** (método RADAR de Arancha Ruiz Bachs) en un asistente que escribe como tú, te aconseja con honestidad, mantiene tus ficheros al día y mueve tu LinkedIn de la noticia al post, siempre con tu aprobación.
 
 Todo vive en ficheros de texto en tu ordenador: son la única fuente de verdad, y nada se inventa.
@@ -121,3 +123,9 @@ El diseño vive en `diseno/`, fuera del núcleo, y por defecto es el de Innero. 
 ## Documentación técnica
 
 Lo detallado (regenerar el sitio, los scripts, las variables, las pruebas y cómo publicar tu copia en GitHub) está en `docs/tecnico.md`. Las guías de instalación completas, en `docs/guia-chatgpt.md` y `docs/guia-claude.md`.
+
+## Soporte y privacidad
+
+¿Dudas, fallos o sugerencias? Escríbelo en el tablón de soporte del repositorio: [issues de GitHub](https://github.com/varuvi/radar-Innero/issues). Para avisos de seguridad, sigue el canal privado de [SECURITY.md](SECURITY.md).
+
+La política de privacidad está en [PRIVACIDAD.md](PRIVACIDAD.md) ([English version](PRIVACY.md)): tus datos viven en tu ordenador, nada llega a servidores del autor, y solo sale lo que tú decides (por ejemplo, el post que apruebas para programar con Metricool).

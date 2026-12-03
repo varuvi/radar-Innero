@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.13.0 · 2026-12-03 (política de privacidad, soporte visible, inglés y manifiesto raíz para OpenAI)
+- **Política de privacidad publicada:** nuevo `PRIVACIDAD.md` con qué datos usa el plugin, dónde se guardan (solo en tu ordenador), qué sale y cuándo (Metricool y el diseño desde una web, siempre por acción tuya) y cómo borrarlo todo. Es requisito de los directorios de OpenAI y de Anthropic.
+- **Contacto de soporte visible:** el README y la política apuntan al tablón de issues del repositorio como canal de ayuda.
+- **Documentación también en inglés:** `PRIVACY.md` (misma política que `PRIVACIDAD.md`), `README_EN.md` (mismo contenido que el README) y las descripciones de los manifiestos en inglés, pensando en los revisores y las personas usuarias de los directorios. El plugin en sí sigue en español.
+- **Manifiesto raíz para OpenAI:** nuevo `plugin.json` en la raíz con el bloque `extensions.com.openai` (el formato portable que OpenAI pide a los paquetes nuevos), ya con la dirección de la política de privacidad. El manifiesto de `.codex-plugin/` se mantiene como respaldo de compatibilidad y también lleva esa dirección.
+
 ## 1.12.0 · 2026-12-03 (carrusel con o sin logotipo y nombre, y documentación al día)
 - **El carrusel, con o sin marca:** dos casillas nuevas en Configuración > Diseño > «Marca del carrusel»: «Poner un logotipo en los carruseles» (el tuyo si lo has subido; si no, el de Innero; y si la quitas, ese espacio queda vacío) y «Poner el nombre en los carruseles» (tu marca o «Radar» y tu nombre). Valen para los 6 formatos y la maquetación se mantiene sin ellos (la numeración de láminas queda centrada en el pie).
 - **Documentación al día:** las guías de montaje todavía contaban la publicación antigua («borrador en LinkedIn») y no mencionaban los 6 formatos ni los resúmenes con referencias de las noticias. Actualizadas a cómo funciona hoy. (Era un residuo real de la 1.11.0; lo que se ve en la lista de ficheros de GitHub con números viejos es solo el historial de cambios de cada carpeta, no contenido desactualizado.)
