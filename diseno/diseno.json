@@ -60,5 +60,8 @@
     "icono_cert": "icono_cert.png",
     "icono_avatar": "icono_avatar.png",
     "icono_grupo": "icono_grupo.png"
-  }
+  },
+  "formato_carrusel": "oscuro",
+  "carrusel_logo": true,
+  "carrusel_nombre": true
 }

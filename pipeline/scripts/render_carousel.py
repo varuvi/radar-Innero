@@ -12,7 +12,8 @@ Uso:
 
 Formato 1080x1350 (4:5), el que mejor se lee en el móvil. Colores, fuentes y logotipo: carpeta diseno/.
 El formato visual (oscuro, claro, cinta, contraste, acento o minimal) se elige en el sitio de configuración;
---formato lo cambia solo para esta ejecución.
+--formato lo cambia solo para esta ejecución. En el sitio también se decide si el carrusel lleva logotipo
+y nombre; --sin-logo y --sin-nombre los quitan solo para esta ejecución.
 """
 import argparse
 import json
@@ -48,6 +49,7 @@ FORMATOS = {
     "minimal": "Fondo liso sin gráficos, solo tipografía",
 }
 GRADIENTE, CINTA, GRAFISMO = True, False, True
+MOSTRAR_LOGO, MOSTRAR_NOMBRE = True, True  # conmutadores del sitio de configuración (diseno.json)
 _BASE = {"fondo": VERDE_FONDO, "oscuro": VERDE_OSCURO, "acento": VERDE, "claro": VERDE_CLARO,
          "pagina": VERDE_SUAVE, "borde": VERDE_TEXTO, "gris": GRIS, "blanco": BLANCO}
 
@@ -174,12 +176,15 @@ def logo_central(img, cx, cy, max_h, ruta):
 def footer(img, idx, total, titulo, logo=None):
     d = ImageDraw.Draw(img)
     d.line([(80, H - 120), (W - 80, H - 120)], fill=VERDE + (70,), width=2)
-    paste_logo(img, 80, H - 92, 44, ruta=logo)
-    f = font("Manrope", 600, 26)
-    t = titulo
-    d.text((W - 80 - d.textlength(t, font=f), H - 86), t, font=f, fill=VERDE_CLARO)
+    if MOSTRAR_LOGO:
+        paste_logo(img, 80, H - 92, 44, ruta=logo)
+    if MOSTRAR_NOMBRE:
+        f = font("Manrope", 600, 26)
+        t = titulo
+        d.text((W - 80 - d.textlength(t, font=f), H - 86), t, font=f, fill=VERDE_CLARO)
     fn = font("Manrope", 600, 22)
-    d.text((W - 80 - d.textlength(f"{idx}/{total}", font=fn), H - 52), f"{idx}/{total}", font=fn, fill=VERDE + (255,))
+    yn = H - 52 if MOSTRAR_NOMBRE else H - 78  # sin nombre, la numeración queda centrada en el pie
+    d.text((W - 80 - d.textlength(f"{idx}/{total}", font=fn), yn), f"{idx}/{total}", font=fn, fill=VERDE + (255,))
 
 
 def kicker(img, text, y=96):
@@ -210,11 +215,13 @@ def big_number(img, n):
 
 def slide_cover(s, idx, total, titulo, marca=None):
     img = base_canvas()
-    if marca and marca.get("logo"):
-        logo_central(img, W - 270, 380, 300, marca["logo"])
-    elif GRAFISMO:
-        draw_radar(img, W - 270, 380, 300)
-    kicker(img, titulo)
+    if MOSTRAR_LOGO:
+        if marca and marca.get("logo"):
+            logo_central(img, W - 270, 380, 300, marca["logo"])
+        elif GRAFISMO:
+            draw_radar(img, W - 270, 380, 300)
+    if MOSTRAR_NOMBRE:
+        kicker(img, titulo)
     d = ImageDraw.Draw(img)
     f, lines, size = fit(d, s.get("title", ""), "Outfit", 300, W - 160, 560, 104, 56, 1.08)
     y = 640 if len(lines) <= 4 else 560
@@ -251,10 +258,11 @@ def slide_body(s, idx, total, titulo, marca=None):
 
 def slide_cta(s, idx, total, titulo, marca=None):
     img = base_canvas()
-    if marca and marca.get("logo"):
-        logo_central(img, W // 2, 330, 210, marca["logo"])
-    elif GRAFISMO:
-        draw_radar(img, W // 2, 330, 210)
+    if MOSTRAR_LOGO:
+        if marca and marca.get("logo"):
+            logo_central(img, W // 2, 330, 210, marca["logo"])
+        elif GRAFISMO:
+            draw_radar(img, W // 2, 330, 210)
     kicker(img, "Tu turno")
     d = ImageDraw.Draw(img)
     f, lines, size = fit(d, s.get("title", ""), "Outfit", 500, W - 160, 400, 62, 40, 1.15)
@@ -276,16 +284,21 @@ def slide_cta(s, idx, total, titulo, marca=None):
     return img.convert("RGB")
 
 
-def render(draft, out_dir, titulo="Radar", pdf=None, marca=None, formato=None):
+def render(draft, out_dir, titulo="Radar", pdf=None, marca=None, formato=None, mostrar_logo=None, mostrar_nombre=None):
     """marca: {"nombre": str, "logo": ruta|None} del sitio de configuración. El nombre sustituye al título
     en la insignia y el pie; el logotipo sustituye al de Innero (pie y láminas de portada y cierre).
-    formato: uno de FORMATOS; sin él se usa el elegido en el sitio de configuración (diseno.json)."""
+    formato: uno de FORMATOS; sin él se usa el elegido en el sitio de configuración (diseno.json).
+    mostrar_logo / mostrar_nombre: None usa lo elegido en el sitio; True/False lo cambia solo aquí."""
+    global MOSTRAR_LOGO, MOSTRAR_NOMBRE
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    if marca and marca.get("nombre"):
+    cfg = dis.cargar()
+    MOSTRAR_LOGO = cfg.get("carrusel_logo", True) if mostrar_logo is None else bool(mostrar_logo)
+    MOSTRAR_NOMBRE = cfg.get("carrusel_nombre", True) if mostrar_nombre is None else bool(mostrar_nombre)
+    if marca and marca.get("nombre") and MOSTRAR_NOMBRE:
         titulo = marca["nombre"]
     if formato not in FORMATOS:
-        formato = dis.cargar().get("formato_carrusel") or "oscuro"
+        formato = cfg.get("formato_carrusel") or "oscuro"
     slides = draft.get("slides") or []
     if not slides:
         raise ValueError("El borrador no tiene slides")
@@ -317,6 +330,8 @@ def main():
     ap.add_argument("--formato", default=None, choices=sorted(FORMATOS),
                     help="Formato visual solo para esta ejecución (sin él, el del sitio de configuración)")
     ap.add_argument("--listar-formatos", action="store_true", help="Muestra los formatos visuales y sale")
+    ap.add_argument("--sin-logo", action="store_true", help="No dibuja el logotipo ni el grafismo (el espacio queda vacío)")
+    ap.add_argument("--sin-nombre", action="store_true", help="No dibuja el nombre de la marca ni del radar")
     a = ap.parse_args()
     if a.listar_formatos:
         for k in sorted(FORMATOS):
@@ -339,7 +354,8 @@ def main():
         marca = rc2.marca_carrusel(rc2.find_root())
     except Exception:  # noqa: BLE001
         marca = None
-    out = render(draft, a.out_dir, titulo=titulo, pdf=a.pdf, marca=marca, formato=a.formato)
+    out = render(draft, a.out_dir, titulo=titulo, pdf=a.pdf, marca=marca, formato=a.formato,
+                 mostrar_logo=False if a.sin_logo else None, mostrar_nombre=False if a.sin_nombre else None)
     print(f"OK: {len(out)} slides en {a.out_dir}" + (f" · PDF {a.pdf}" if a.pdf else ""))
 
 

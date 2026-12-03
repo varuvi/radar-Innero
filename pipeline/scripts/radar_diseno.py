@@ -103,8 +103,11 @@ def cargar():
     tamano = t if isinstance(t, int) and not isinstance(t, bool) and 14 <= t <= 20 else TAMANO_DEFECTO
     fmt = d.get("formato_carrusel")
     formato = fmt if fmt in FORMATOS_CARRUSEL else FORMATO_DEFECTO
+    # Conmutadores del carrusel: mostrar o no el logotipo y el nombre (cualquier cosa que no sea false vale true).
+    c_logo = d.get("carrusel_logo") is not False
+    c_nombre = d.get("carrusel_nombre") is not False
     return {"colores": col, "tipografias": tip, "fuentes": fuentes, "imagenes": img, "meta": meta, "tamano_texto": tamano,
-            "formato_carrusel": formato}
+            "formato_carrusel": formato, "carrusel_logo": c_logo, "carrusel_nombre": c_nombre}
 
 
 def data_uri(path):

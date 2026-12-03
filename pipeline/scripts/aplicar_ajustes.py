@@ -152,7 +152,9 @@ def validar(raw):
     fmt = D.get("formato_carrusel")
     out["diseno"] = {"colores": {k: _hex(col.get(k), DEF_COL[k]) for k in COLORES}, "url": url_publica(D.get("url")),
                      "tamano": max(14, min(20, tam)),
-                     "formato_carrusel": fmt if fmt in dis.FORMATOS_CARRUSEL else dis.FORMATO_DEFECTO}
+                     "formato_carrusel": fmt if fmt in dis.FORMATOS_CARRUSEL else dis.FORMATO_DEFECTO,
+                     "carrusel_logo": D.get("carrusel_logo") is not False,
+                     "carrusel_nombre": D.get("carrusel_nombre") is not False}
     return out
 
 
@@ -191,7 +193,7 @@ def md_ajustes(a):
          f"- Carrusel de 9 slides: {'sí' if L['carrusel'] else 'no'}", f"- Metricool: {'sí' if L['metricool'] else 'no'}",
          "- Elegir noticias: obligatorio", "- Aprobar borrador: obligatorio", "", "## Marca del carrusel",
          f"- Nombre de marca: {_v(a.get('marca', {}).get('nombre', ''))}", "- Logotipo propio: datos/00-ajustes/marca/logo.png (se sube desde el sitio de configuración)", "", "## Diseño",
-         f"- Desde dirección web: {a['diseno']['url'] or 'no'}", f"- Formato del carrusel: {a['diseno'].get('formato_carrusel', 'oscuro')}", "", "## Datos completos (los lee el asistente; no lo edites a mano)", "",
+         f"- Desde dirección web: {a['diseno']['url'] or 'no'}", f"- Formato del carrusel: {a['diseno'].get('formato_carrusel', 'oscuro')}", f"- Carrusel con logotipo: {'sí' if a['diseno'].get('carrusel_logo', True) else 'no'}", f"- Carrusel con nombre: {'sí' if a['diseno'].get('carrusel_nombre', True) else 'no'}", "", "## Datos completos (los lee el asistente; no lo edites a mano)", "",
          "```json radar-ajustes", j, "```", ""]
     return "\n".join(t)
 
@@ -410,8 +412,13 @@ def _diseno(raiz, d, red, log):
     fmt = d.get("formato_carrusel") or "oscuro"
     mismos_colores = all(col.get(k, "").lower() == nuevo[k] for k in COLORES) and dj.get("tamano_texto", 16) == d["tamano"]
     mismo_formato = dj.get("formato_carrusel", "oscuro") == fmt
-    if mismos_colores and mismo_formato:
+    mismos_conm = (dj.get("carrusel_logo") is not False) == d.get("carrusel_logo", True) and \
+                  (dj.get("carrusel_nombre") is not False) == d.get("carrusel_nombre", True)
+    if mismos_colores and mismo_formato and mismos_conm:
         return out
+    if not mismos_conm:
+        dj["carrusel_logo"] = bool(d.get("carrusel_logo", True))
+        dj["carrusel_nombre"] = bool(d.get("carrusel_nombre", True))
     if not mismos_colores:
         col.update(nuevo)
         dj["colores"] = col
@@ -426,6 +433,10 @@ def _diseno(raiz, d, red, log):
         out.append("colores y tamaño de texto aplicados y paneles regenerados")
     if not mismo_formato:
         out.append(f"formato del carrusel: {fmt}")
+    if not mismos_conm:
+        out.append("carrusel " + ", ".join(x for x, v in (("con logotipo", d.get("carrusel_logo", True)),
+                                                          ("con nombre", d.get("carrusel_nombre", True))) if v)
+                   or "carrusel sin logotipo ni nombre")
     return out
 
 

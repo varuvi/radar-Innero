@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.12.0 · 2026-12-03 (carrusel con o sin logotipo y nombre, y documentación al día)
+- **El carrusel, con o sin marca:** dos casillas nuevas en Configuración > Diseño > «Marca del carrusel»: «Poner un logotipo en los carruseles» (el tuyo si lo has subido; si no, el de Innero; y si la quitas, ese espacio queda vacío) y «Poner el nombre en los carruseles» (tu marca o «Radar» y tu nombre). Valen para los 6 formatos y la maquetación se mantiene sin ellos (la numeración de láminas queda centrada en el pie).
+- **Documentación al día:** las guías de montaje todavía contaban la publicación antigua («borrador en LinkedIn») y no mencionaban los 6 formatos ni los resúmenes con referencias de las noticias. Actualizadas a cómo funciona hoy. (Era un residuo real de la 1.11.0; lo que se ve en la lista de ficheros de GitHub con números viejos es solo el historial de cambios de cada carpeta, no contenido desactualizado.)
+- **Diseño de fábrica más claro:** el diseño por defecto ahora escribe las tres opciones del carrusel (formato, logotipo y nombre) para quien lo edita a mano.
+- **Probado:** prueba automática en navegador real (3 comprobaciones: las casillas aparecen activas, quitarlas guarda la preferencia y volver a ponerlas también), los 6 formatos dibujados con marca, sin marca y con cada una por separado revisados a ojo, y las 4 revisiones en verde también sobre una copia limpia de GitHub.
+
+
 ## 1.11.0 · 2026-12-03 (noticias con resumen, prompt al copiar, borradores que avanzan, carrusel a tu gusto y publicación programada)
 - **La versión ya no se cuela en tus cosas:** el número de versión del plugin salía dentro de los textos que se generan para el asistente y las tareas programadas. Se ha quitado de ahí; la versión solo aparece en la insignia del sitio.
 - **Noticias con resumen y referencias:** cada noticia del batch trae un resumen en español de 4 a 6 frases y un apartado de referencias (quiénes son las personas y empresas citadas, qué hacen y dónde están). En la página de noticias se despliega con «Resumen y referencias».

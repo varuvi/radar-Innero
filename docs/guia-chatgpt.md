@@ -39,25 +39,25 @@ Descarga el zip nuevo y vuelve a pegar el prompt de arranque (`BOOTSTRAP_PROMPT.
 
 ## Flujo diario
 
-1. 07:08, batch: `datos/06-linkedin/news/` con 5 noticias por sector.
-2. Eliges: en el chat con `radar-linkedin-curador` ("3, 11, 21") o en el Pool del panel (casillas y "Copiar selección", que pegas en el chat).
+1. 07:08, batch: `datos/06-linkedin/news/` con 5 noticias por sector, cada una con su resumen amplio en español y las referencias de las personas y empresas citadas (quiénes son, qué hacen y dónde están). En la página Noticias se leen en el desplegable «Resumen y referencias» de cada tarjeta.
+2. Eliges: en el chat con `radar-linkedin-curador` ("3, 11, 21") o en el Pool del panel (casillas «Elegir» y «Copiar selección», que copia el prompt completo para pegar en el chat).
 3. El redactor te hace las cuatro preguntas y deja los borradores en `datos/06-linkedin/drafts/` con `approved: false`.
 4. Abres `panel-linkedin.html` (regenerado con `python3 pipeline/scripts/build_panel_linkedin.py`), ajustas fecha y hora, retocas y pulsas Aprobar.
-5. 08:00, publicador: con Metricool, programa solo lo aprobado y vencido. Sin Metricool, prepara el paquete (carrusel en PDF + texto) y, si tu ChatGPT tiene navegador con tu sesión de LinkedIn, te lo deja como borrador en LinkedIn para que lo revises y publiques tú; si no, te entrega el PDF y el texto con los pasos.
+5. 08:00, publicador: con Metricool, programa solo lo aprobado y vencido. Sin Metricool, prepara el paquete (carrusel en PDF + texto) y, si tu ChatGPT tiene navegador con tu sesión de LinkedIn, lo **programa en LinkedIn** con su fecha y hora (la tuya, la del borrador, tu cadencia o, sin ninguna, tres semanas después a las 08:30); nunca pulsa «Publicar ahora». Si no hay navegador, te entrega el PDF y el texto con los pasos para programarlo tú.
 
 Tu aprobación es siempre explícita: ni el asistente ni las tareas ponen `approved: true`.
 
 ## Carruseles
 
-`python3 pipeline/scripts/render_carousel.py datos/06-linkedin/drafts/<id>.json <carpeta-salida> [--pdf salida.pdf]` genera 9 PNG de 1080x1350 con el diseño de la carpeta `diseno/` (por defecto, Innero). Necesita Pillow (`pip install pillow`).
+`python3 pipeline/scripts/render_carousel.py datos/06-linkedin/drafts/<id>.json <carpeta-salida> [--pdf salida.pdf]` genera 9 PNG de 1080x1350 con el diseño de la carpeta `diseno/` (por defecto, Innero). Necesita Pillow (`pip install pillow`). Hay 6 formatos visuales predefinidos (oscuro, claro, cinta, contraste, acento y minimal): se eligen en Configuración > Diseño > «Formato del carrusel», con muestra dibujada con tus colores, y `--formato` lo cambia para una sola ejecución.
 
 ## Marca y diseño del carrusel
 
-En Configuración > Diseño, la tarjeta «Marca del carrusel» te deja poner el nombre de tu marca y subir tu logotipo; los colores y las tipografías salen del diseño que elijas. Sin logotipo propio, el carrusel usa el de Innero.
+En Configuración > Diseño, la tarjeta «Marca del carrusel» te deja poner el nombre de tu marca y subir tu logotipo; los colores y las tipografías salen del diseño que elijas. Sin logotipo propio, el carrusel usa el de Innero. Dos casillas deciden si los carruseles llevan logotipo y si llevan nombre: quitándolas esos espacios quedan vacíos en los 6 formatos.
 
 ## Publicar sin Metricool (vía navegador)
 
-No hace falta Metricool: `python3 pipeline/scripts/preparar_publicacion.py` deja en `datos/06-linkedin/publicados/<id>/` el carrusel en PDF (LinkedIn lo admite como documento), el texto del post y los pasos. Con un ChatGPT con navegador (agente), la tarea 02 sube el post como **borrador** de LinkedIn con tu sesión, supervisando que el carrusel cargue y se vea bien; nunca lo publica. Sin navegador, publicas tú pegando el texto y subiendo el PDF. La última pulsación de «Publicar» es siempre tuya.
+No hace falta Metricool: `python3 pipeline/scripts/preparar_publicacion.py` deja en `datos/06-linkedin/publicados/<id>/` el carrusel en PDF (LinkedIn lo admite como documento), el texto del post y los pasos. Con un ChatGPT con navegador (agente), la tarea 02 **programa** el post en LinkedIn con tu sesión, supervisando que el carrusel cargue y se vea bien; nunca pulsa «Publicar ahora»: sale solo el día y la hora programados. Sin navegador, lo programas tú pegando el texto, subiendo el PDF y eligiendo fecha y hora con el reloj «Programar».
 
 ## Metricool (opcional)
 

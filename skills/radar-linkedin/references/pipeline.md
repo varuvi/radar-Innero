@@ -26,7 +26,7 @@ Las skills que lo ejecutan son `radar-linkedin` (coordina), `radar-linkedin-cura
 - Nada pasa a programado sin tu OK explícito.
 
 ### 5. Publicación y aprendizaje
-- Metricool (opcional): `publish_due_drafts.py` programa los aprobados con fecha vencida o del día. Las credenciales viven en `pipeline/config/.env`, nunca en el chat. Sin Metricool, `preparar_publicacion.py` deja el paquete listo (carrusel en PDF + texto) y el asistente lo sube como borrador de LinkedIn con el navegador (nunca lo publica) o te lo entrega para pegarlo tú.
+- Metricool (opcional): `publish_due_drafts.py` programa los aprobados con fecha vencida o del día. Las credenciales viven en `pipeline/config/.env`, nunca en el chat. Sin Metricool, `preparar_publicacion.py` deja el paquete listo (carrusel en PDF + texto) y el asistente lo programa en LinkedIn con el navegador (nunca pulsa «Publicar ahora»: sale solo el día y la hora programados) o te lo entrega para programarlo tú.
 - Cada publicación se anota en `registro.md`. Lo que se aprenda se propone a `radar-actualizar`.
 
 ## Cadencia

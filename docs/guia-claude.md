@@ -71,7 +71,7 @@ El mismo que en la guía de ChatGPT: batch 07:08, elección por número, cuatro 
 
 ## Carruseles y Metricool
 
-Igual que en ChatGPT: `render_carousel.py` (Pillow) y, opcional, Metricool con credenciales en `pipeline/config/.env`, nunca en el chat. El sandbox de Claude puede no tener internet saliente ni tu `.env`: si es así, ejecuta el publicador en tu ordenador. Sin Metricool, `preparar_publicacion.py` deja el paquete (carrusel en PDF + texto) y, con navegador, el asistente lo sube como borrador de LinkedIn (nunca lo publica); sin navegador, publicas tú con el PDF y el texto. La marca del carrusel (tu nombre y tu logotipo) se pone en Configuración > Diseño > «Marca del carrusel».
+Igual que en ChatGPT: `render_carousel.py` (Pillow, 6 formatos visuales elegibles en Configuración > Diseño) y, opcional, Metricool con credenciales en `pipeline/config/.env`, nunca en el chat. El sandbox de Claude puede no tener internet saliente ni tu `.env`: si es así, ejecuta el publicador en tu ordenador. Sin Metricool, `preparar_publicacion.py` deja el paquete (carrusel en PDF + texto) y, con navegador, el asistente lo **programa en LinkedIn** con su fecha y hora (nunca pulsa «Publicar ahora»); sin navegador, lo programas tú con el PDF y el texto. La marca del carrusel (tu nombre y tu logotipo, ambos opcionales con una casilla cada uno) se pone en Configuración > Diseño > «Marca del carrusel».
 
 ## Qué cambia respecto al original (Cowork)
 
