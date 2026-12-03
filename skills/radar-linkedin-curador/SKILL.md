@@ -110,7 +110,7 @@ Después sigue, en el mismo turno, con la skill `radar-linkedin-redactor` y este
 
 - No inventes noticias, resúmenes ni ángulos.
 - No redactas ni propones tesis: eso es del redactor.
-- La curaduría es del chat. La página Noticias de su sitio permite elegir con casillas y «Copiar selección»; si el usuario pega esa selección, úsala como si fueran sus números.
+- La curaduría es del chat. La página Noticias de su sitio permite elegir con casillas y «Copiar selección», que copia un prompt listo para pegar («Quiero redactar las noticias 2, 5…»); si el usuario lo pega, usa esos números como su elección y pasa el control a radar-linkedin-redactor sin volver a preguntar cuáles.
 - No publiques ni programes nada.
 
 ## Frases que la activan

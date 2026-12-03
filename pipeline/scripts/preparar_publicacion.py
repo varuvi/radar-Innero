@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 preparar_publicacion.py — Publicar sin Metricool: deja listo el paquete de un borrador aprobado
-para publicarlo desde el navegador (el asistente lo sube como BORRADOR de LinkedIn, o la persona lo pega).
+para programarlo en LinkedIn desde el navegador (lo programa el asistente con fecha y hora, o la persona lo sube).
 
 Qué genera en datos/06-linkedin/publicados/<id-del-borrador>/ (carpeta local, nunca se sube a GitHub):
   <id>.pdf             el carrusel: LinkedIn lo admite como "documento" y cada página es una lámina
@@ -27,15 +27,17 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import radar_common as rc  # noqa: E402
 
-PASOS = """Tu post de LinkedIn está listo. Son 4 pasos y los haces tú: nada se publica solo.
+PASOS = """Tu post de LinkedIn está listo. Son 5 pasos y los haces tú: nada sale sin ti.
 
 1. Abre linkedin.com y pulsa «Crear una publicación».
 2. Copia el texto del fichero texto-del-post.md (esta misma carpeta) y pégalo.
 3. Pulsa el botón de adjuntar documento y sube el PDF de esta carpeta:
    cada página del PDF es una lámina del carrusel.
-4. Revisa que las láminas se ven bien (pásalas todas) y, cuando esté a tu gusto, pulsa Publicar.
+4. Revisa que las láminas se ven bien (pásalas todas).
+5. Pulsa el reloj «Programar», elige la fecha y la hora que quieras y confirma con «Programar».
+   No pulses «Publicar»: programado sale solo el día y la hora elegidos.
 
-Si prefieres que lo deje preparado tu asistente, dile: «déjame el post en borradores de LinkedIn».
+Si prefieres que lo programe tu asistente, dile: «prográmame el post en LinkedIn» y dale la fecha y la hora.
 """
 
 

@@ -43,6 +43,9 @@ MIME = {"ttf": "font/ttf", "otf": "font/otf", "woff": "font/woff", "woff2": "fon
         "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp", "gif": "image/gif"}
 PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
 TAMANO_DEFECTO = 16  # px, tamaño base del texto (14 a 20)
+# Formatos visuales predefinidos del carrusel de LinkedIn (los dibuja render_carousel.py).
+FORMATO_DEFECTO = "oscuro"
+FORMATOS_CARRUSEL = ("oscuro", "claro", "cinta", "contraste", "acento", "minimal")
 FUENTE_RESPALDO = {"titulos": ("Outfit", [200, 300, 500]), "texto": ("Manrope", [400, 600, 800])}
 
 # Colores por defecto que aparecen en las plantillas y a qué clave se asignan.
@@ -98,7 +101,10 @@ def cargar():
     meta = {k: (str(d.get(k))[:300] if d.get(k) is not None else "") for k in ("nombre", "origen_url", "fecha", "aviso_derechos")}
     t = d.get("tamano_texto")
     tamano = t if isinstance(t, int) and not isinstance(t, bool) and 14 <= t <= 20 else TAMANO_DEFECTO
-    return {"colores": col, "tipografias": tip, "fuentes": fuentes, "imagenes": img, "meta": meta, "tamano_texto": tamano}
+    fmt = d.get("formato_carrusel")
+    formato = fmt if fmt in FORMATOS_CARRUSEL else FORMATO_DEFECTO
+    return {"colores": col, "tipografias": tip, "fuentes": fuentes, "imagenes": img, "meta": meta, "tamano_texto": tamano,
+            "formato_carrusel": formato}
 
 
 def data_uri(path):

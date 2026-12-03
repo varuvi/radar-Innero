@@ -37,10 +37,12 @@ document.getElementById('sectorsGrid').addEventListener('change', function(e) {
 });
 document.getElementById('btnLimpiarSel').addEventListener('click', function(){ selected.clear(); renderPool(); renderSel(); });
 document.getElementById('btnCopiarSel').addEventListener('click', function(){
-  var txt = Array.from(selected).sort(function(a, b){ return a - b; }).join(', ');
-  function ok() { toast('Copiado: ' + txt + '. Pégalo en el chat.'); }
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function(){ window.prompt('Copia tu selección:', txt); });
-  else window.prompt('Copia tu selección:', txt);
+  var nums = Array.from(selected).sort(function(a, b){ return a - b; });
+  if (!nums.length) { toast('Primero marca una o más noticias con «Elegir».'); return; }
+  var txt = 'Quiero redactar las noticias ' + nums.join(', ') + ' del batch de hoy. Pásalas al redactor (radar-linkedin-redactor) como su payload: para cada una, clasifícala por tipo, resúmela con su enlace, investiga las posiciones del mercado, hazme las cuatro preguntas y redacta el borrador (post de 800 a 1500 caracteres y carrusel de 9 slides) con mi voz. Guarda cada borrador en datos/06-linkedin/drafts/ con approved=false y regenera el panel.';
+  function ok() { toast('Prompt copiado para las noticias ' + nums.join(', ') + '. Pégalo en el chat con tu asistente.'); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function(){ window.prompt('Copia el prompt y pégalo en el chat:', txt); });
+  else window.prompt('Copia el prompt y pégalo en el chat:', txt);
 });
 
 // ---- carpeta del plugin ----

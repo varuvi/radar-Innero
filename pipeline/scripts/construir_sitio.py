@@ -122,6 +122,17 @@ DIAS = {"Lunes": 0, "Martes": 1, "Miércoles": 2, "Jueves": 3, "Viernes": 4, "S�
 ESTADOS = [("borrador", "Borrador"), ("aprobado", "Aprobado"), ("programado", "Programado"), ("publicado", "Publicado")]
 
 
+def _estado_borrador(x):
+    """Estado visible del borrador: sale de sus marcas reales (published / programado / approved), no de un campo status que no existe."""
+    if x.get("published"):
+        return "publicado"
+    if str(x.get("status", "")).lower() == "programado" or x.get("linkedinScheduled"):
+        return "programado"
+    if x.get("approved"):
+        return "aprobado"
+    return "borrador"
+
+
 def pipeline(root, vacio=False, fuentes=True):
     d = dis.cargar()
     version = rc.read_version(root)
@@ -129,8 +140,7 @@ def pipeline(root, vacio=False, fuentes=True):
     cont = {k: 0 for k, _ in ESTADOS}
     filas = []
     for x in drafts:
-        st = str(x.get("status", "borrador")).lower()
-        st = st if st in cont else "borrador"
+        st = _estado_borrador(x)
         cont[st] += 1
         filas.append((str(x.get("date", "")), str(x.get("time", "")), x, st))
     filas.sort(key=lambda r: (r[0] or "9999", r[1]))
@@ -145,7 +155,7 @@ def pipeline(root, vacio=False, fuentes=True):
              ("👆", "2 · Tú eliges", "Elige 1 a 3", "Marcas los números en el panel. Sin tu elección no se redacta nada.", True),
              ("✍️", "3 · Borrador", "Post y carrusel", "4 preguntas por noticia y un borrador con tu voz.", False),
              ("✅", "4 · Tu visto bueno", "Apruebas", "Ajustas fecha y hora y pulsas Aprobar. Sin aprobar, nada sale.", True),
-             ("🚀", "5 · Publicación", "Programa y aprende", "Metricool o a mano. El resultado mejora tus criterios.", False)]
+             ("🚀", "5 · Publicación", "Programa y aprende", "Se programa en LinkedIn o Metricool con su fecha y hora. El resultado mejora tus criterios.", False)]
     ph = "".join(f'<div class="st{" stop" if s else ""}"><span class="ic">{i}</span><small>{e(a)}</small><b>{e(b)}</b><p>{e(c)}</p></div>' for i, a, b, c, s in pasos)
     tareas = [("Batch diario", "pipeline/scheduled-tasks/01-batch-diario.md", "Cada día a las 07:08 (Madrid). Busca noticias en todos tus sectores."),
               ("Publicar aprobados", "pipeline/scheduled-tasks/02-publicar-aprobados.md", "Solo programa lo que tú has aprobado.")]

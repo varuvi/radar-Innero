@@ -60,6 +60,11 @@ __DISENO_FONTS__
   .news-item .news-title { font-weight: 600; font-size: 13.5px; line-height: 1.35; margin-bottom: 4px; color: var(--ink); display: inline; }
   .news-item .news-meta { font-size: 10.5px; color: var(--teal); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin: 4px 0 6px; }
   .news-item .news-summary { font-size: 12px; color: var(--ink-mut); line-height: 1.5; margin-bottom: 8px; }
+  .news-item .news-resumen { margin: 0 0 8px; font-size: 12px; }
+  .news-item .news-resumen summary { cursor: pointer; color: var(--teal); font-weight: 600; font-size: 11.5px; }
+  .news-item .news-resumen .nr-body { margin-top: 6px; color: var(--ink-mut); line-height: 1.55; white-space: pre-line; }
+  .news-item .news-resumen .nr-refs { margin: 8px 0 0; padding-left: 16px; }
+  .news-item .news-resumen .nr-refs li { margin-bottom: 4px; line-height: 1.45; }
   .news-item .news-angle { font-size: 12.5px; color: var(--ink); line-height: 1.55; padding: 9px 11px; background: #eaf6ee; border-left: 3px solid var(--mint); border-radius: 0 6px 6px 0; margin-bottom: 8px; }
   .news-item .news-angle .na-label { font-size: 10px; font-weight: 700; color: #0e2b15; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 3px; display: block; }
   .news-item .news-actions { display: flex; gap: 6px; align-items: center; }
@@ -229,7 +234,7 @@ __DISENO_FONTS__
   <!-- POOL TAB -->
   <section id="panel-pool" class="panel active">
     <h2 class="panel-title">Pool de noticias del día</h2>
-    <p class="panel-lead">Marca con «Elegir» las noticias que quieres convertir en borrador (lo recomendado es 1 a 3) y pulsa «Copiar selección». Pégala en el chat después de decir <code>que tenemos hoy</code>. Nada se redacta ni se publica sin tu aprobación.</p>
+    <p class="panel-lead">Marca con «Elegir» las noticias que quieres convertir en borrador (lo recomendado es 1 a 3) y pulsa «Copiar selección»: se copia un prompt listo para pegar en el chat con tu asistente, que redactará esos borradores. Nada se redacta ni se publica sin tu aprobación.</p>
     <div id="metaBar" class="meta-bar">
       <div class="meta-status" id="metaStatus">--</div>
       <div class="meta-info" id="metaInfo">--</div>
@@ -245,7 +250,7 @@ __DISENO_FONTS__
   <!-- CALENDAR TAB -->
   <section id="panel-cal" class="panel">
     <h2 class="panel-title">Calendario editorial</h2>
-    <p class="panel-lead">Borradores redactados en el chat por <code>radar-linkedin-redactor</code>. Ábrelos, revísalos, ajusta fecha y hora y pulsa «Aprobar borrador». Solo lo aprobado puede publicarse.</p>
+    <p class="panel-lead">Borradores redactados en el chat por <code>radar-linkedin-redactor</code>. Ábrelos, revísalos, ajusta fecha y hora y pulsa «Aprobar borrador». Solo lo aprobado se programa en LinkedIn.</p>
     <div class="week-nav">
       <div class="month-label" id="monthLabel">--</div>
       <button data-shift="-1">‹ Semana ant.</button>
@@ -373,6 +378,7 @@ function renderPool() {
           '<div class="news-meta">' + _esc(n.source) + ' · ' + _esc(n.date) + '</div>' +
           '<div class="news-summary">' + _esc(n.summary) + '</div>' +
           (n.proposedAngle ? '<div class="news-angle"><span class="na-label">Ángulo propuesto</span>' + _esc(n.proposedAngle) + '</div>' : "") +
+          (n.resumen ? '<details class="news-resumen"><summary>Resumen y referencias</summary><div class="nr-body">' + _esc(n.resumen) + (Array.isArray(n.referencias) && n.referencias.length ? '<ul class="nr-refs">' + n.referencias.map(function(r){ return '<li><b>' + _esc(r && r.nombre) + '</b>' + (r && r.detalle ? ': ' + _esc(r.detalle) : ''); }).join('') + '</ul>' : '') + '</div></details>' : "") +
           (_url(n.url) ? '<div class="news-actions"><a href="' + _esc(_url(n.url)) + '" target="_blank" rel="noopener noreferrer" class="news-url">Leer la fuente</a></div>' : "") +
         '</div>';
       }).join("") + '</div>';
@@ -400,6 +406,7 @@ function draftState(d) {
     const now = new Date(); const when = d.date ? new Date(d.date + 'T' + (d.time || '09:00') + ':00') : null;
     return (when && when > now) ? 'programado' : 'publicado';
   }
+  if (d.linkedinScheduled === true) return 'programado';
   if (d.approved === true) return 'aprobado';
   return 'propuesto';
 }

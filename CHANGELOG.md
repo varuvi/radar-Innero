@@ -1,5 +1,15 @@
 # Cambios
 
+## 1.11.0 · 2026-12-03 (noticias con resumen, prompt al copiar, borradores que avanzan, carrusel a tu gusto y publicación programada)
+- **La versión ya no se cuela en tus cosas:** el número de versión del plugin salía dentro de los textos que se generan para el asistente y las tareas programadas. Se ha quitado de ahí; la versión solo aparece en la insignia del sitio.
+- **Noticias con resumen y referencias:** cada noticia del batch trae un resumen en español de 4 a 6 frases y un apartado de referencias (quiénes son las personas y empresas citadas, qué hacen y dónde están). En la página de noticias se despliega con «Resumen y referencias».
+- **«Elegir» copia un prompt completo:** antes copiaba solo los números de las noticias elegidas. Ahora copia un prompt listo para pegar en el chat que le dice al redactor qué noticias redactar y dónde guardar los borradores.
+- **El pipeline ya se mueve al aprobar:** aprobar un borrador no cambiaba su estado en la página del pipeline (siempre salía «borrador») por un fallo al leer el estado. Corregido: propuesto → aprobado → programado/publicado.
+- **Carrusel a tu gusto:** en la pestaña Diseño hay 6 formatos visuales predefinidos (oscuro, claro, cinta, contraste, acento y minimal), con muestra dibujada con tus colores. Tocas uno y los carruseles nuevos salen así.
+- **Publicación = programar en LinkedIn:** lo aprobado ya no se deja en borradores (LinkedIn no los tiene): se programa en LinkedIn con la fecha y hora que digas, las del borrador, tu cadencia o, sin ninguna, tres semanas después a las 08:30. Nunca se pulsa «Publicar ahora». El panel marca esos borradores como «programado».
+- **Probado:** prueba automática en navegador real sobre el sitio local (10 comprobaciones: resumen y referencias se ven, el prompt se copia completo, aprobar actualiza el pipeline, el estado programado aparece, los 6 formatos se dibujan y se guardan, y la versión no aparece en Configuración), con capturas revisadas a ojo. La programación en LinkedIn con la sesión real no se puede probar sin tu cuenta: el procedimiento quedó escrito paso a paso en la tarea programada.
+
+
 ## 1.10.5 · 2026-12-02 (retoques de claridad en Configuración)
 - La portada del asistente decía «Cinco pasos» y son cuatro (Tú, Voz, LinkedIn y Diseño).
 - Solo la tarjeta de LinkedIn llevaba un número («4 ·») y las demás no: numeración quitada para que todas se lean igual.

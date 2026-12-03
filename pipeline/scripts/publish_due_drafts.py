@@ -8,8 +8,8 @@ Cada ejecución:
   1. Lee datos/06-linkedin/drafts/d-*.json con date <= hoy y published=false.
   2. Para cada borrador APROBADO: dibuja el carrusel (PNG), arma el PDF y, si hay credenciales de
      Metricool, lo programa y marca published=true con el id de Metricool. Si NO hay credenciales,
-     deja el paquete listo para publicar desde el navegador (preparar_publicacion.py) y lo lista
-     como ready_manual: el asistente lo sube como BORRADOR de LinkedIn o te entrega PDF y texto.
+     deja el paquete listo para programar desde el navegador (preparar_publicacion.py) y lo lista
+     como ready_manual: el asistente lo PROGRAMA en LinkedIn con fecha y hora o te entrega PDF y texto.
   3. Los borradores con fecha de hoy sin aprobar NO se publican: se listan como pendientes de tu OK.
   4. Imprime un resumen JSON (published, errors, ready_manual, waiting_approval, skipped).
 

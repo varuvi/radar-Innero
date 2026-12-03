@@ -104,6 +104,16 @@ class H(http.server.BaseHTTPRequestHandler):
             import base64
             f = Path(__file__).parent / "sitio" / "favicon.png"
             return self._enviar(200, f.read_bytes(), "image/png") if f.is_file() else self._json(404, {"error": "No existe."})
+        if ruta == "/api/carrusel-muestra":
+            from urllib.parse import parse_qs, urlparse
+            q = parse_qs(urlparse(self.path).query)
+            if not secrets.compare_digest((q.get("token") or [""])[0], TOKEN):
+                return self._json(403, {"error": "Falta el token de esta sesión: recarga la página."})
+            try:
+                png = muestra_carrusel((q.get("formato") or [""])[0])
+            except Exception:  # noqa: BLE001
+                return self._json(500, {"error": "No se pudo generar la muestra en este equipo."})
+            return self._enviar(200, png, "image/png")
         if ruta == "/api/ajustes":
             if not secrets.compare_digest(self.headers.get("X-Radar-Token", ""), TOKEN):
                 return self._json(403, {"error": "Falta el token de esta sesión: recarga la página."})
@@ -187,6 +197,46 @@ class H(http.server.BaseHTTPRequestHandler):
             except Exception as e:  # noqa: BLE001
                 return self._json(500, {"error": f"Error interno ({type(e).__name__})."})
         self._json(404, {"error": "No existe."})
+
+
+_MUESTRAS = {}
+_BLOQUEO_MUESTRA = threading.Lock()
+
+
+def muestra_carrusel(formato):
+    """Tira PNG con la portada y una lámina del formato pedido, con la paleta actual. Se guarda en memoria."""
+    import io
+    import tempfile
+    import radar_diseno as dis
+    if formato not in dis.FORMATOS_CARRUSEL:
+        formato = dis.FORMATO_DEFECTO
+    dj = ROOT / "diseno" / "diseno.json"
+    mtime = dj.stat().st_mtime if dj.is_file() else 0
+    clave = (formato, mtime)
+    if clave in _MUESTRAS:
+        return _MUESTRAS[clave]
+    import render_carousel as rc
+    import radar_common as rc2
+    from PIL import Image
+    draft = {"slides": [{"type": "cover", "title": "Tu carrusel en este formato", "sub": "Así se verá la portada"},
+                        {"type": "body", "title": "El dato", "text": "Y así una lámina del cuerpo con tu texto."}]}
+    try:
+        marca = rc2.marca_carrusel(ROOT)
+    except Exception:  # noqa: BLE001
+        marca = None
+    with _BLOQUEO_MUESTRA:  # el dibujo usa colores globales: una muestra cada vez
+        with tempfile.TemporaryDirectory() as td:
+            rutas = rc.render(draft, td, titulo=rc2.titulo(ROOT), marca=marca, formato=formato)
+            ims = [Image.open(r).convert("RGB") for r in rutas]
+    w, h = 216, 270
+    tira = Image.new("RGB", (w * 2 + 8, h), (10, 10, 10))
+    for i, im in enumerate(ims):
+        tira.paste(im.resize((w, h)), (i * (w + 8), 0))
+    buf = io.BytesIO()
+    tira.save(buf, "PNG")
+    _MUESTRAS.clear()
+    _MUESTRAS[clave] = buf.getvalue()
+    return _MUESTRAS[clave]
 
 
 def main():

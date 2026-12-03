@@ -7,9 +7,12 @@ por un renderizado directo con Pillow: funciona en el sandbox de ChatGPT y en tu
 Misma lógica: draft JSON con slides {cover | body | cta}, hasta 9 slides, PDF de páginas iguales para LinkedIn.
 
 Uso:
-  python3 render_carousel.py <draft.json> <carpeta_salida> [--pdf salida.pdf] [--nombre Valen] [--handle "Radar Valen"]
+  python3 render_carousel.py <draft.json> <carpeta_salida> [--pdf salida.pdf] [--nombre Valen] [--handle "Radar Valen"] [--formato claro]
+  python3 render_carousel.py --listar-formatos
 
 Formato 1080x1350 (4:5), el que mejor se lee en el móvil. Colores, fuentes y logotipo: carpeta diseno/.
+El formato visual (oscuro, claro, cinta, contraste, acento o minimal) se elige en el sitio de configuración;
+--formato lo cambia solo para esta ejecución.
 """
 import argparse
 import json
@@ -33,6 +36,49 @@ VERDE_CLARO = dis.rgb(_C["claro"])
 VERDE_SUAVE = dis.rgb(_C["pagina"])
 VERDE_TEXTO = dis.rgb(_C["borde"])
 BLANCO = (255, 255, 255)
+GRIS = dis.rgb(_C["texto_suave"])
+
+# Formatos visuales predefinidos. Cada uno recombina la paleta de la persona (no inventa colores).
+FORMATOS = {
+    "oscuro": "Fondo oscuro con degradado, el de siempre",
+    "claro": "Fondo claro y texto oscuro",
+    "cinta": "Oscuro con una cinta de color en el borde",
+    "contraste": "Portada y cierre oscuros, láminas claras",
+    "acento": "Todo en tu color de acento con texto oscuro",
+    "minimal": "Fondo liso sin gráficos, solo tipografía",
+}
+GRADIENTE, CINTA, GRAFISMO = True, False, True
+_BASE = {"fondo": VERDE_FONDO, "oscuro": VERDE_OSCURO, "acento": VERDE, "claro": VERDE_CLARO,
+         "pagina": VERDE_SUAVE, "borde": VERDE_TEXTO, "gris": GRIS, "blanco": BLANCO}
+
+
+def _mezcla(c1, c2, t):
+    return tuple(int(c1[i] * (1 - t) + c2[i] * t) for i in range(3))
+
+
+def _oscurece(c, t):
+    return _mezcla(c, (0, 0, 0), t)
+
+
+def aplicar_formato(nombre):
+    """Recombina los colores globales según el formato. Los colores base no se pierden (salen de _BASE)."""
+    global VERDE_FONDO, VERDE_OSCURO, VERDE, VERDE_CLARO, VERDE_TEXTO, BLANCO, GRADIENTE, CINTA, GRAFISMO
+    b = _BASE
+    GRADIENTE, CINTA, GRAFISMO = True, False, True
+    if nombre == "claro":
+        VERDE_FONDO, VERDE_OSCURO = b["pagina"], _mezcla(b["pagina"], (255, 255, 255), 0.6)
+        VERDE, VERDE_CLARO, VERDE_TEXTO, BLANCO = b["acento"], b["oscuro"], b["gris"], b["fondo"]
+    elif nombre == "cinta":
+        VERDE_FONDO, VERDE_OSCURO, VERDE, VERDE_CLARO, VERDE_TEXTO, BLANCO = (b["fondo"], b["oscuro"], b["acento"], b["claro"], b["borde"], b["blanco"])
+        CINTA = True
+    elif nombre == "acento":
+        VERDE_FONDO, VERDE_OSCURO = b["acento"], _oscurece(b["acento"], 0.25)
+        VERDE, VERDE_CLARO, VERDE_TEXTO, BLANCO = b["fondo"], b["fondo"], _oscurece(b["acento"], 0.55), b["fondo"]
+    elif nombre == "minimal":
+        VERDE_FONDO, VERDE_OSCURO, VERDE, VERDE_CLARO, VERDE_TEXTO, BLANCO = (b["fondo"], b["fondo"], b["acento"], b["claro"], b["borde"], b["blanco"])
+        GRADIENTE, GRAFISMO = False, False
+    else:  # oscuro (por defecto)
+        VERDE_FONDO, VERDE_OSCURO, VERDE, VERDE_CLARO, VERDE_TEXTO, BLANCO = (b["fondo"], b["oscuro"], b["acento"], b["claro"], b["borde"], b["blanco"])
 
 
 def font(family, weight, size):
@@ -93,10 +139,14 @@ def draw_radar(img, cx, cy, r, alpha=255):
 def base_canvas():
     img = Image.new("RGBA", (W, H), VERDE_FONDO + (255,))
     d = ImageDraw.Draw(img)
-    for y in range(H):  # degradado vertical suave
-        t = y / H
-        c = tuple(int(VERDE_FONDO[i] * (1 - t) + VERDE_OSCURO[i] * t) for i in range(3))
-        d.line([(0, y), (W, y)], fill=c)
+    if GRADIENTE:  # degradado vertical suave
+        for y in range(H):
+            t = y / H
+            c = tuple(int(VERDE_FONDO[i] * (1 - t) + VERDE_OSCURO[i] * t) for i in range(3))
+            d.line([(0, y), (W, y)], fill=c)
+    if CINTA:
+        d.rectangle([0, 0, 18, H], fill=VERDE + (255,))
+        d.rectangle([18, 0, 30, H], fill=VERDE_CLARO + (110,))
     return img
 
 
@@ -162,7 +212,7 @@ def slide_cover(s, idx, total, titulo, marca=None):
     img = base_canvas()
     if marca and marca.get("logo"):
         logo_central(img, W - 270, 380, 300, marca["logo"])
-    else:
+    elif GRAFISMO:
         draw_radar(img, W - 270, 380, 300)
     kicker(img, titulo)
     d = ImageDraw.Draw(img)
@@ -203,7 +253,7 @@ def slide_cta(s, idx, total, titulo, marca=None):
     img = base_canvas()
     if marca and marca.get("logo"):
         logo_central(img, W // 2, 330, 210, marca["logo"])
-    else:
+    elif GRAFISMO:
         draw_radar(img, W // 2, 330, 210)
     kicker(img, "Tu turno")
     d = ImageDraw.Draw(img)
@@ -226,13 +276,16 @@ def slide_cta(s, idx, total, titulo, marca=None):
     return img.convert("RGB")
 
 
-def render(draft, out_dir, titulo="Radar", pdf=None, marca=None):
+def render(draft, out_dir, titulo="Radar", pdf=None, marca=None, formato=None):
     """marca: {"nombre": str, "logo": ruta|None} del sitio de configuración. El nombre sustituye al título
-    en la insignia y el pie; el logotipo sustituye al de Innero (pie y láminas de portada y cierre)."""
+    en la insignia y el pie; el logotipo sustituye al de Innero (pie y láminas de portada y cierre).
+    formato: uno de FORMATOS; sin él se usa el elegido en el sitio de configuración (diseno.json)."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     if marca and marca.get("nombre"):
         titulo = marca["nombre"]
+    if formato not in FORMATOS:
+        formato = dis.cargar().get("formato_carrusel") or "oscuro"
     slides = draft.get("slides") or []
     if not slides:
         raise ValueError("El borrador no tiene slides")
@@ -240,6 +293,10 @@ def render(draft, out_dir, titulo="Radar", pdf=None, marca=None):
     for i, s in enumerate(slides, 1):
         t = s.get("type", "body")
         fn = {"cover": slide_cover, "cta": slide_cta}.get(t, slide_body)
+        if formato == "contraste":  # portada y cierre oscuros, láminas del cuerpo claras
+            aplicar_formato("claro" if t == "body" else "oscuro")
+        else:
+            aplicar_formato(formato)
         im = fn(s, i, len(slides), titulo, marca=marca)
         p = out_dir / f"slide-{i:02d}.png"
         im.save(p)
@@ -252,12 +309,21 @@ def render(draft, out_dir, titulo="Radar", pdf=None, marca=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("draft")
-    ap.add_argument("out_dir")
+    ap.add_argument("draft", nargs="?")
+    ap.add_argument("out_dir", nargs="?")
     ap.add_argument("--pdf")
     ap.add_argument("--nombre", default=None)
     ap.add_argument("--handle", default=None, help="Texto del pie, por defecto 'Radar <nombre>'")
+    ap.add_argument("--formato", default=None, choices=sorted(FORMATOS),
+                    help="Formato visual solo para esta ejecución (sin él, el del sitio de configuración)")
+    ap.add_argument("--listar-formatos", action="store_true", help="Muestra los formatos visuales y sale")
     a = ap.parse_args()
+    if a.listar_formatos:
+        for k in sorted(FORMATOS):
+            print(f"{k}: {FORMATOS[k]}")
+        return
+    if not a.draft or not a.out_dir:
+        ap.error("faltan el borrador y la carpeta de salida")
     draft = json.loads(Path(a.draft).read_text(encoding="utf-8"))
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     nombre = a.nombre
@@ -273,7 +339,7 @@ def main():
         marca = rc2.marca_carrusel(rc2.find_root())
     except Exception:  # noqa: BLE001
         marca = None
-    out = render(draft, a.out_dir, titulo=titulo, pdf=a.pdf, marca=marca)
+    out = render(draft, a.out_dir, titulo=titulo, pdf=a.pdf, marca=marca, formato=a.formato)
     print(f"OK: {len(out)} slides en {a.out_dir}" + (f" · PDF {a.pdf}" if a.pdf else ""))
 
 

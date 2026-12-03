@@ -92,7 +92,7 @@ def validar(raw):
     if not isinstance(raw, dict):
         raise AjustesError("El bloque de datos no es un objeto JSON.")
     v = raw.get("voz") if isinstance(raw.get("voz"), dict) else {}
-    out = {"version_plugin": _linea(raw.get("version_plugin"), 20),
+    out = {
            "nombre": re.sub(r"[^\w .'\-]", "", _linea(raw.get("nombre"), 40), flags=re.U).strip(),
            "idioma": raw.get("idioma") if raw.get("idioma") in ("es", "en", "ca") else "es",
            "tono": raw.get("tono") if raw.get("tono") in ("directo", "sobrio", "calido") else "directo",
@@ -148,8 +148,11 @@ def validar(raw):
         tam = int(D.get("tamano", 16))
     except (TypeError, ValueError):
         tam = 16
+    import radar_diseno as dis
+    fmt = D.get("formato_carrusel")
     out["diseno"] = {"colores": {k: _hex(col.get(k), DEF_COL[k]) for k in COLORES}, "url": url_publica(D.get("url")),
-                     "tamano": max(14, min(20, tam))}
+                     "tamano": max(14, min(20, tam)),
+                     "formato_carrusel": fmt if fmt in dis.FORMATOS_CARRUSEL else dis.FORMATO_DEFECTO}
     return out
 
 
@@ -177,10 +180,10 @@ def _v(x):
     return x if x else HUECO
 
 
-def md_ajustes(a, version):
+def md_ajustes(a):
     v, L = a["voz"], a["linkedin"]
     j = json.dumps(a, ensure_ascii=False, indent=1).replace("`", "\\u0060").replace("<", "\\u003c")
-    t = ["# Ajustes de radar-Innero", "", f"Versión del plugin: {version}", "", "## Asistente",
+    t = ["# Ajustes de radar-Innero", "", "## Asistente",
          f"- Nombre de pila: {a['nombre']}", f"- Título del sitio: {('Radar ' + a['nombre']).strip()}", f"- Idioma: {a['idioma']}", f"- Tono: {a['tono']}", "",
          "## Informe", f"- Origen: {a['informe']}", "", "## Voz", "- Origen: " + ("primera versión sacada del informe (sin revisar)" if a.get("voz_origen") == "informe" else "escrita por la persona"), f"- Nombre completo: {_v(v['nombre_completo'])}", f"- Titular: {_v(v['titular'])}",
          f"- Rechazos: {sum(1 for r in v['rechazos'] if r['t'].strip())}", f"- Logros: {sum(1 for r in v['logros'] if r['t'].strip())}", f"- Pendientes: {sum(1 for r in v['pendientes'] if r['p'].strip())}", "", "## LinkedIn",
@@ -188,7 +191,7 @@ def md_ajustes(a, version):
          f"- Carrusel de 9 slides: {'sí' if L['carrusel'] else 'no'}", f"- Metricool: {'sí' if L['metricool'] else 'no'}",
          "- Elegir noticias: obligatorio", "- Aprobar borrador: obligatorio", "", "## Marca del carrusel",
          f"- Nombre de marca: {_v(a.get('marca', {}).get('nombre', ''))}", "- Logotipo propio: datos/00-ajustes/marca/logo.png (se sube desde el sitio de configuración)", "", "## Diseño",
-         f"- Desde dirección web: {a['diseno']['url'] or 'no'}", "", "## Datos completos (los lee el asistente; no lo edites a mano)", "",
+         f"- Desde dirección web: {a['diseno']['url'] or 'no'}", f"- Formato del carrusel: {a['diseno'].get('formato_carrusel', 'oscuro')}", "", "## Datos completos (los lee el asistente; no lo edites a mano)", "",
          "```json radar-ajustes", j, "```", ""]
     return "\n".join(t)
 
@@ -314,11 +317,6 @@ def _con_bloque(actual, bloque):
     return actual.rstrip() + "\n\n" + bloque + "\n"
 
 
-def version(raiz):
-    import radar_common as rc
-    return rc.read_version(raiz)
-
-
 def leer_actual(raiz=ROOT):
     """Ajustes guardados (para precargar el sitio). None si no hay bloque válido."""
     p = Path(raiz) / "datos" / "00-ajustes" / "ajustes.md"
@@ -331,7 +329,7 @@ def leer_actual(raiz=ROOT):
 def aplicar(raiz, a, red=True, simular=False, log=print):
     raiz = Path(raiz)
     cambios = []
-    plan = [(raiz / "datos" / "00-ajustes" / "ajustes.md", md_ajustes(a, version(raiz))),
+    plan = [(raiz / "datos" / "00-ajustes" / "ajustes.md", md_ajustes(a)),
             (raiz / "datos" / "02-voz" / "perfil-de-voz.md", md_voz(a)),
             (raiz / "datos" / "03-logros" / "logros.md", md_logros(a)),
             (raiz / "datos" / "04-pendientes" / "pendientes.md", md_pend(a))]
@@ -409,16 +407,25 @@ def _diseno(raiz, d, red, log):
     nuevo = {k: d["colores"][k] for k in COLORES}
     if url and url == ultima:
         return out  # el diseño de la dirección manda sobre los selectores de color
-    if all(col.get(k, "").lower() == nuevo[k] for k in COLORES) and dj.get("tamano_texto", 16) == d["tamano"]:
+    fmt = d.get("formato_carrusel") or "oscuro"
+    mismos_colores = all(col.get(k, "").lower() == nuevo[k] for k in COLORES) and dj.get("tamano_texto", 16) == d["tamano"]
+    mismo_formato = dj.get("formato_carrusel", "oscuro") == fmt
+    if mismos_colores and mismo_formato:
         return out
-    col.update(nuevo)
-    dj["colores"] = col
-    dj["tamano_texto"] = d["tamano"]
+    if not mismos_colores:
+        col.update(nuevo)
+        dj["colores"] = col
+        dj["tamano_texto"] = d["tamano"]
+    if not mismo_formato:
+        dj["formato_carrusel"] = fmt
     _copia(raiz, ruta)
     ruta.write_text(json.dumps(dj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    import aplicar_diseno
-    aplicar_diseno.aplicar(raiz)
-    out.append("colores y tamaño de texto aplicados y paneles regenerados")
+    if not mismos_colores:
+        import aplicar_diseno
+        aplicar_diseno.aplicar(raiz)
+        out.append("colores y tamaño de texto aplicados y paneles regenerados")
+    if not mismo_formato:
+        out.append(f"formato del carrusel: {fmt}")
     return out
 
 

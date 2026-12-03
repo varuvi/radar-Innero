@@ -26,7 +26,9 @@ Genera el batch diario de noticias de LinkedIn y guárdalo.
    - plataforma: "Confirmo + acción urgente: [acción]"
    Nunca inventes cifras ni casos. Si no están en sus ficheros, usa [verifica cifra] o déjalo sin cifra.
 4. Escribe un fichero por CADA sector de la lista en datos/06-linkedin/news/{id-del-sector}.json con este formato, y un datos/06-linkedin/news/_meta.json con generatedAt (ISO), totalItems y la lista de sectores con su recuento:
-   {"sectorId": "...", "items": [{"id": "{sector}-{n}", "title": "...", "source": "...", "date": "AAAA-MM-DD", "summary": "una línea", "url": "...", "proposedAngle": "..."}]}
+   {"sectorId": "...", "items": [{"id": "{sector}-{n}", "title": "...", "source": "...", "date": "AAAA-MM-DD", "summary": "una línea", "url": "...", "proposedAngle": "...", "resumen": "4 a 6 frases en español", "referencias": [{"nombre": "...", "detalle": "..."}]}]}
+   - resumen: un resumen amplio de la noticia, en español, con lo esencial para entenderla sin abrir el enlace: qué ha pasado, quién lo anuncia, los datos clave y por qué importa. Fiel a la fuente: nada inventado.
+   - referencias: una entrada por cada persona, empresa, producto u organismo con peso en la noticia. Busca cada uno y escribe en detalle quién es, qué hace y dónde está (una frase, con su dato comprobado: cargo y empresa, o qué hace la empresa y su país). Si la noticia no menciona a nadie concreto, deja la lista vacía. No rellenes con suposiciones.
    Ejemplos del formato en pipeline/sample-data/news/.
 5. Regenera el panel con: python3 pipeline/scripts/build_panel_linkedin.py
 6. Termina con un aviso corto: sectores procesados, el titular principal de cada uno y la invitación "di 'qué tenemos hoy' para abrir el menú del día". Si menos de la mitad de los sectores tienen noticias frescas, avisa de que el batch es flojo.
