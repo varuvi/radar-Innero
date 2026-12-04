@@ -10,10 +10,11 @@ function toast(msg) { var t = document.getElementById('toast'); t.textContent = 
 function setInd(txt) { document.getElementById('saveInd').textContent = txt; }
 function applyBrand() { document.getElementById('brandTitle').textContent = brandTitle(); document.title = brandTitle() + ' · Pipeline de LinkedIn'; }
 
+function nombreCorto(n){ n = String(n || '').trim(); return n.length > 22 ? n.slice(0, 21).trim() + '…' : n; }
 function renderChips() {
   var box = document.getElementById('chips');
   var h = '<button class="fb-chip' + (activeFilter === 'all' ? ' active' : '') + '" data-sec="all">Todos</button>';
-  SECTORS.forEach(function(s){ h += ' <button class="fb-chip' + (activeFilter === s.id ? ' active' : '') + '" data-sec="' + _esc(s.id) + '">' + _esc(s.tag || s.label) + '</button>'; });
+  SECTORS.forEach(function(s){ h += ' <button class="fb-chip' + (activeFilter === s.id ? ' active' : '') + '" data-sec="' + _esc(s.id) + '" title="' + _esc(s.label || s.tag || s.id) + '">' + _esc(nombreCorto(s.label || s.tag || s.id)) + '</button>'; });
   box.innerHTML = h;
   box.querySelectorAll('.fb-chip').forEach(function(c){ c.addEventListener('click', function(){ activeFilter = c.dataset.sec; renderChips(); renderPool(); }); });
 }

@@ -64,7 +64,8 @@ var S=nuevo();
 var cur=0,sub=0;
 var TABS=[["👋","Tú"],["🗣️","Voz"],["🔄","LinkedIn"],["🎨","Diseño"]];
 var _fmtT=null;
-function refrescaMuestras(){if(!SERVIDOR)return;clearTimeout(_fmtT);_fmtT=setTimeout(function(){document.querySelectorAll(".fmt-img").forEach(function(i){i.src="/api/carrusel-muestra?formato="+i.getAttribute("data-fmt")+"&token="+encodeURIComponent(TOKEN)+"&t="+Date.now()})},1200)}
+function urlMuestra(f,fresco){var c=S.diseno.colores,q="/api/carrusel-muestra?formato="+f+"&token="+encodeURIComponent(TOKEN)+"&logo="+(S.diseno.carrusel_logo?1:0)+"&nombre="+(S.diseno.carrusel_nombre?1:0);["fondo_profundo","fondo","acento","claro","pagina","borde","texto_suave"].forEach(function(k){q+="&"+k+"="+encodeURIComponent(String(c[k]||"").replace("#",""))});return q}
+function refrescaMuestras(){if(!SERVIDOR)return;clearTimeout(_fmtT);_fmtT=setTimeout(function(){document.querySelectorAll(".fmt-img,.fmt-grande img").forEach(function(i){var w=i.parentNode;i.setAttribute("data-fmt",i.getAttribute("data-fmt")||S.diseno.formato_carrusel);w.classList.add("carga");w.classList.remove("fallo");i.style.display="";i.src=urlMuestra(i.getAttribute("data-fmt"))})},500)}
 var FORMATOS=[["oscuro","Fondo oscuro con degradado, el de siempre"],["claro","Fondo claro y texto oscuro"],["cinta","Oscuro con una cinta de color en el borde"],["contraste","Portada y cierre oscuros, láminas claras"],["acento","Todo en tu color de acento con texto oscuro"],["minimal","Fondo liso sin gráficos, solo tipografía"]];
 /* ---------- validación ---------- */
 function limpia(s,max){return String(s==null?"":s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,"").slice(0,max||LIM.corto)}
@@ -262,15 +263,19 @@ function p4(m){
     el("div",{class:"btns"},[boton("Quitar mi logotipo (volver al de Innero)",function(){if(!SERVIDOR){mst.className="ok";mst.textContent="Esta copia no puede guardar archivos por sí sola.";return}post("/api/marca-logo",{datos:""}).then(function(x){fl.value="";mst.className="ok";mst.textContent="✔ "+(x.mensaje||"Hecho.")}).catch(function(e){mst.className="err";mst.textContent=String(e.message||e)})},true)]),
     el("p",{class:"hint",text:"El diseño del carrusel (colores y tipografías) sale de la pestaña de diseño: cámbialo ahí y los carruseles nuevos lo usan."})]));
   var fmtBox=el("div",{class:"fmt-grid"});
+  var grande=null;
+  if(SERVIDOR){var gw=el("div",{class:"fmt-vista fmt-grande carga"}),gi=el("img",{alt:"Vista grande del formato elegido: portada, lámina y cierre"});gi.setAttribute("data-fmt",S.diseno.formato_carrusel);gi.src=urlMuestra(S.diseno.formato_carrusel);gi.onload=function(){gw.classList.remove("carga","fallo")};gi.onerror=function(){gi.style.display="none";gw.classList.remove("carga");gw.classList.add("fallo")};gw.appendChild(gi);gw.appendChild(el("span",{class:"fmt-msg",text:"Dibujando la vista previa…"}));gw.appendChild(el("span",{class:"fmt-err",text:"No se pudo dibujar esta vista previa."}));grande={wrap:gw,img:gi,titulo:el("strong",{class:"fmt-gt"})}}
   FORMATOS.forEach(function(f){
     var card=el("button",{type:"button","class":"fmt"+(S.diseno.formato_carrusel===f[0]?" on":""),"aria-pressed":S.diseno.formato_carrusel===f[0]?"true":"false"});
-    if(SERVIDOR){var im=el("img",{src:"/api/carrusel-muestra?formato="+f[0]+"&token="+encodeURIComponent(TOKEN),alt:"",loading:"lazy","class":"fmt-img"});im.setAttribute("data-fmt",f[0]);im.onerror=function(){im.style.display="none"};card.appendChild(im)}
+    if(SERVIDOR){var wr=el("div",{class:"fmt-vista carga"}),im=el("img",{src:urlMuestra(f[0]),alt:"Vista previa del formato "+f[0]+": portada, lámina y cierre","class":"fmt-img"});im.setAttribute("data-fmt",f[0]);im.onload=function(){wr.classList.remove("carga","fallo")};im.onerror=function(){im.style.display="none";wr.classList.remove("carga");wr.classList.add("fallo")};wr.appendChild(im);wr.appendChild(el("span",{class:"fmt-msg",text:"Dibujando la vista previa…"}));wr.appendChild(el("span",{class:"fmt-err",text:"No se pudo dibujar esta vista previa."}));card.appendChild(wr)}
     card.appendChild(el("strong",{text:f[0].charAt(0).toUpperCase()+f[0].slice(1)}));
     card.appendChild(el("small",{text:f[1]}));
-    card.onclick=function(){S.diseno.formato_carrusel=f[0];fmtBox.querySelectorAll(".fmt").forEach(function(x){x.classList.remove("on");x.setAttribute("aria-pressed","false")});card.classList.add("on");card.setAttribute("aria-pressed","true");salida()};
+    card.onclick=function(){S.diseno.formato_carrusel=f[0];fmtBox.querySelectorAll(".fmt").forEach(function(x){x.classList.remove("on");x.setAttribute("aria-pressed","false")});card.classList.add("on");card.setAttribute("aria-pressed","true");actualizaGrande();salida()};
     fmtBox.appendChild(card)});
-  m.appendChild(tarjeta("🎞️ Formato del carrusel","Seis formas de presentar tus carruseles. Toca una para elegirla: los carruseles nuevos salen así, con tus colores y tu marca.",[fmtBox,
-    el("p",{class:"hint",text:SERVIDOR?"Las muestras se dibujan con tus colores actuales.":"En esta copia no se pueden dibujar las muestras; el nombre y la descripción te guían. El formato elegido se aplica al guardar."})]));
+  function actualizaGrande(){if(!grande)return;var f=S.diseno.formato_carrusel;grande.titulo.textContent="Así queda tu formato elegido: "+f.charAt(0).toUpperCase()+f.slice(1)+" (portada, lámina y cierre)";grande.img.setAttribute("data-fmt",f);grande.img.style.display="";grande.wrap.classList.add("carga");grande.wrap.classList.remove("fallo");grande.img.src=urlMuestra(f)}
+  actualizaGrande();
+  m.appendChild(tarjeta("🎞️ Formato del carrusel","Seis formas de presentar tus carruseles. Toca una para elegirla: los carruseles nuevos salen así, con tus colores y tu marca.",[grande?el("div",{class:"fmt-gbox"},[grande.titulo,grande.wrap]):el("span"),fmtBox,
+    el("p",{class:"hint",text:SERVIDOR?"Cada vista previa muestra la portada, una lámina y el cierre con tus colores y tu marca de ahora mismo. Si cambias el diseño, se redibujan solas.":"Para ver las vistas previas con tus colores, abre el sitio con el asistente (la página suelta no puede dibujarlas). El formato elegido se aplica al guardar."})]));
 }
 function paint(){refrescaMuestras();var c=S.diseno.colores;var a=$("pt");if(!a)return;a.style.background="linear-gradient(135deg,"+c.fondo_profundo+","+c.fondo+")";$("b1").style.background=c.fondo;$("b2").style.background=c.acento;$("b3").style.background=c.aviso;$("pb").style.background=c.claro+"44";var pt=$("ptx");if(pt){pt.style.fontSize=S.diseno.tamano+"px";pt.style.color=c.tinta}}
 var MD="";

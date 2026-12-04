@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "radar-innero",
-  "version": "1.13.2",
+  "version": "1.14.0",
   "description": "Synthetic professional identity built from your Innero Impacto report (RADAR method): writes in your voice, advises you, keeps your files up to date and moves your LinkedIn pipeline from news to post, always with your approval.",
   "author": {
     "name": "Valentin Ruiz",

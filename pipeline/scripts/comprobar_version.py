@@ -88,7 +88,7 @@ def main():
     for f in ROOT.rglob("*"):
         if not f.is_file() or ".git" in f.parts or f.suffix.lower() not in (".md", ".html", ".py", ".json", ".txt"):
             continue
-        if f.name == "CHANGELOG.md":
+        if f.name == "CHANGELOG.md" or "revisiones" in f.parts:  # historia: cada versión conserva su número
             continue
         for x in PATRON.findall(f.read_text(encoding="utf-8", errors="ignore")):
             if x[1] != v:

@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.14.0 · 2026-12-04 (vistas previas reales de los seis formatos del carrusel)
+- **Vista previa de verdad en cada formato:** en «Formato del carrusel», cada uno de los seis enseña ahora tres láminas seguidas (portada, lámina del cuerpo y cierre) para ver cómo cambia de una a otra, más grandes y con el aspecto real del carrusel.
+- **Siguen tu diseño en vivo:** las seis vistas se redibujan con los colores que tienes en pantalla (sin esperar a guardar) y con tu marca (logotipo y nombre, según las casillas). Si cambias el diseño, se actualizan solas.
+- **Vista grande del formato elegido** encima de las seis, con las tres láminas a buen tamaño.
+- **Noticias:** el filtro por sector muestra el nombre del sector (acortado si es largo, con el nombre completo al pasar el ratón) en lugar de S1, S2…
+- **Logotipo legible en formatos claros:** el logotipo blanco de Innero desaparecía sobre fondo claro; ahora se tiñe del color del texto.
+- Mientras se dibujan se ve un aviso, y si una no se puede dibujar lo dice en lugar de dejar un hueco. La página suelta (sin el asistente) lo explica con claridad.
+
 ## 1.13.2 · 2026-12-04 (instalar y actualizar con comprobación y confianza)
 - **Cierre de instalación/actualización con verificación automática:** nuevo `cerrar_instalacion.py`. Reinicia el sitio, comprueba que la versión instalada y la del sitio en marcha coinciden, que tus datos siguen ahí y si el texto de las tareas programadas 01 y 02 está al día, y da un resumen corto en palabras sencillas que acaba en «todo correcto» o en lo que falta. Si falta pegar el texto de una tarea, lo entrega listo para pegar.
 - **Reinicio real del sitio:** `arrancar_sitio.py --reiniciar` cierra el sitio en marcha y levanta uno nuevo con el código que hay en disco. Se hace al cerrar una instalación/actualización y es el primer paso de la tarea de noticias diarias, para que cargue siempre lo último.

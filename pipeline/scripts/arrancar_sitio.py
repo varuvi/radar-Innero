@@ -106,7 +106,7 @@ def _terminar(pid):
 
 
 def detener_sitios():
-    """Cierra los sitios de Radar en marcha que dicen su proceso (versión 1.13.2 o posterior).
+    """Cierra los sitios de Radar en marcha que dicen su proceso (desde el cierre verificado de instalación).
     Devuelve (cerrados, no_cerrables): los segundos son (puerto, versión) de sitios antiguos que no se pueden cerrar desde fuera."""
     cerrados, no_cerrables = 0, []
     for p in PUERTOS:

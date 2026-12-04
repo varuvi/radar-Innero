@@ -366,7 +366,7 @@ def _prueba_instalacion_desde_cero():
 _prueba_instalacion_desde_cero()
 
 def _prueba_cierre_y_reinicio():
-    """1.13.2: reinicio real del sitio y cierre de instalación con resumen (versión, sitio, datos, tareas)."""
+    """Reinicio real del sitio y cierre de instalación con resumen (versión, sitio, datos, tareas)."""
     tmp6 = Path(tempfile.mkdtemp(prefix="radar-cierre-"))
     env = {**os.environ, "CLAUDE_PLUGIN_DATA": str(tmp6 / "data")}
     for k in ("RADAR_FOLDER", "LINKEDIN_PIPELINE_FOLDER"):
@@ -441,6 +441,28 @@ def _vivo(pid):
 
 
 _prueba_cierre_y_reinicio()
+
+
+def _prueba_vistas_previas():
+    """Las seis vistas previas: 3 láminas, siguen los colores de la pantalla y las casillas de logotipo y nombre; el filtro de noticias usa nombres."""
+    import io
+    from PIL import Image, ImageChops
+    import servidor_config as sc
+    import radar_diseno as dis
+    base = dis.cargar()["colores"]
+    rojo = dict(base, acento="#e03a3a", fondo="#3a0d0d", fondo_profundo="#1d0505")
+    for f in dis.FORMATOS_CARRUSEL:
+        a = Image.open(io.BytesIO(sc.muestra_carrusel(f, base, True, True))).convert("RGB")
+        b = Image.open(io.BytesIO(sc.muestra_carrusel(f, rojo, True, True))).convert("RGB")
+        c = Image.open(io.BytesIO(sc.muestra_carrusel(f, base, False, False))).convert("RGB")
+        ok(a.width >= 3 * 250 and a.height >= 300, f"vista previa {f}: demasiado pequeña o con menos de 3 láminas ({a.size})")
+        ok(ImageChops.difference(a, b).getbbox() is not None, f"vista previa {f}: no cambia al cambiar los colores de la pantalla")
+        ok(ImageChops.difference(a, c).getbbox() is not None, f"vista previa {f}: no cambia al quitar logotipo y nombre")
+    js = (Path(__file__).parent / "panel-linkedin.panel.js.txt").read_text(encoding="utf-8")
+    ok("nombreCorto(s.label" in js and "s.tag || s.label" not in js, "el filtro de sectores de Noticias no usa el nombre del sector")
+
+
+_prueba_vistas_previas()
 
 for f in fallos:
     print("FALLO:", f)

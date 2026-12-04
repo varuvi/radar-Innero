@@ -120,7 +120,8 @@ class H(http.server.BaseHTTPRequestHandler):
             if not secrets.compare_digest((q.get("token") or [""])[0], TOKEN):
                 return self._json(403, {"error": "Falta el token de esta sesión: recarga la página."})
             try:
-                png = muestra_carrusel((q.get("formato") or [""])[0])
+                colores, logo, nombre = _opciones_muestra(q)
+                png = muestra_carrusel((q.get("formato") or [""])[0], colores, logo, nombre)
             except Exception:  # noqa: BLE001
                 return self._json(500, {"error": "No se pudo generar la muestra en este equipo."})
             return self._enviar(200, png, "image/png")
@@ -211,40 +212,61 @@ class H(http.server.BaseHTTPRequestHandler):
 
 _MUESTRAS = {}
 _BLOQUEO_MUESTRA = threading.Lock()
+_AJUSTE_MUESTRA = ("fondo_profundo", "fondo", "acento", "claro", "pagina", "borde", "texto_suave")
 
 
-def muestra_carrusel(formato):
-    """Tira PNG con la portada y una lámina del formato pedido, con la paleta actual. Se guarda en memoria."""
+def _opciones_muestra(q):
+    """Colores y conmutadores que manda la pantalla (aunque aún no estén guardados); lo no válido se ignora."""
+    import radar_diseno as dis
+    cfg = dis.cargar()
+    colores = dict(cfg["colores"])
+    for k in _AJUSTE_MUESTRA:
+        v = "#" + (q.get(k) or [""])[0].lstrip("#")
+        if dis.HEX_RE.match(v):
+            colores[k] = v.lower()
+    def sino(nombre, defecto):
+        v = (q.get(nombre) or [""])[0]
+        return defecto if v not in ("0", "1") else v == "1"
+    return colores, sino("logo", cfg["carrusel_logo"]), sino("nombre", cfg["carrusel_nombre"])
+
+
+def muestra_carrusel(formato, colores=None, logo=True, nombre=True):
+    """Tira PNG con portada, una lámina y cierre del formato pedido, con los colores de la pantalla.
+    Se guarda en memoria por formato, colores, marca y diseño guardado."""
     import io
     import tempfile
     import radar_diseno as dis
     if formato not in dis.FORMATOS_CARRUSEL:
         formato = dis.FORMATO_DEFECTO
+    colores = colores or dis.cargar()["colores"]
     dj = ROOT / "diseno" / "diseno.json"
     mtime = dj.stat().st_mtime if dj.is_file() else 0
-    clave = (formato, mtime)
+    clave = (formato, mtime, tuple(sorted(colores.items())), bool(logo), bool(nombre))
     if clave in _MUESTRAS:
         return _MUESTRAS[clave]
     import render_carousel as rc
     import radar_common as rc2
     from PIL import Image
-    draft = {"slides": [{"type": "cover", "title": "Tu carrusel en este formato", "sub": "Así se verá la portada"},
-                        {"type": "body", "title": "El dato", "text": "Y así una lámina del cuerpo con tu texto."}]}
+    draft = {"slides": [{"type": "cover", "title": "Tu carrusel en este formato", "sub": "Así se ve la portada"},
+                        {"type": "body", "title": "El dato clave", "text": "Y así una lámina del cuerpo, con tu texto y tus colores."},
+                        {"type": "cta", "title": "¿Y tú qué opinas?", "text": "Así se ve el cierre."}]}
     try:
         marca = rc2.marca_carrusel(ROOT)
     except Exception:  # noqa: BLE001
         marca = None
     with _BLOQUEO_MUESTRA:  # el dibujo usa colores globales: una muestra cada vez
         with tempfile.TemporaryDirectory() as td:
-            rutas = rc.render(draft, td, titulo=rc2.titulo(ROOT), marca=marca, formato=formato)
+            rutas = rc.render(draft, td, titulo=rc2.titulo(ROOT), marca=marca, formato=formato,
+                              mostrar_logo=logo, mostrar_nombre=nombre, colores=colores)
             ims = [Image.open(r).convert("RGB") for r in rutas]
-    w, h = 216, 270
-    tira = Image.new("RGB", (w * 2 + 8, h), (10, 10, 10))
+    w, h, sep = 280, 350, 10
+    tira = Image.new("RGB", (w * len(ims) + sep * (len(ims) - 1), h), (236, 238, 240))
     for i, im in enumerate(ims):
-        tira.paste(im.resize((w, h)), (i * (w + 8), 0))
+        tira.paste(im.resize((w, h), Image.LANCZOS), (i * (w + sep), 0))
     buf = io.BytesIO()
     tira.save(buf, "PNG")
-    _MUESTRAS.clear()
+    if len(_MUESTRAS) > 60:
+        _MUESTRAS.clear()
     _MUESTRAS[clave] = buf.getvalue()
     return _MUESTRAS[clave]
 

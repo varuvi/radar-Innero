@@ -61,9 +61,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box
 .swatches label{margin:0;text-align:center;font-weight:500;font-size:.75rem;color:var(--soft)}
 .swatches input{width:58px;height:58px;border:0;border-radius:14px;padding:0;cursor:pointer;display:block;margin:0 auto 4px;background:none}
 .prev{border-radius:16px;overflow:hidden;border:1px solid var(--border);margin-top:14px}
-.fmt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:6px}
+.fmt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:6px}
 .fmt{border:1.5px solid var(--border);border-radius:14px;padding:10px;background:#fff;cursor:pointer;font:inherit;text-align:left;display:flex;flex-direction:column;gap:6px}
-.fmt img{width:100%;border-radius:8px;display:block}
+.fmt img{width:100%;border-radius:8px;display:block;aspect-ratio:860/350;background:#eceef0}
+.fmt-vista{position:relative}
+.fmt-vista .fmt-msg,.fmt-vista .fmt-err{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;font-size:.8rem;color:var(--soft);padding:8px}
+.fmt-vista.carga img{opacity:.35}
+.fmt-vista.carga .fmt-msg{display:flex}
+.fmt-vista.fallo{aspect-ratio:860/350;background:#eceef0;border-radius:8px}
+.fmt-vista.fallo .fmt-err{display:flex}
 .fmt strong{font-family:"Outfit",sans-serif;font-size:.95rem}
 .fmt small{color:var(--soft);font-size:.78rem;line-height:1.35}
 .fmt.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
@@ -127,3 +133,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .big2{font-family:"Outfit",system-ui,sans-serif;font-size:1.6rem;font-weight:300;color:var(--bg);margin-bottom:10px}
 pre.vista{margin-top:10px;max-height:220px;overflow:auto;white-space:pre-wrap;background:#fbfefc;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;font-size:.82rem}
 .pill.err{border-color:var(--warn);color:var(--warn)}
+
+.fmt-gbox{margin:6px 0 14px;padding:12px;border:1.5px solid var(--acc);border-radius:14px;background:#fff}
+.fmt-gt{display:block;font-family:"Outfit",sans-serif;margin-bottom:8px}
+.fmt-grande img{width:100%;max-width:860px;margin:0 auto;display:block;border-radius:8px}

@@ -152,6 +152,26 @@ def base_canvas():
     return img
 
 
+def _luz(c):
+    return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255
+
+
+def _logo_legible(logo, img, x, y):
+    """Un logotipo casi blanco desaparece sobre un fondo claro (formatos claro y contraste): se tiñe del color del texto."""
+    from PIL import ImageStat
+    caja = img.convert("RGB").crop((x, y, min(img.width, x + logo.width), min(img.height, y + logo.height)))
+    fondo = _luz(ImageStat.Stat(caja).mean)
+    px = [p for p in logo.getdata() if p[3] > 128]
+    if not px or fondo < 0.6:
+        return logo
+    if sum(_luz(p) for p in px) / len(px) < 0.85:
+        return logo
+    color = BLANCO + (0,)
+    sombra = Image.new("RGBA", logo.size, color[:3] + (255,))
+    sombra.putalpha(logo.getchannel("A"))
+    return sombra
+
+
 def paste_logo(img, x, y, height, ruta=None):
     p = Path(ruta) if ruta else dis.ruta_imagen("logo")
     if not p or not Path(p).is_file():
@@ -159,6 +179,7 @@ def paste_logo(img, x, y, height, ruta=None):
     logo = Image.open(p).convert("RGBA")
     ratio = height / logo.height
     logo = logo.resize((int(logo.width * ratio), height), Image.LANCZOS)
+    logo = _logo_legible(logo, img, x, y)
     img.alpha_composite(logo, (x, y))
 
 
@@ -284,11 +305,33 @@ def slide_cta(s, idx, total, titulo, marca=None):
     return img.convert("RGB")
 
 
-def render(draft, out_dir, titulo="Radar", pdf=None, marca=None, formato=None, mostrar_logo=None, mostrar_nombre=None):
+def _con_colores(colores):
+    """Cambia la paleta base con colores sueltos (hex) sin tocar diseno.json; devuelve la paleta anterior."""
+    antes = dict(_BASE)
+    mapa = {"fondo": "fondo_profundo", "oscuro": "fondo", "acento": "acento", "claro": "claro",
+            "pagina": "pagina", "borde": "borde", "gris": "texto_suave"}
+    for k, nombre in mapa.items():
+        v = (colores or {}).get(nombre)
+        if isinstance(v, str) and dis.HEX_RE.match(v):
+            _BASE[k] = dis.rgb(v)
+    return antes
+
+
+def render(draft, out_dir, titulo="Radar", pdf=None, marca=None, formato=None, mostrar_logo=None, mostrar_nombre=None, colores=None):
     """marca: {"nombre": str, "logo": ruta|None} del sitio de configuración. El nombre sustituye al título
     en la insignia y el pie; el logotipo sustituye al de Innero (pie y láminas de portada y cierre).
     formato: uno de FORMATOS; sin él se usa el elegido en el sitio de configuración (diseno.json).
-    mostrar_logo / mostrar_nombre: None usa lo elegido en el sitio; True/False lo cambia solo aquí."""
+    mostrar_logo / mostrar_nombre: None usa lo elegido en el sitio; True/False lo cambia solo aquí.
+    colores: colores del diseño (hex) para esta ejecución, p. ej. los de la pantalla aún sin guardar."""
+    antes = _con_colores(colores) if colores else None
+    try:
+        return _render(draft, out_dir, titulo, pdf, marca, formato, mostrar_logo, mostrar_nombre)
+    finally:
+        if antes:
+            _BASE.update(antes)
+
+
+def _render(draft, out_dir, titulo, pdf, marca, formato, mostrar_logo, mostrar_nombre):
     global MOSTRAR_LOGO, MOSTRAR_NOMBRE
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
