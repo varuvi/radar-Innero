@@ -5,7 +5,7 @@
 - **Menos preguntas:** el prompt de arranque solo pregunta tu nombre (si no lo sabe) y una vez por el informe. Durante la instalación no salta el recordatorio de los 10 minutos; después sigue igual.
 - **Actualizar nunca borra:** una actualización no toca tus datos ni cambia tu nombre; reinstalar desde cero solo si lo pides con esas palabras y lo confirmas dos veces.
 - **Si no se puede ejecutar nada (ChatGPT web):** el prompt lo dice en una frase y da cuatro pasos manuales mínimos.
-- **Icono del plugin:** el manifiesto raíz declara también los iconos (bloque de presentación de OpenAI) y se añaden las variantes oscuras; los iconos cumplen el formato exigido (PNG cuadrado 512x512).
+- **Icono del plugin:** se quita el manifiesto raíz (plugin.json), que apareció en la 1.13.0 y es lo único estructural que distingue de la última versión donde el icono salía (1.10.5); se añaden variantes oscuras del icono y una comprobación automática de que las rutas existen.
 
 ## 1.14.0 · 2026-12-04 (vistas previas reales de los seis formatos del carrusel)
 - **Vista previa de verdad en cada formato:** en «Formato del carrusel», cada uno de los seis enseña ahora tres láminas seguidas (portada, lámina del cuerpo y cierre) para ver cómo cambia de una a otra, más grandes y con el aspecto real del carrusel.

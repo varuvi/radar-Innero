@@ -503,7 +503,7 @@ def _prueba_instalador_un_comando():
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     import json
-    for f in (".codex-plugin/plugin.json", "plugin.json"):
+    for f in (".codex-plugin/plugin.json",):
         d = json.loads((ROOT / f).read_text(encoding="utf-8"))
         itf = d.get("interface") or d.get("extensions", {}).get("com.openai", {}).get("interface", {})
         for k in ("composerIcon", "logo"):
