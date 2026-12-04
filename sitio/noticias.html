@@ -372,7 +372,7 @@ function renderPool() {
   grid.innerHTML = filtered.map(s => {
     const data = NEWS[s.id] || {items: [], error: null};
     const items = data.items || []; const error = data.error;
-    const head = '<div class="sector-head"><span class="sector-tag" style="background:' + _col(s.color) + '">' + _esc(s.tag) + '</span><span class="sector-label">' + _esc(s.label) + '</span><span class="sector-count">' + items.length + '/' + (s.noticias || (CONFIG && CONFIG.noticias_por_sector) || 5) + '</span></div><div class="sector-desc">' + _esc(s.desc) + '</div>';
+    const head = '<div class="sector-head"><span class="sector-label">' + _esc(s.label) + '</span><span class="sector-count">' + items.length + '/' + (s.noticias || (CONFIG && CONFIG.noticias_por_sector) || 5) + '</span></div><div class="sector-desc">' + _esc(s.desc) + '</div>';
     let body;
     if (error || items.length === 0) {
       body = '<div style="font-size:12px;color:var(--ink-mut);padding:18px 14px;background:#fafbfc;border:1px dashed var(--border);border-radius:8px;text-align:center">' + (_esc(error) || "Sin noticias frescas hoy en este sector") + '</div>';

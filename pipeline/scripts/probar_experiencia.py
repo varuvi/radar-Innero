@@ -459,6 +459,8 @@ def _prueba_vistas_previas():
         ok(ImageChops.difference(a, b).getbbox() is not None, f"vista previa {f}: no cambia al cambiar los colores de la pantalla")
         ok(ImageChops.difference(a, c).getbbox() is not None, f"vista previa {f}: no cambia al quitar logotipo y nombre")
     js = (Path(__file__).parent / "panel-linkedin.panel.js.txt").read_text(encoding="utf-8")
+    tpl = (Path(__file__).parent / "panel-linkedin.template.html").read_text(encoding="utf-8")
+    ok("_esc(s.tag)" not in tpl, "las tarjetas de sector de Noticias aún muestran la insignia S1, S2…")
     ok("nombreCorto(s.label" in js and "s.tag || s.label" not in js, "el filtro de sectores de Noticias no usa el nombre del sector")
 
 

@@ -4,7 +4,7 @@
 - **Vista previa de verdad en cada formato:** en «Formato del carrusel», cada uno de los seis enseña ahora tres láminas seguidas (portada, lámina del cuerpo y cierre) para ver cómo cambia de una a otra, más grandes y con el aspecto real del carrusel.
 - **Siguen tu diseño en vivo:** las seis vistas se redibujan con los colores que tienes en pantalla (sin esperar a guardar) y con tu marca (logotipo y nombre, según las casillas). Si cambias el diseño, se actualizan solas.
 - **Vista grande del formato elegido** encima de las seis, con las tres láminas a buen tamaño.
-- **Noticias:** el filtro por sector muestra el nombre del sector (acortado si es largo, con el nombre completo al pasar el ratón) en lugar de S1, S2…
+- **Noticias:** el filtro por sector muestra el nombre del sector (acortado si es largo, con el nombre completo al pasar el ratón) y las tarjetas de sector ya no llevan la insignia S1, S2…, solo el nombre
 - **Logotipo legible en formatos claros:** el logotipo blanco de Innero desaparecía sobre fondo claro; ahora se tiñe del color del texto.
 - Mientras se dibujan se ve un aviso, y si una no se puede dibujar lo dice en lugar de dejar un hueco. La página suelta (sin el asistente) lo explica con claridad.
 
