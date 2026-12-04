@@ -13,7 +13,8 @@ La fecha y la hora salen de, en este orden: (1) la que tú indiques al aprobar o
 El sandbox (de ChatGPT o de Claude) puede no tener internet saliente ni acceso a tu carpeta local. En la vía A, si no los tiene, la tarea no puede publicar desde la nube: ejecuta el mismo script en tu ordenador (`python3 pipeline/scripts/publish_due_drafts.py --confirm-publish`, añade `--dry-run` para ver qué haría sin enviar nada). La vía B funciona local en cualquier caso.
 
 ## Configuración
-- Nombre sugerido de la tarea: «Radar [tu nombre]: publicar aprobados» (así la reconoces en la lista de tareas programadas).
+- Nombre sugerido de la tarea: «Radar» + tu nombre de pila + «: publicar aprobados», por ejemplo «Radar Ana: publicar aprobados» (así la reconoces en la lista de tareas programadas). El asistente te lo da ya con tu nombre.
+- Revisión del texto de la tarea: 1
 - Frecuencia: cada día a las 08:00, hora de Madrid.
 - Dónde: Scheduled de ChatGPT (fuera de proyectos), tarea programada de Cowork o rutina de Claude Code.
 - Avisos: notificación de la tarea al terminar.

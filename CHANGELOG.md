@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.13.2 · 2026-12-04 (instalar y actualizar con comprobación y confianza)
+- **Cierre de instalación/actualización con verificación automática:** nuevo `cerrar_instalacion.py`. Reinicia el sitio, comprueba que la versión instalada y la del sitio en marcha coinciden, que tus datos siguen ahí y si el texto de las tareas programadas 01 y 02 está al día, y da un resumen corto en palabras sencillas que acaba en «todo correcto» o en lo que falta. Si falta pegar el texto de una tarea, lo entrega listo para pegar.
+- **Reinicio real del sitio:** `arrancar_sitio.py --reiniciar` cierra el sitio en marcha y levanta uno nuevo con el código que hay en disco. Se hace al cerrar una instalación/actualización y es el primer paso de la tarea de noticias diarias, para que cargue siempre lo último.
+- **Tareas programadas sin huecos:** el texto de la tarea de noticias ya no lleva «[nombre de pila]» (lee el nombre de los ajustes) y los nombres sugeridos los da el asistente con tu nombre. Cada ficha lleva un sello «Revisión del texto de la tarea» para saber si lo que pegaste es lo actual.
+- **Proceso de revisión:** `CONTRIBUTING.md` fija las siete verificaciones previas a cada versión y `docs/revisiones/` guarda el resultado de cada una. Nueva comprobación `comprobar_textos.py` (sin huecos por rellenar, con sello de revisión).
+- **Calidad del código:** una sola fuente para la versión (antes había tres copias) y funciones de arranque más cortas.
+
 ## 1.13.1 · 2026-12-04 (el icono del plugin vuelve a salir y el arranque dice su versión)
 - **Arreglo del icono:** el `plugin.json` raíz que llegó en la 1.13.0 llevaba el bloque de OpenAI y, según la documentación oficial, ese bloque reemplaza por completo al manifiesto de `.codex-plugin/`, donde va el icono; ChatGPT mostraba un icono genérico en la lista de plugins y en el chat. El raíz se queda solo con la identidad portable (nombre, versión, descripción, autor, licencia), y la presentación (icono, descripciones y dirección de la política de privacidad) vuelve a venir del manifiesto de `.codex-plugin/`, como cuando funcionaba.
 - **Versión visible:** al arrancar o reiniciar el sitio, el aviso del asistente y la página dicen qué versión está en marcha, para saber siempre qué copia está viva.

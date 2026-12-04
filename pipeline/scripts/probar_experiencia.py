@@ -365,6 +365,83 @@ def _prueba_instalacion_desde_cero():
 
 _prueba_instalacion_desde_cero()
 
+def _prueba_cierre_y_reinicio():
+    """1.13.2: reinicio real del sitio y cierre de instalación con resumen (versión, sitio, datos, tareas)."""
+    tmp6 = Path(tempfile.mkdtemp(prefix="radar-cierre-"))
+    env = {**os.environ, "CLAUDE_PLUGIN_DATA": str(tmp6 / "data")}
+    for k in ("RADAR_FOLDER", "LINKEDIN_PIPELINE_FOLDER"):
+        env.pop(k, None)
+    try:
+        copia6 = tmp6 / "plugin"
+        shutil.copytree(ROOT, copia6, ignore=lambda d, n: [x for x in n if x in (".git", "sitio-local", "__pycache__") or (x == "datos" and Path(d) == ROOT)])
+        sc = copia6 / "pipeline" / "scripts"
+        arr, cie = str(sc / "arrancar_sitio.py"), str(sc / "cerrar_instalacion.py")
+
+        def corre(*args):
+            return subprocess.run([sys.executable, *args], env=env, capture_output=True, text=True, timeout=60, cwd=str(copia6))
+
+        def estado_de(salida):
+            m = re.search(r"http://127\.0\.0\.1:(\d+)/", salida)
+            return http(f"http://127.0.0.1:{m.group(1)}/api/estado")[1] if m else ""
+
+        r1 = corre(arr)
+        antes = json.loads(estado_de(r1.stdout) or "{}")
+        ok(isinstance(antes.get("pid"), int) and antes.get("version"), "el sitio no dice su proceso y su versión")
+        r2 = corre(arr, "--reiniciar")
+        despues = json.loads(estado_de(r2.stdout) or "{}")
+        ok(despues.get("pid") and despues.get("pid") != antes.get("pid"), "--reiniciar no arrancó un proceso nuevo")
+        ok("reiniciado" in r2.stdout, "--reiniciar no lo dice")
+        ok(not (antes.get("pid") and _vivo(antes["pid"])), "--reiniciar dejó vivo el sitio anterior")
+        # cierre: las tareas no constan -> casi listo (2), con el texto para pegar, sin huecos
+        c1 = corre(cie)
+        ok(c1.returncode == 2, f"cierre sin tareas pegadas debía salir con 2 y salió {c1.returncode}")
+        ok("Versión instalada" in c1.stdout and "coincide con la instalada" in c1.stdout, "el resumen no compara versiones")
+        ok("--texto 01" in c1.stdout and len(c1.stdout) < 1800, "el resumen debe ser corto y decir cómo pedir el texto")
+        t1, t2 = corre(cie, "--texto", "01").stdout, corre(cie, "--texto", "02").stdout
+        ok(t1.startswith("Eres Radar") and "Genera el batch" in t1 and t2.startswith("Revisa los borradores"), "--texto no entrega el texto de las tareas")
+        ok(all(x not in t1 + t2 for x in ("[nombre de pila]", "[tu nombre]", "[mi nombre]")), "el texto entregado lleva un hueco por rellenar")
+        ok("arrancar_sitio.py --reiniciar" in t1, "el texto de la tarea 01 no reinicia el sitio")
+        ok(corre(cie, "--texto", "07").returncode == 1, "--texto acepta una tarea que no existe")
+        ok("recárgalo" in c1.stdout, "no avisa de recargar la página abierta")
+        # al confirmar que las pegó -> todo correcto (0)
+        ok(corre(cie, "--confirmar", "01,02").returncode == 0, "no anota las tareas pegadas")
+        c2 = corre(cie)
+        ok(c2.returncode == 0 and "RESULTADO: todo correcto" in c2.stdout, "con todo al día no dice «todo correcto»: " + c2.stdout[-200:])
+        # si cambia el texto de una tarea (sube la revisión) -> vuelve a pedirlo
+        f1 = next((copia6 / "pipeline" / "scheduled-tasks").glob("01-*.md"))
+        f1.write_text(f1.read_text(encoding="utf-8").replace("Revisión del texto de la tarea: 2", "Revisión del texto de la tarea: 3"), encoding="utf-8")
+        c3 = corre(cie, "--sin-reinicio")
+        ok(c3.returncode == 2 and "Tarea 01" in c3.stdout and "cambió" in c3.stdout, "un cambio de texto de tarea no se detecta")
+        # sitio de otra versión abierto (sin reiniciar): lo dice y no se engancha a él
+        man = copia6 / ".claude-plugin" / "plugin.json"
+        man.write_text(re.sub(r'"version": "[^"]+"', '"version": "9.9.9"', man.read_text(encoding="utf-8"), count=1), encoding="utf-8")
+        c4 = corre(cie, "--sin-reinicio")
+        ok("copia antigua abierta" in c4.stdout and "9.9.9" in c4.stdout, "no avisa de la copia de otra versión")
+        # sin datos -> problema (1)
+        shutil.rmtree(copia6 / "datos" / "00-ajustes")
+        c5 = corre(cie, "--sin-reinicio")
+        ok(c5.returncode == 1 and "NO encontrados" in c5.stdout, "sin datos no da un problema claro")
+    except Exception as ex:  # noqa: BLE001
+        ok(False, "prueba de cierre y reinicio falló: %r" % ex)
+    finally:
+        try:
+            import arrancar_sitio as _ars
+            _ars.detener_sitios()
+        except Exception:  # noqa: BLE001
+            pass
+        shutil.rmtree(tmp6, ignore_errors=True)
+
+
+def _vivo(pid):
+    try:
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
+
+
+_prueba_cierre_y_reinicio()
+
 for f in fallos:
     print("FALLO:", f)
 print("Experiencia: " + ("FALLA" if fallos else "todo correcto"))

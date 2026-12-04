@@ -3,7 +3,8 @@
 Adaptada de `daily-linkedin-news-batch` del repo linkedin-pipeline (Alfonso Sainz de Baranda, Growth4U, MIT).
 
 ## Configuración
-- Nombre sugerido de la tarea: «Radar [tu nombre]: noticias diarias» (así la reconoces en la lista de tareas programadas).
+- Nombre sugerido de la tarea: «Radar» + tu nombre de pila + «: noticias diarias», por ejemplo «Radar Ana: noticias diarias» (así la reconoces en la lista de tareas programadas). El asistente te lo da ya con tu nombre.
+- Revisión del texto de la tarea: 2
 - Frecuencia: cada día a las 07:08, hora de Madrid (propuesta original; cámbiala si quieres).
 - Dónde: en ChatGPT, Scheduled > New task (créala fuera de proyectos: una tarea de proyecto no accede a los ficheros del proyecto); en Claude, una tarea programada de Cowork o una rutina de Claude Code. Si tu plan o tu espacio no las ofrecen, lanza el mismo prompt a mano cada mañana.
 - Avisos: activa la notificación de la tarea al terminar. No hace falta Slack.
@@ -11,7 +12,8 @@ Adaptada de `daily-linkedin-news-batch` del repo linkedin-pipeline (Alfonso Sain
 ## Prompt
 
 ```
-Eres Radar [nombre de pila]. Lee datos/00-ajustes/ajustes.md para el nombre.
+Eres Radar, el asistente de LinkedIn de la persona que usa este plugin. Lee datos/00-ajustes/ajustes.md y usa el nombre de pila que figura ahí.
+Antes de nada, reinicia el sitio de configuración para que cargue lo último: ejecuta `python3 pipeline/scripts/arrancar_sitio.py --reiniciar` (si tu plataforma no puede ejecutar órdenes, sáltate este paso y sigue).
 Genera el batch diario de noticias de LinkedIn y guárdalo.
 
 1. Lee datos/06-linkedin/sectores.json: TODOS los sectores de la lista `sectores` (pueden ser más de cinco: la persona los añade en el sitio de configuración), con su `label`, su `desc` (qué temas entran) y su `noticias` (cuántas por día; si falta, usa `noticias_por_sector`). No te limites a los cinco originales ni dejes ningún sector sin buscar. Lee también datos/01-identidad/identidad.md y datos/02-voz/perfil-de-voz.md, y datos/06-linkedin/criterios-noticias.md si existe (se crea con el uso; en una instalación nueva puede no estar).

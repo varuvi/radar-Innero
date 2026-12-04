@@ -35,10 +35,9 @@ ULTIMA_DESCARGA = [0.0]  # una descarga de diseño cada 5 s como mucho (evita qu
 
 def _version():
     """Versión del manifiesto de esta copia, para que al reiniciar se vea qué copia está en marcha."""
-    try:
-        return json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]
-    except Exception:  # noqa: BLE001
-        return ""
+    import radar_common as rc
+    v = rc.read_version(ROOT)
+    return "" if v == "?" else v
 
 
 VERSION = _version()
@@ -98,8 +97,8 @@ class H(http.server.BaseHTTPRequestHandler):
         if not self._host_ok():
             return self._json(403, {"error": "Host no permitido."})
         ruta = self.path.split("?")[0]
-        if ruta == "/api/estado":  # sin datos personales: solo dice que este servidor es el de radar-Innero y su versión
-            return self._json(200, {"radar": "radar-innero", "version": VERSION})
+        if ruta == "/api/estado":  # sin datos personales: solo dice que este servidor es el de radar-Innero, su versión y su proceso (para poder reiniciarlo)
+            return self._json(200, {"radar": "radar-innero", "version": VERSION, "pid": os.getpid()})
         ULTIMA_ACTIVIDAD[0] = time.monotonic()
         import construir_sitio as cs
         html = "text/html; charset=utf-8"
