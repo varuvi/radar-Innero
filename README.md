@@ -30,11 +30,16 @@ Las guías completas de cada plataforma están en `docs/guia-chatgpt.md` y `docs
 
 ### Cómo saber que estás en la versión buena
 
-Arriba de cada página de tu sitio aparece «radar-Innero · versión …». Ese número tiene que coincidir con la última versión del repositorio (la primera entrada de `CHANGELOG.md`). Si no coincide, el sitio está viejo y el prompt de arranque dice cómo ponerlo al día.
+Arriba de cada página de tu sitio aparece «radar-Innero · versión …». Ese número tiene que coincidir con la última versión del repositorio (la primera entrada de `CHANGELOG.md`). Al arrancar o reiniciar el sitio, el asistente también te dice qué versión está en marcha. Si no coincide, estás viendo una copia vieja: sigue los pasos de abajo.
 
 ### Actualizar a una versión nueva
 
-Vuelve a usar el prompt de arranque con la versión nueva: si ya tienes el plugin con tus datos, te pregunta antes qué quieres. Lo recomendado es actualizar sin tocar nada tuyo (tu configuración, tu voz, tus logros y tus sectores se conservan). La otra opción, reinstalar desde cero, borra todo lo tuyo sin vuelta atrás: por eso pide una doble confirmación y te sugiere guardar antes una copia. Tus datos están solo en tu ordenador.
+1. **Descarga el zip nuevo.** En la página del repo en GitHub: botón **Code > Download ZIP** (rama `main`).
+2. **Vuelve a usar el prompt de arranque** (`BOOTSTRAP_PROMPT.md`) con ese zip y elige **«Actualizar mi plugin»**. Es la opción recomendada: no toca nada tuyo (tu configuración, tu voz, tus logros y tus sectores se conservan). Además de las skills, refresca la copia instalada que arranca sola al reiniciar. La otra opción, reinstalar desde cero, borra todo lo tuyo sin vuelta atrás: por eso pide una doble confirmación y te sugiere guardar antes una copia.
+3. **Cierra la copia vieja y reinicia el sitio.** Cierra la pestaña del sitio antiguo. La copia vieja se apaga sola tras 12 horas sin uso; para cerrarla ya, reinicia la aplicación (Codex, Claude) o el ordenador. Después reinicia el sitio.
+4. **Comprueba la etiqueta de versión.** Arriba debe poner la versión nueva. Si pone una antigua, dile al asistente que sigue saliendo esa versión: el arranque de la versión nueva no reutiliza un sitio viejo y te avisa de cuál es cuál; si aun así sale la antigua, hay que corregir la carpeta que arranca (el prompt de arranque lo hace).
+
+Tus datos están solo en tu ordenador.
 
 ## Qué hace
 

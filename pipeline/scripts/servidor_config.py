@@ -33,6 +33,17 @@ INACTIVO_MAX = 12 * 3600  # sin uso en 12 h, el servidor se cierra solo; la sigu
 ULTIMA_DESCARGA = [0.0]  # una descarga de diseño cada 5 s como mucho (evita que algo local use el servidor para sondear webs)
 
 
+def _version():
+    """Versión del manifiesto de esta copia, para que al reiniciar se vea qué copia está en marcha."""
+    try:
+        return json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+VERSION = _version()
+
+
 def guardar_borrador(nuevo):
     """Guarda los cambios que la persona hace en un borrador que YA existe (fecha, hora, texto, aprobación).
     No crea borradores, no toca `published` (solo lo cambia el publicador) y valida id, fecha y hora."""
@@ -87,8 +98,8 @@ class H(http.server.BaseHTTPRequestHandler):
         if not self._host_ok():
             return self._json(403, {"error": "Host no permitido."})
         ruta = self.path.split("?")[0]
-        if ruta == "/api/estado":  # sin datos personales: solo sirve para saber que este servidor es el de radar-Innero
-            return self._json(200, {"radar": "radar-innero"})
+        if ruta == "/api/estado":  # sin datos personales: solo dice que este servidor es el de radar-Innero y su versión
+            return self._json(200, {"radar": "radar-innero", "version": VERSION})
         ULTIMA_ACTIVIDAD[0] = time.monotonic()
         import construir_sitio as cs
         html = "text/html; charset=utf-8"

@@ -68,6 +68,14 @@ def preparar_datos(root):
     return ""
 
 
+def leer_version(root):
+    """Versión del manifiesto de esta copia (cadena vacía si no se puede leer)."""
+    try:
+        return json.loads((root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def pregunta_estado(puerto):
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{puerto}/api/estado", timeout=1.5) as r:
@@ -84,11 +92,19 @@ def puerto_libre(puerto):
         return s.connect_ex(("127.0.0.1", puerto)) != 0
 
 
-def arrancar(root):
-    """Devuelve (puerto, arrancado_ahora) o (None, False) si no se pudo."""
+def arrancar(root, mi_version):
+    """Devuelve (puerto, arrancado_ahora, viejo). viejo es (puerto, versión) de una copia distinta ya en marcha, o None.
+    Si lo que responde en un puerto es otra versión (una instalación antigua que sigue abierta), no se reutiliza:
+    se arranca esta copia en otro puerto y se avisa, para que reiniciar no haga revivir la versión vieja."""
+    viejo = None
     for p in PUERTOS:
-        if pregunta_estado(p):
-            return p, False
+        est = pregunta_estado(p)
+        if est:
+            otra = est.get("version") or ""
+            if not mi_version or otra == mi_version:
+                return p, False, viejo
+            if viejo is None:
+                viejo = (p, otra)
     for p in PUERTOS:
         if not puerto_libre(p):
             continue
@@ -102,8 +118,8 @@ def arrancar(root):
         for _ in range(20):
             time.sleep(0.25)
             if pregunta_estado(p):
-                return p, True
-    return None, False
+                return p, True, viejo
+    return None, False, viejo
 
 
 def main():
@@ -116,7 +132,8 @@ def main():
         cs.construir(root)
     except Exception:  # noqa: BLE001
         pass
-    puerto, nuevo = arrancar(root)
+    mi_version = leer_version(root)
+    puerto, nuevo, viejo = arrancar(root, mi_version)
     if puerto is None:
         msg = "El sitio de configuración no se pudo arrancar. Pídele al asistente que lo intente de nuevo."
         print(json.dumps({"systemMessage": msg}, ensure_ascii=False) if hook else msg)
@@ -134,14 +151,23 @@ def main():
             webbrowser.open(url)
         except Exception:  # noqa: BLE001
             pass
+    version_txt = f" (versión {mi_version})" if mi_version else ""
+    aviso_viejo = ""
+    if viejo:
+        url_vieja = f"http://127.0.0.1:{viejo[0]}/"
+        v_vieja = f"la versión {viejo[1]}" if viejo[1] else "una versión antigua"
+        aviso_viejo = (f" ATENCIÓN: hay otra copia en marcha en {url_vieja} con {v_vieja}: es una instalación "
+                       f"antigua que quedó abierta. Esta ({mi_version or 'nueva'}) es la buena; dile a la persona que use esta "
+                       f"y que la antigua se cierra sola al dejar de usarse.")
     if hook:
-        contexto = (f"Radar: su sitio de configuración está en marcha en {url}. Ofrécelo para cambiar su configuración."
+        contexto = (f"Radar: su sitio de configuración está en marcha en {url}{version_txt}. Ofrécelo para cambiar su configuración."
                     + (" Primera sesión: preséntate y pregunta con AskUserQuestion qué quiere hacer primero." if primera else "")
-                    + (" Se restauraron sus datos tras una actualización." if aviso == "restaurada" else ""))
-        print(json.dumps({"systemMessage": f"Radar Innero: tu sitio de configuración está en {url}",
+                    + (" Se restauraron sus datos tras una actualización." if aviso == "restaurada" else "")
+                    + aviso_viejo)
+        print(json.dumps({"systemMessage": f"Radar Innero: tu sitio de configuración está en {url}{version_txt}" + (aviso_viejo if viejo else ""),
                           "hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": contexto}}, ensure_ascii=False))
     else:
-        print(f"Sitio de configuración en marcha: {url}" + (" (acaba de arrancar)" if nuevo else ""))
+        print(f"Sitio de configuración en marcha: {url}{version_txt}" + (" (acaba de arrancar)" if nuevo else "") + aviso_viejo)
     return 0
 
 

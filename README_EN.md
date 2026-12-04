@@ -30,11 +30,16 @@ The complete guides for each platform are in `docs/guia-chatgpt.md` and `docs/gu
 
 ### How to tell you are on the right version
 
-The top of every page of your site shows "radar-Innero · version …". That number must match the repository's latest release (the first entry in `CHANGELOG.md`). If it does not, the site is old and the bootstrap prompt explains how to bring it up to date.
+The top of every page of your site shows "radar-Innero · version …". That number must match the repository's latest release (the first entry in `CHANGELOG.md`). When the site starts or restarts, the assistant also tells you which version is running. If it does not match, you are looking at an old copy: follow the steps below.
 
 ### Updating to a new version
 
-Run the bootstrap prompt again with the new version: if you already have the plugin with your data, it asks what you want first. The recommended option updates without touching anything of yours (your configuration, voice, achievements and sectors are kept). The other option, reinstalling from scratch, erases everything of yours with no way back: that is why it asks for a double confirmation and suggests saving a copy first. Your data is only on your computer.
+1. **Download the new zip.** On the repo's GitHub page: **Code > Download ZIP** (`main` branch).
+2. **Run the bootstrap prompt again** (`BOOTSTRAP_PROMPT.md`) with that zip and choose **"Update my plugin"**. This is the recommended option: it touches nothing of yours (your configuration, voice, achievements and sectors are kept). Besides the skills, it refreshes the installed copy that starts by itself on restart. The other option, reinstalling from scratch, erases everything of yours with no way back: that is why it asks for a double confirmation and suggests saving a copy first.
+3. **Close the old copy and restart the site.** Close the old site's tab. The old copy shuts itself down after 12 hours without use; to close it now, restart the app (Codex, Claude) or the computer. Then restart the site.
+4. **Check the version label.** The top must show the new version. If it shows an old one, tell the assistant the old version keeps showing: the new version's startup does not reuse an old site and tells you which is which; if the old one still appears, the folder that starts the site needs fixing (the bootstrap prompt does that).
+
+Your data is only on your computer.
 
 ## What it does
 

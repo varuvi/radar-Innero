@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.13.1 · 2026-12-04 (el icono del plugin vuelve a salir y el arranque dice su versión)
+- **Arreglo del icono:** el `plugin.json` raíz que llegó en la 1.13.0 llevaba el bloque de OpenAI y, según la documentación oficial, ese bloque reemplaza por completo al manifiesto de `.codex-plugin/`, donde va el icono; ChatGPT mostraba un icono genérico en la lista de plugins y en el chat. El raíz se queda solo con la identidad portable (nombre, versión, descripción, autor, licencia), y la presentación (icono, descripciones y dirección de la política de privacidad) vuelve a venir del manifiesto de `.codex-plugin/`, como cuando funcionaba.
+- **Versión visible:** al arrancar o reiniciar el sitio, el aviso del asistente y la página dicen qué versión está en marcha, para saber siempre qué copia está viva.
+- **Reiniciar ya no revive una instalación vieja:** si queda abierto el sitio de una instalación antigua, el arranque ya no lo reutiliza en silencio: levanta la copia nueva en otra dirección local y avisa con claridad de cuál es la buena y cuál la vieja (la vieja se cierra sola al dejar de usarse).
+- **Actualización más fiable:** la guía de actualización del bootstrap refresca también la copia instalada que arranca sola al reiniciar (sin tocar datos, diseño ni claves) y pide comprobar la versión después de reiniciar.
+- **README al día:** los pasos de instalación y actualización (zip nuevo, «Actualizar mi plugin», cerrar la copia vieja, comprobar la etiqueta de versión) están en el README en español e inglés.
+
 ## 1.13.0 · 2026-12-03 (política de privacidad, soporte visible, inglés y manifiesto raíz para OpenAI)
 - **Política de privacidad publicada:** nuevo `PRIVACIDAD.md` con qué datos usa el plugin, dónde se guardan (solo en tu ordenador), qué sale y cuándo (Metricool y el diseño desde una web, siempre por acción tuya) y cómo borrarlo todo. Es requisito de los directorios de OpenAI y de Anthropic.
 - **Contacto de soporte visible:** el README y la política apuntan al tablón de issues del repositorio como canal de ayuda.

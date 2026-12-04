@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "radar-innero",
-  "version": "1.13.0",
+  "version": "1.13.1",
   "description": "Synthetic professional identity built from your Innero Impacto report (RADAR method): writes in your voice, advises you, keeps your files up to date and moves your LinkedIn pipeline from news to post, always with your approval.",
   "author": {
     "name": "Valentin Ruiz",
@@ -16,25 +16,5 @@
     "linkedin",
     "innero",
     "radar"
-  ],
-  "extensions": {
-    "com.openai": {
-      "hooks": "./hooks/hooks.json",
-      "interface": {
-        "displayName": "Radar Innero",
-        "shortDescription": "Your voice and your LinkedIn (RADAR)",
-        "longDescription": "Professional identity from your Innero Impacto report (RADAR method): writes in your voice, advises you, keeps your files current and runs your LinkedIn pipeline from news to post. Every text is a draft and you always approve. RADAR method by Innero (innero.pro). Plugin by Valentin Ruiz, code on GitHub.",
-        "developerName": "Valentin Ruiz",
-        "category": "Productivity",
-        "capabilities": [
-          "Write"
-        ],
-        "websiteURL": "https://innero.pro",
-        "privacyPolicyURL": "https://github.com/varuvi/radar-Innero/blob/main/PRIVACY.md",
-        "brandColor": "#1C5733",
-        "composerIcon": "./assets/icon.png",
-        "logo": "./assets/logo.png"
-      }
-    }
-  }
+  ]
 }
