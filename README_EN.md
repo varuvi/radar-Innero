@@ -12,7 +12,7 @@ There are two platforms and, on each one, several ways to install. They all end 
 
 ### On ChatGPT
 
-1. **The easiest: the zip and the bootstrap prompt.** On the repo's GitHub page, **Code > Download ZIP**. Open a new ChatGPT chat, attach the zip and paste the contents of `BOOTSTRAP_PROMPT.md`. The assistant sets up your profile, your voice and your configuration site, asking whatever it needs.
+1. **The easiest: the zip and the bootstrap prompt (one step).** On the repo's GitHub page, **Code > Download ZIP**. Open a new ChatGPT chat, attach the zip and paste the contents of `BOOTSTRAP_PROMPT.md`. The assistant runs an installer that sets everything up and checks it in seconds, and only asks your name. If ChatGPT cannot run programs in that chat (it happens on the web version), it says so in one sentence and gives you four manual steps.
 2. **As a plugin with @plugin-creator.** In a chat, mention `@plugin-creator` and upload the six skills from `skills/`, each with its `SKILL.md` and its `references/`, so it includes them in a plugin called radar-Innero. Details in `docs/guia-chatgpt.md`.
 3. **In Codex (marketplace).** The repo is a marketplace: `codex plugin marketplace add varuvi/radar-Innero`.
 
@@ -24,7 +24,7 @@ You need a paid plan (Pro, Max, Team or Enterprise: skills are not on the free p
 
 1. **On claude.ai and Cowork.** Under Customize > Plugins: Add > **Upload plugin** with the repo zip, or Add > **Add marketplace** with the repo's GitHub address (the repo is already a marketplace). The plugin is saved to your account and its skills work in chat, Cowork and Claude Code.
 2. **In Claude Code.** To try it: `claude --plugin-dir ./radar-Innero`. For good: copy the folder to `~/.claude/skills/` or add the marketplace with `/plugin marketplace add varuvi/radar-Innero`. When a session opens, the plugin itself starts your configuration site on your computer.
-3. **Then, the guided setup.** Paste the contents of `BOOTSTRAP_PROMPT.md` into a new chat to set up your data through questions.
+3. **Then, the installer.** Paste the contents of `BOOTSTRAP_PROMPT.md` into a new chat: it installs or updates in one step without touching your data.
 
 The complete guides for each platform are in `docs/guia-chatgpt.md` and `docs/guia-claude.md` (in Spanish).
 
@@ -35,7 +35,7 @@ The top of every page of your site shows "radar-Innero · version …". That num
 ### Updating to a new version
 
 1. **Download the new zip.** On the repo's GitHub page: **Code > Download ZIP** (`main` branch).
-2. **Run the bootstrap prompt again** (`BOOTSTRAP_PROMPT.md`) with that zip and choose **"Update my plugin"**. This is the recommended option: it touches nothing of yours (your configuration, voice, achievements and sectors are kept). Besides the skills, it refreshes the installed copy that starts by itself on restart. The other option, reinstalling from scratch, erases everything of yours with no way back: that is why it asks for a double confirmation and suggests saving a copy first.
+2. **Run the bootstrap prompt again** (`BOOTSTRAP_PROMPT.md`) with that zip. It detects your existing data, updates without asking anything and without touching it (configuration, voice, achievements and sectors are kept). A reinstall from scratch only happens if you ask for it in those words and confirm twice; save a copy first with "Download my configuration".
 3. **Close the old copy and restart the site.** Close the old site's tab. The old copy shuts itself down after 12 hours without use; to close it now, restart the app (Codex, Claude) or the computer. Then restart the site.
 4. **Read the final summary.** When it finishes, the assistant runs an automatic check and gives you a summary: the installed version, the version of the running site (restarted so it loads the latest), whether your data is still there and whether the text of your two scheduled tasks is up to date; if it is not, you get the new text ready to paste. It ends with "all correct" or with what is missing, never with an unchecked "done".
 5. **Check the version label.** The top must show the new version. If it shows an old one, tell the assistant the old version keeps showing: the new version's startup does not reuse an old site and tells you which is which; if the old one still appears, the folder that starts the site needs fixing (the bootstrap prompt does that).

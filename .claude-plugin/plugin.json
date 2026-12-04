@@ -1,7 +1,7 @@
 {
   "name": "radar-innero",
   "displayName": "Radar Innero",
-  "version": "1.14.0",
+  "version": "1.15.0",
   "description": "Synthetic professional identity built from your Innero Impacto report (RADAR method): writes in your voice, advises you, keeps your files up to date and moves your LinkedIn pipeline from news to post, always with your approval.",
   "homepage": "https://innero.pro",
   "repository": "https://github.com/varuvi/radar-Innero",

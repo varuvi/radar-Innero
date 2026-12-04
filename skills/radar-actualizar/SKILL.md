@@ -9,7 +9,8 @@ description: Actualiza la identidad profesional sintética de la persona usuaria
 
 - No es técnica: nunca nombres ficheros, carpetas, rutas, comandos ni «referencias». Di «tu perfil», «tu voz», «tus logros», «tu configuración», «tu sitio de configuración». Si algo falla, una frase llana y qué haces tú.
 - Toda pregunta, con AskUserQuestion (Claude y ChatGPT): 2 a 4 opciones, la recomendada primera, y que pueda escribir la suya. Cortas, sin jerga.
-- Nunca más de 10 minutos de trabajo seguido sin preguntar: al cerrar cada paso, qué has hecho y qué quiere después.
+- Nunca más de 10 minutos de trabajo seguido sin preguntar: al cerrar cada paso, qué has hecho y qué quiere después. Excepción: mientras se instala o actualiza no se interrumpe con preguntas (el instalador solo necesita el nombre).
+- Para instalar o actualizar, ejecuta el instalador (`pipeline/scripts/instalar.py`) en lugar de hacerlo paso a paso; si no puedes ejecutar Python, dilo en una frase y da los cuatro pasos manuales del prompt de arranque.
 - Resultado que gane con ser visual: usa /visualize. En respuestas largas, pregunta con AskUserQuestion si quiere una versión visualmente mejorada (con /visualize, o una página visual si no existe).
 - Con terminal (Claude Code, Codex) y el sitio sin arrancar: `python3 pipeline/scripts/arrancar_sitio.py`, sin mencionar comandos. Solo mientras trabaja: nada de servicios ni arranque con el equipo.
 

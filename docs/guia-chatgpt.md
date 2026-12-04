@@ -28,7 +28,7 @@ Los GPT personalizados se retiran el 11 de diciembre de 2026 (FAQ oficial de Ope
 
 ## Actualizar a una versión nueva
 
-Descarga el zip nuevo y vuelve a pegar el prompt de arranque (`BOOTSTRAP_PROMPT.md`) en tu chat. El prompt primero mira si ya tienes el plugin con tus datos y te pregunta qué quieres: actualizar sin tocar nada tuyo (lo recomendado: sube las skills nuevas a tu plugin con `@plugin-creator`, no duplica las tareas programadas y regenera tu sitio) o reinstalar desde cero (con doble confirmación y aviso claro, porque borra tu configuración, tu voz y lo demás sin vuelta atrás; guarda antes una copia con «Descargar mi configuración»). Tus datos están solo en tu ordenador o en tu espacio de ChatGPT: no se suben a ningún sitio.
+Descarga el zip nuevo y vuelve a pegar el prompt de arranque (`BOOTSTRAP_PROMPT.md`) en tu chat. Detecta solo que ya tienes tus datos y actualiza sin preguntarte y sin tocarlos; reinstalar desde cero solo si lo pides tú y lo confirmas dos veces (guarda antes una copia con «Descargar mi configuración»). Si ChatGPT no puede ejecutar programas en ese chat, te lo dirá y te dará cuatro pasos manuales. Tus datos están solo en tu ordenador o en tu espacio de ChatGPT: no se suben a ningún sitio.
 
 ## Dónde vive el estado (importante)
 

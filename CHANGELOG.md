@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.15.0 · 2026-12-04 (instalar en un solo paso)
+- **Instalador de un comando:** nuevo `instalar.py`. En unos segundos comprueba el equipo, crea o conserva tus datos, pone tu nombre (solo en una instalación nueva), carga tu informe si lo tienes, sincroniza las skills, reinicia el sitio y comprueba el resultado. Termina con «todo correcto» solo si lo está; si no, con la lista exacta de lo que falta.
+- **Menos preguntas:** el prompt de arranque solo pregunta tu nombre (si no lo sabe) y una vez por el informe. Durante la instalación no salta el recordatorio de los 10 minutos; después sigue igual.
+- **Actualizar nunca borra:** una actualización no toca tus datos ni cambia tu nombre; reinstalar desde cero solo si lo pides con esas palabras y lo confirmas dos veces.
+- **Si no se puede ejecutar nada (ChatGPT web):** el prompt lo dice en una frase y da cuatro pasos manuales mínimos.
+- **Icono del plugin:** el manifiesto raíz declara también los iconos (bloque de presentación de OpenAI) y se añaden las variantes oscuras; los iconos cumplen el formato exigido (PNG cuadrado 512x512).
+
 ## 1.14.0 · 2026-12-04 (vistas previas reales de los seis formatos del carrusel)
 - **Vista previa de verdad en cada formato:** en «Formato del carrusel», cada uno de los seis enseña ahora tres láminas seguidas (portada, lámina del cuerpo y cierre) para ver cómo cambia de una a otra, más grandes y con el aspecto real del carrusel.
 - **Siguen tu diseño en vivo:** las seis vistas se redibujan con los colores que tienes en pantalla (sin esperar a guardar) y con tu marca (logotipo y nombre, según las casillas). Si cambias el diseño, se actualizan solas.

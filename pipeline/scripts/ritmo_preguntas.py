@@ -26,7 +26,7 @@ def estado_ruta():
 def leer(p):
     try:
         d = json.loads(p.read_text(encoding="utf-8"))
-        return {k: float(d.get(k, 0)) for k in ("activo", "pregunta", "aviso")} if isinstance(d, dict) else {}
+        return {k: float(d.get(k, 0)) for k in ("activo", "pregunta", "aviso", "instalando")} if isinstance(d, dict) else {}
     except (OSError, ValueError, TypeError):
         return {}
 
@@ -36,7 +36,7 @@ def escribir(p, d):
         if p.is_symlink():  # en una carpeta compartida, nunca escribir a través de un enlace ajeno
             return
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(json.dumps({k: d.get(k, 0) for k in ("activo", "pregunta", "aviso")}), encoding="utf-8")
+        p.write_text(json.dumps({k: d.get(k, 0) for k in ("activo", "pregunta", "aviso", "instalando")}), encoding="utf-8")
     except OSError:
         pass
 
@@ -54,7 +54,7 @@ def decidir(evento, entrada, d, ahora):
             d["pregunta"] = ahora
         d["activo"] = ahora
         return d, None
-    if ahora - d.get("activo", 0) > ACTIVO_HORAS:
+    if ahora - d.get("activo", 0) > ACTIVO_HORAS or ahora < d.get("instalando", 0):  # no avisa durante una instalación
         return d, None
     if ahora - d.get("pregunta", 0) > MAX_SIN_PREGUNTAR and ahora - d.get("aviso", 0) > ENTRE_AVISOS:
         d["aviso"] = ahora

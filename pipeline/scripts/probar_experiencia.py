@@ -466,6 +466,53 @@ def _prueba_vistas_previas():
 
 _prueba_vistas_previas()
 
+def _prueba_instalador_un_comando():
+    import subprocess
+    import json as _j
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        copia = tmp / "r"
+        shutil.copytree(ROOT, copia, ignore=lambda d, names: ({"datos", ".git", "sitio", "sitio-local", "__pycache__"} & set(names)) if Path(d) == ROOT else {"__pycache__"} & set(names))
+        env = dict(os.environ, CLAUDE_PLUGIN_DATA=str(tmp / "pd"), RADAR_SIN_SITIO="1")
+        def run(*a):
+            return subprocess.run([sys.executable, str(copia / "pipeline" / "scripts" / "instalar.py"), "--sin-reinicio", *a],
+                                  cwd=copia, env=env, capture_output=True, text=True, timeout=90)
+        r = run("--nombre", "Ana")
+        ok(r.returncode == 2 and "Te queda" in r.stdout, f"primera instalación con nombre: salida {r.returncode} (se esperaba 2 con lista de pendientes)")
+        marca = copia / "datos" / "marca-de-prueba.txt"
+        marca.write_text("mío", encoding="utf-8")
+        r = run("--nombre", "Otra")
+        ok(marca.is_file() and marca.read_text(encoding="utf-8") == "mío", "una actualización tocó los datos de la persona")
+        ok("no lo he cambiado" in r.stdout, "una actualización cambió el nombre ya guardado")
+        import instalar as ins
+        for malo in ("../x", "<b>x</b>", "a/b\\c"):
+            limpio = ins.limpiar_nombre(malo)
+            ok(limpio and not set("/\\<>") & set(limpio), f"el nombre {malo!r} no se limpia bien: {limpio!r}")
+        r = run("--nombre", "///")
+        ok(r.returncode == 1, "un nombre sin letras no da error (salida %d)" % r.returncode)
+        r = run("--informe", str(tmp / "no-existe.md"))
+        ok(r.returncode == 1, "un informe inexistente no da error")
+        (tmp / "x.pdf").write_text("x", encoding="utf-8")
+        r = run("--informe", str(tmp / "x.pdf"))
+        ok(r.returncode == 1, "un informe que no es de texto no da error")
+        import ritmo_preguntas as rp
+        d = {"activo": 1000.0, "pregunta": 0, "aviso": 0, "instalando": 2000.0}
+        ok(rp.decidir("UserPromptSubmit", {}, d, 1500.0)[1] is None, "el recordatorio de preguntas habla durante la instalación")
+    except Exception as ex:  # noqa: BLE001
+        ok(False, "prueba del instalador falló: %r" % ex)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    import json
+    for f in (".codex-plugin/plugin.json", "plugin.json"):
+        d = json.loads((ROOT / f).read_text(encoding="utf-8"))
+        itf = d.get("interface") or d.get("extensions", {}).get("com.openai", {}).get("interface", {})
+        for k in ("composerIcon", "logo"):
+            ruta = itf.get(k, "")
+            ok(ruta.startswith("./") and (ROOT / ruta).is_file(), f"{f}: {k} sin ruta ./ válida o sin fichero")
+
+
+_prueba_instalador_un_comando()
+
 for f in fallos:
     print("FALLO:", f)
 print("Experiencia: " + ("FALLA" if fallos else "todo correcto"))

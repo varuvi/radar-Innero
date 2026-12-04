@@ -12,7 +12,7 @@ Hay dos plataformas y, en cada una, varias formas de instalar. Todas acaban igua
 
 ### En ChatGPT
 
-1. **La más sencilla: el zip y el prompt de arranque.** En la página del repo en GitHub, botón **Code > Download ZIP**. Abre un chat nuevo de ChatGPT, adjunta el zip y pega el contenido de `BOOTSTRAP_PROMPT.md`. El asistente monta tu perfil, tu voz y tu sitio de configuración preguntándote lo que necesite.
+1. **La más sencilla: el zip y el prompt de arranque (un solo paso).** En la página del repo en GitHub, botón **Code > Download ZIP**. Abre un chat nuevo de ChatGPT, adjunta el zip y pega el contenido de `BOOTSTRAP_PROMPT.md`. El asistente ejecuta un instalador que lo deja todo montado y comprobado en unos segundos, y solo te pregunta tu nombre. Si ChatGPT no puede ejecutar programas en ese chat (pasa en la versión web), te lo dice en una frase y te da cuatro pasos manuales.
 2. **Como plugin con @plugin-creator.** En un chat, menciona a `@plugin-creator` y súbele las seis skills de `skills/`, cada una con su `SKILL.md` y su `references/`, para que las incluya en un plugin llamado radar-Innero. Los detalles, en `docs/guia-chatgpt.md`.
 3. **En Codex (marketplace).** El repo es un marketplace: `codex plugin marketplace add varuvi/radar-Innero`.
 
@@ -24,7 +24,7 @@ Necesitas un plan de pago (Pro, Max, Team o Enterprise: las skills no están en 
 
 1. **En claude.ai y Cowork.** En Customize > Plugins: Add > **Upload plugin** con el zip del repo, o Add > **Add marketplace** con la dirección del repo en GitHub (el repo ya es un marketplace). El plugin queda guardado en tu cuenta y sus skills sirven en el chat, en Cowork y en Claude Code.
 2. **En Claude Code.** Para probar: `claude --plugin-dir ./radar-Innero`. Para siempre: copia la carpeta a `~/.claude/skills/` o añade el marketplace con `/plugin marketplace add varuvi/radar-Innero`. Al abrir sesión, el propio plugin deja en marcha tu sitio de configuración en tu ordenador.
-3. **Después, el arranque guiado.** Pega el contenido de `BOOTSTRAP_PROMPT.md` en un chat nuevo para montar tus datos con preguntas.
+3. **Después, el instalador.** Pega el contenido de `BOOTSTRAP_PROMPT.md` en un chat nuevo: instala o actualiza en un solo paso y sin tocar tus datos.
 
 Las guías completas de cada plataforma están en `docs/guia-chatgpt.md` y `docs/guia-claude.md`.
 
@@ -35,7 +35,7 @@ Arriba de cada página de tu sitio aparece «radar-Innero · versión …». Ese
 ### Actualizar a una versión nueva
 
 1. **Descarga el zip nuevo.** En la página del repo en GitHub: botón **Code > Download ZIP** (rama `main`).
-2. **Vuelve a usar el prompt de arranque** (`BOOTSTRAP_PROMPT.md`) con ese zip y elige **«Actualizar mi plugin»**. Es la opción recomendada: no toca nada tuyo (tu configuración, tu voz, tus logros y tus sectores se conservan). Además de las skills, refresca la copia instalada que arranca sola al reiniciar. La otra opción, reinstalar desde cero, borra todo lo tuyo sin vuelta atrás: por eso pide una doble confirmación y te sugiere guardar antes una copia.
+2. **Vuelve a usar el prompt de arranque** (`BOOTSTRAP_PROMPT.md`) con ese zip. Detecta solo que ya tienes datos y actualiza sin preguntarte nada y sin tocarlos (tu configuración, tu voz, tus logros y tus sectores se conservan). Reinstalar desde cero solo ocurre si lo pides tú con esas palabras y lo confirmas dos veces; guarda antes una copia con «Descargar mi configuración».
 3. **Cierra la copia vieja y reinicia el sitio.** Cierra la pestaña del sitio antiguo. La copia vieja se apaga sola tras 12 horas sin uso; para cerrarla ya, reinicia la aplicación (Codex, Claude) o el ordenador. Después reinicia el sitio.
 4. **Lee el resumen final.** Al terminar, el asistente ejecuta una comprobación automática y te da un resumen con la versión instalada, la versión del sitio en marcha (reiniciado para que cargue lo último), si tus datos siguen ahí y si el texto de tus dos tareas programadas está al día; si no lo está, te da el texto nuevo listo para pegar. Termina con «todo correcto» o con lo que falta, nunca con un «hecho» sin comprobar.
 5. **Comprueba la etiqueta de versión.** Arriba debe poner la versión nueva. Si pone una antigua, dile al asistente que sigue saliendo esa versión: el arranque de la versión nueva no reutiliza un sitio viejo y te avisa de cuál es cuál; si aun así sale la antigua, hay que corregir la carpeta que arranca (el prompt de arranque lo hace).
