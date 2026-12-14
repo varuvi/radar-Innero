@@ -8,12 +8,12 @@ Todo vive en ficheros de texto en tu ordenador: son la única fuente de verdad, 
 
 ## Instalación
 
-Hay dos plataformas y, en cada una, varias formas de instalar. Todas acaban igual: un arranque guiado en el que el asistente te pregunta tu nombre, tu informe y tus sectores, paso a paso y con palabras sencillas.
+La preparación del sitio local y la activación de Radar en ChatGPT o Claude son pasos distintos. El [prompt de arranque](BOOTSTRAP_PROMPT.md) explica qué prepara, qué conserva y qué puede quedar pendiente en tu plataforma.
 
 ### En ChatGPT
 
-1. **La más sencilla: el zip y el prompt de arranque (un solo paso).** En la página del repo en GitHub, botón **Code > Download ZIP**. Abre un chat nuevo de ChatGPT, adjunta el zip y pega el contenido de `BOOTSTRAP_PROMPT.md`. El asistente ejecuta un instalador que lo deja todo montado y comprobado en unos segundos, y solo te pregunta tu nombre. Si ChatGPT no puede ejecutar programas en ese chat (pasa en la versión web), te lo dice en una frase y te da cuatro pasos manuales.
-2. **Como plugin con @plugin-creator.** En un chat, menciona a `@plugin-creator` y súbele las seis skills de `skills/`, cada una con su `SKILL.md` y su `references/`, para que las incluya en un plugin llamado radar-Innero. Los detalles, en `docs/guia-chatgpt.md`.
+1. **Con el ZIP y el prompt de arranque.** En GitHub, pulsa **Code > Download ZIP**. Lee «Antes de copiar» en [el prompt de arranque](BOOTSTRAP_PROMPT.md). Abre un chat nuevo, adjunta el ZIP y pega solo el bloque «Texto para copiar y pegar». Si el chat no puede ejecutar el instalador en tu equipo, el asistente te indicará los pasos manuales y no dará el sitio por instalado.
+2. **Con @plugin-creator en modo Trabajo.** Si tu cuenta muestra esa opción, úsala para preparar el plugin con las seis funciones del repositorio. Comprueba después que puedes activarlo. Consulta [la guía de ChatGPT](docs/guia-chatgpt.md).
 3. **En Codex (marketplace).** El repo es un marketplace: `codex plugin marketplace add varuvi/radar-Innero`.
 
 Los GPT personalizados se retiran el 11 de diciembre de 2026 (FAQ oficial de OpenAI): el camino de ChatGPT son los plugins con skills, y las skills de este repo siguen el formato abierto SKILL.md, el mismo que usa Claude.
@@ -22,9 +22,9 @@ Los GPT personalizados se retiran el 11 de diciembre de 2026 (FAQ oficial de Ope
 
 Necesitas un plan de pago (Pro, Max, Team o Enterprise: las skills no están en el plan gratuito) y, en claude.ai, activar «Ejecución de código y creación de ficheros» (Settings > Capabilities).
 
-1. **En claude.ai y Cowork.** En Customize > Plugins: Add > **Upload plugin** con el zip del repo, o Add > **Add marketplace** con la dirección del repo en GitHub (el repo ya es un marketplace). El plugin queda guardado en tu cuenta y sus skills sirven en el chat, en Cowork y en Claude Code.
+1. **En claude.ai y Cowork.** Si tu cuenta permite añadir plugins, busca **Customize > Plugins** para subir el ZIP o añadir el catálogo de GitHub. Comprueba que Radar aparece en la plataforma donde lo quieres usar. Preparar el sitio local sigue siendo un paso aparte.
 2. **En Claude Code.** Para probar: `claude --plugin-dir ./radar-Innero`. Para siempre: copia la carpeta a `~/.claude/skills/` o añade el marketplace con `/plugin marketplace add varuvi/radar-Innero`. Al abrir sesión, el propio plugin deja en marcha tu sitio de configuración en tu ordenador.
-3. **Después, el instalador.** Pega el contenido de `BOOTSTRAP_PROMPT.md` en un chat nuevo: instala o actualiza en un solo paso y sin tocar tus datos.
+3. **Para preparar el sitio local.** Lee «Antes de copiar» en [el prompt de arranque](BOOTSTRAP_PROMPT.md) y pega solo el bloque «Texto para copiar y pegar». El asistente te dirá qué pudo preparar y qué queda por activar en Claude.
 
 Las guías completas de cada plataforma están en `docs/guia-chatgpt.md` y `docs/guia-claude.md`.
 
@@ -35,7 +35,7 @@ Arriba de cada página de tu sitio aparece «radar-Innero · versión …». Ese
 ### Actualizar a una versión nueva
 
 1. **Descarga el zip nuevo.** En la página del repo en GitHub: botón **Code > Download ZIP** (rama `main`).
-2. **Vuelve a usar el prompt de arranque** (`BOOTSTRAP_PROMPT.md`) con ese zip. Detecta solo que ya tienes datos y actualiza sin preguntarte nada y sin tocarlos (tu configuración, tu voz, tus logros y tus sectores se conservan). Reinstalar desde cero solo ocurre si lo pides tú con esas palabras y lo confirmas dos veces; guarda antes una copia con «Descargar mi configuración».
+2. **Vuelve a usar el [prompt de arranque](BOOTSTRAP_PROMPT.md).** Copia solo el bloque indicado y trabaja sobre la instalación que ya tiene tus datos, o su copia de seguridad. Si el asistente no los encuentra, debe detenerse antes de hacer una instalación nueva. No borra nada sin tu petición y una segunda confirmación explícita; guarda antes una copia con «Descargar mi configuración».
 3. **Cierra la copia vieja y reinicia el sitio.** Cierra la pestaña del sitio antiguo. La copia vieja se apaga sola tras 12 horas sin uso; para cerrarla ya, reinicia la aplicación (Codex, Claude) o el ordenador. Después reinicia el sitio.
 4. **Lee el resumen final.** Al terminar, el asistente ejecuta una comprobación automática y te da un resumen con la versión instalada, la versión del sitio en marcha (reiniciado para que cargue lo último), si tus datos siguen ahí y si el texto de tus dos tareas programadas está al día; si no lo está, te da el texto nuevo listo para pegar. Termina con «todo correcto» o con lo que falta, nunca con un «hecho» sin comprobar.
 5. **Comprueba la etiqueta de versión.** Arriba debe poner la versión nueva. Si pone una antigua, dile al asistente que sigue saliendo esa versión: el arranque de la versión nueva no reutiliza un sitio viejo y te avisa de cuál es cuál; si aun así sale la antigua, hay que corregir la carpeta que arranca (el prompt de arranque lo hace).

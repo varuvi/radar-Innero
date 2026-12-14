@@ -28,7 +28,7 @@ Los GPT personalizados se retiran el 11 de diciembre de 2026 (FAQ oficial de Ope
 
 ## Actualizar a una versión nueva
 
-Descarga el zip nuevo y vuelve a pegar el prompt de arranque (`BOOTSTRAP_PROMPT.md`) en tu chat. Detecta solo que ya tienes tus datos y actualiza sin preguntarte y sin tocarlos; reinstalar desde cero solo si lo pides tú y lo confirmas dos veces (guarda antes una copia con «Descargar mi configuración»). Si ChatGPT no puede ejecutar programas en ese chat, te lo dirá y te dará cuatro pasos manuales. Tus datos están solo en tu ordenador o en tu espacio de ChatGPT: no se suben a ningún sitio.
+Descarga el ZIP nuevo y lee «Antes de copiar» en el [prompt de arranque](../BOOTSTRAP_PROMPT.md). Pega solo el bloque indicado y trabaja con tu instalación actual o con una copia de seguridad reconocida. Si el asistente no encuentra tus datos, debe detenerse antes de tratarlo como una instalación nueva. Si no puede ejecutar el instalador en tu equipo, te indicará los pasos manuales.
 
 ## Dónde vive el estado (importante)
 

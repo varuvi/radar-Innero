@@ -46,7 +46,7 @@ Valida el manifiesto con `claude plugin validate ./radar-Innero` antes de distri
 
 ## Actualizar a una versión nueva
 
-En Claude Code, actualiza el plugin (desde el marketplace o copiando la carpeta nueva) y ya está: al abrir la siguiente sesión, el propio plugin conserva tus datos y, si la carpeta nueva estuviera vacía, los restaura desde la copia que guarda en cada sesión; el sitio se regenera solo con la versión nueva. Si usas el prompt de arranque (`BOOTSTRAP_PROMPT.md`), primero mira si ya tienes el plugin con tus datos y te pregunta qué quieres: actualizar sin tocar nada tuyo (lo recomendado) o reinstalar desde cero (con doble confirmación y aviso claro, porque borra tu configuración, tu voz y lo demás sin vuelta atrás; guarda antes una copia con «Descargar mi configuración»). Tus datos están solo en tu ordenador: no se suben a ningún sitio.
+En Claude Code, actualiza el plugin (desde el marketplace o copiando la carpeta nueva) y ya está: al abrir la siguiente sesión, el propio plugin conserva tus datos y, si la carpeta nueva estuviera vacía, los restaura desde la copia que guarda en cada sesión; el sitio se regenera solo con la versión nueva. Si usas el [prompt de arranque](../BOOTSTRAP_PROMPT.md), lee «Antes de copiar» y pega solo el bloque indicado. Actualizar es la opción normal y no borra tus datos. El asistente debe detenerse si no encuentra tu instalación o su copia de seguridad. Reinstalar desde cero requiere tu petición explícita y una segunda confirmación.
 
 ## Sitio de configuración y preguntas (Claude Code)
 
