@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_top">
+<style>
+:root{color-scheme:light;--ink:#122a20;--dim:#426354;--line:#cbded4;--dark:#103525;--page:#edf5f0}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+.wrap{width:min(760px,100%);padding-inline:20px;margin:auto}header{background:var(--dark);color:white;padding:24px 0 17px}header p{color:#c1dfcd;margin:.2rem 0 1rem}nav{display:flex;gap:.5rem;flex-wrap:wrap}nav a{color:#eef9f2;border:1px solid #77a58d;border-radius:8px;padding:.5rem .8rem;text-decoration:none}nav a[aria-current=page]{background:#d6f3df;color:var(--ink);border-color:#d6f3df}h1,h2,h3{line-height:1.15}h1{font-size:clamp(1.75rem,5vw,2.45rem);margin:0}h2{margin:.2rem 0 .7rem}h3{margin:.4rem 0}main{padding-block:20px 40px}.card, #estado{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}.card p{margin:.4rem 0}#estado{color:var(--dim)}#estado[data-error=true]{color:#862614;background:#fff2ed}.muted{color:var(--dim)}label{font-weight:650;display:block;margin-top:.7rem}textarea{display:block;width:100%;color:var(--ink);font:inherit;border:1px solid #769585;border-radius:7px;padding:9px;margin:.4rem 0;min-height:90px;resize:vertical}button{font:inherit;font-weight:650;color:white;background:var(--dark);border:1px solid transparent;border-radius:7px;padding:.5rem .8rem;margin-top:.4rem}button:disabled{opacity:.55}a{color:#155d3b}a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #4f865c;outline-offset:2px}small{font-size:.85em}article+article{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+</style></head>
+<body data-vista="<?= vista ?>">
+<header><div class="wrap"><h1>Radar Innero</h1><p>Piloto privado · Solo sectores y lotes de prueba</p><nav aria-label="Vistas"><a id="nav-noticias" href="<?= base ?>?vista=noticias">Noticias</a><a id="nav-configuracion" href="<?= base ?>?vista=configuracion">Configuración</a></nav></div></header>
+<main class="wrap"><p id="estado" role="status" aria-live="polite">Conectando con el almacenamiento del piloto…</p>
+<section id="noticias" hidden><div class="card"><h2>Noticias</h2><p class="muted">Un lote guardado no acredita por sí solo una búsqueda automática.</p></div><div id="contenido"></div></section>
+<section id="configuracion" hidden><div class="card"><h2>Configuración</h2><label for="sectores">Sectores ficticios, uno por línea</label><textarea id="sectores" maxlength="96" rows="3" disabled></textarea><button id="guardar-sectores" disabled>Guardar sectores</button><p class="muted"><small>Cambiar los sectores invalida el lote anterior.</small></p></div>
+<div class="card"><h2>Cargar un lote de prueba</h2><p class="muted">Pega el JSON de una prueba hecha en Dot o Cowork. El piloto no tiene permisos de publicación. No pegues informes personales ni datos reales.</p><label for="lote">Resultado de la prueba</label><textarea id="lote" maxlength="8500" rows="4" disabled></textarea><button id="guardar-lote" disabled>Guardar lote</button></div></section></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const vista=document.body.dataset.vista;
+const campos=['sectores','guardar-sectores','lote','guardar-lote'];
+const hoy=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+let state;
+function aviso(text,error=false){$('estado').textContent=text;$('estado').dataset.error=String(error)}
+function elemento(tag,text,clase){const e=document.createElement(tag);e.textContent=text;if(clase)e.className=clase;return e}
+function bloquea(on){campos.forEach(x=>$(x).disabled=on)}
+function leer(){return new Promise((ok,bad)=>google.script.run.withSuccessHandler(ok).withFailureHandler(bad).leer())}
+function escribir(op,p){return new Promise((ok,bad)=>google.script.run.withSuccessHandler(ok).withFailureHandler(bad).guardar(state.revision,op,p))}
+function presenta(){
+  $('sectores').value=state.sectores.join('\n');
+  const zona=$('contenido');zona.replaceChildren();
+  if(!state.lote){zona.append(elemento('p','No hay un lote guardado para los sectores actuales.','card'));return}
+  const fresco=state.lote.fecha===hoy();
+  zona.append(elemento('p',(fresco?'Fecha del lote: ':'Lote anterior, no es el de hoy: ')+state.lote.fecha+' · Madrid','card'));
+  state.lote.sectores.forEach(sector=>{
+    const box=elemento('div','','card');box.append(elemento('h3',sector.nombre));
+    if(!sector.noticias.length)box.append(elemento('p',sector.motivo,'muted'));
+    sector.noticias.forEach(n=>{
+      const card=document.createElement('article');
+      const a=elemento('a',n.titulo);a.href=n.url;a.target='_blank';a.rel='noopener noreferrer';
+      card.append(a,elemento('p',n.fuente+' · '+n.publicada,'muted'),elemento('p',n.resumen));box.append(card);
+    });zona.append(box);
+  });
+}
+async function guardar(op,p){bloquea(true);aviso('Guardando…');try{state=await escribir(op,p);presenta();if(op==='lote')$('lote').value='';aviso('Guardado en el piloto privado.')}catch(e){aviso(e.message||'No se pudo guardar.',true)}finally{bloquea(false)}}
+$('nav-'+vista).setAttribute('aria-current','page');$(vista).hidden=false;
+$('guardar-sectores').onclick=()=>guardar('sectores',$('sectores').value.split('\n').map(s=>s.trim()).filter(Boolean));
+$('guardar-lote').onclick=()=>guardar('lote',$('lote').value);
+leer().then(s=>{state=s;presenta();bloquea(false);aviso('Almacenamiento del piloto conectado.')}).catch(()=>aviso('No se pudo abrir el almacenamiento. No se han guardado cambios.',true));
+</script></body></html>

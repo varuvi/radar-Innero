@@ -1,0 +1,7 @@
+{
+  "timeZone": "Europe/Madrid",
+  "runtimeVersion": "V8",
+  "exceptionLogging": "NONE",
+  "oauthScopes": [],
+  "webapp": {"access": "MYSELF", "executeAs": "USER_DEPLOYING"}
+}
